@@ -6,7 +6,8 @@ import { createRedis } from '../../src/infrastructure/redis.mjs';
 import { redisRateStore } from '../../src/security/rate-limit.mjs';
 
 test('real Redis enforces a shared atomic limit across concurrent requests', { skip: !process.env.REDIS_TEST_URL }, async t => {
-  const config = loadConfig({ APP_ENV: 'test', REDIS_URL: process.env.REDIS_TEST_URL });
+  const config = loadConfig({ APP_ENV: 'test', REDIS_URL: process.env.REDIS_TEST_URL,
+    REDIS_CA_CERT_PATH: process.env.REDIS_TEST_CA_CERT_PATH });
   const client = createRedis(config);
   const key = `ecards-integration:${randomUUID()}`;
   t.after(async () => { try { if (client.status === 'ready') await client.del(key); } finally { client.disconnect(); } });

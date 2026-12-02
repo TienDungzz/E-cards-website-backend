@@ -1,3 +1,5 @@
+import { secretValue } from './infrastructure/secrets.mjs';
+
 function integer(value, fallback, name, max = 65535) {
   const result = value === undefined || value === '' ? fallback : Number(value);
   if (!/^\d+$/.test(String(result)) || !Number.isSafeInteger(result) || result < 1 || result > max) {
@@ -16,14 +18,14 @@ function redisSettings(env, environment, required) {
       throw new Error('Remote Redis requires verified TLS.');
     }
   }
-  const secret = env.RATE_LIMIT_KEY_SECRET || undefined;
+  const secret = secretValue(env, 'RATE_LIMIT_KEY_SECRET');
   if (secret && secret.length < 32) throw new Error('RATE_LIMIT_KEY_SECRET must have at least 32 characters.');
   if (required && ['staging', 'production'].includes(environment) && (!redisUrl || !secret)) {
     throw new Error('REDIS_URL and RATE_LIMIT_KEY_SECRET are required outside local/test.');
   }
   const queuePrefix = env.QUEUE_PREFIX || `ecards-${environment}`;
   if (!/^[a-zA-Z0-9_-]{1,64}$/.test(queuePrefix)) throw new Error('QUEUE_PREFIX is invalid.');
-  return { redisUrl, rateLimitKeySecret: secret, queuePrefix,
+  return { redisUrl, rateLimitKeySecret: secret, queuePrefix, redisCaPath: env.REDIS_CA_CERT_PATH || undefined,
     redisTimeoutMs: integer(env.REDIS_TIMEOUT_MS, 1000, 'REDIS_TIMEOUT_MS', 5000),
     workerConcurrency: integer(env.WORKER_CONCURRENCY, 2, 'WORKER_CONCURRENCY', 10) };
 }
@@ -31,7 +33,7 @@ function redisSettings(env, environment, required) {
 export function loadConfig(env = process.env, { requireRedis = true } = {}) {
   const environment = env.APP_ENV || 'local';
   if (!['local', 'staging', 'production', 'test'].includes(environment)) throw new Error('APP_ENV is invalid.');
-  const databaseUrl = env.DATABASE_URL || undefined;
+  const databaseUrl = secretValue(env, 'DATABASE_URL');
   if (['staging', 'production'].includes(environment) && !databaseUrl) {
     throw new Error('DATABASE_URL is required outside local/test.');
   }

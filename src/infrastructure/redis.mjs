@@ -1,4 +1,5 @@
 import Redis from 'ioredis';
+import { readFileSync } from 'node:fs';
 
 export function createRedis(config, { worker = false } = {}) {
   if (!config.redisUrl) return undefined;
@@ -9,7 +10,10 @@ export function createRedis(config, { worker = false } = {}) {
     connectTimeout: config.redisTimeoutMs,
     ...(!worker ? { commandTimeout: config.redisTimeoutMs } : {}),
     retryStrategy: attempt => Math.min(attempt * 200, 3000),
-    ...(config.redisUrl.startsWith('rediss:') ? { tls: { rejectUnauthorized: true } } : {})
+    ...(config.redisUrl.startsWith('rediss:') ? { tls: {
+      rejectUnauthorized: true,
+      ...(config.redisCaPath ? { ca: readFileSync(config.redisCaPath, 'utf8') } : {})
+    } } : {})
   });
   client.on('error', () => { /* Callers return safe errors; never log Redis connection strings. */ });
   return client;
