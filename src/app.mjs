@@ -4,8 +4,10 @@ import { loadConfig } from './config.mjs';
 import { createDatabase } from './infrastructure/database.mjs';
 import { installErrorHandling } from './http/errors.mjs';
 import { registerHealthRoutes } from './http/health.mjs';
+import { createRedis } from './infrastructure/redis.mjs';
+import { installRateLimit, redisRateStore } from './security/rate-limit.mjs';
 
-export function buildApp({ config = loadConfig(), database, logger } = {}) {
+export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
   const app = Fastify({
     logger: logger ?? { level: config.logLevel },
     logController: new LogController({ disableRequestLogging: true }),
@@ -18,7 +20,10 @@ export function buildApp({ config = loadConfig(), database, logger } = {}) {
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } }
   });
   const db = database ?? (config.databaseUrl ? createDatabase(config) : undefined);
+  const cache = redis ?? createRedis(config);
+  if (cache?.status === 'wait') cache.connect().catch(() => {});
   installErrorHandling(app);
+  installRateLimit(app, config, rateStore ?? redisRateStore(cache));
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('X-Request-Id', request.id);
     reply.header('X-Content-Type-Options', 'nosniff');
@@ -26,7 +31,10 @@ export function buildApp({ config = loadConfig(), database, logger } = {}) {
     reply.header('Cache-Control', 'no-store');
     return payload;
   });
-  registerHealthRoutes(app, db);
-  app.addHook('onClose', async () => { if (db) await db.close(); });
+  registerHealthRoutes(app, db, cache);
+  app.addHook('onClose', async () => {
+    cache?.disconnect();
+    if (db) await db.close();
+  });
   return app;
 }

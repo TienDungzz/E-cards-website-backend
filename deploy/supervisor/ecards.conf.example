@@ -1,0 +1,39 @@
+; Linux example. Adjust paths/user and provide secrets through /etc/ecards/backend.env.
+; Do not commit the real env file. Start Redis/PostgreSQL outside Supervisor.
+[program:ecards-api]
+directory=/opt/ecards/current
+command=/usr/bin/node --env-file=/etc/ecards/backend.env src/server.mjs
+user=ecards
+environment=APP_ENV="production",NODE_ENV="production"
+numprocs=1
+autostart=true
+autorestart=unexpected
+startretries=3
+startsecs=5
+stopsignal=TERM
+stopwaitsecs=15
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/log/ecards/api.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=5
+
+[program:ecards-worker]
+directory=/opt/ecards/current
+command=/usr/bin/node --env-file=/etc/ecards/backend.env src/worker.mjs
+user=ecards
+environment=APP_ENV="production",NODE_ENV="production"
+numprocs=1
+autostart=true
+autorestart=unexpected
+startretries=3
+startsecs=5
+stopsignal=TERM
+stopwaitsecs=35
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/log/ecards/worker.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=5

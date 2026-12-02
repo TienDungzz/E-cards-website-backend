@@ -1,0 +1,21 @@
+import Redis from 'ioredis';
+
+export function createRedis(config, { worker = false } = {}) {
+  if (!config.redisUrl) return undefined;
+  const client = new Redis(config.redisUrl, {
+    lazyConnect: true,
+    enableOfflineQueue: worker,
+    maxRetriesPerRequest: worker ? null : 1,
+    connectTimeout: config.redisTimeoutMs,
+    ...(!worker ? { commandTimeout: config.redisTimeoutMs } : {}),
+    retryStrategy: attempt => Math.min(attempt * 200, 3000),
+    ...(config.redisUrl.startsWith('rediss:') ? { tls: { rejectUnauthorized: true } } : {})
+  });
+  client.on('error', () => { /* Callers return safe errors; never log Redis connection strings. */ });
+  return client;
+}
+
+export async function redisCommand(client, callback) {
+  if (!client || client.status !== 'ready') throw new Error('Redis unavailable.');
+  return callback(client);
+}

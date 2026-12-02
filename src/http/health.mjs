@@ -1,4 +1,4 @@
-export function registerHealthRoutes(app, database) {
+export function registerHealthRoutes(app, database, redis) {
   app.get('/health', async () => ({ status: 'ok' }));
   app.get('/ready', async (request, reply) => {
     if (!database) {
@@ -6,7 +6,9 @@ export function registerHealthRoutes(app, database) {
     }
     try {
       await database.check();
-      return { data: { status: 'ready', checks: { database: 'ok' } } };
+      if (!redis || redis.status !== 'ready') throw new Error('Redis unavailable');
+      await redis.ping();
+      return { data: { status: 'ready', checks: { database: 'ok', redis: 'ok' } } };
     } catch {
       return reply.code(503).send({ error: { code: 'NOT_READY', message: 'Dependency unavailable', request_id: request.id } });
     }
