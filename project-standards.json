@@ -54,7 +54,8 @@
       "docs/templates/review.md",
       "docs/templates/security.md",
       "docs/decisions/0002-foundation-migrations.md",
-      "docs/backend/foundation-operations.md"
+      "docs/backend/foundation-operations.md",
+      "docs/backend/docker.md"
     ],
     "scan": [
       "README.md",

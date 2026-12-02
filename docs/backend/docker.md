@@ -1,0 +1,39 @@
+# Chạy bằng Docker Desktop
+
+Stack này dành cho local: API, worker, PostgreSQL 17 và Redis 7.4. Database Docker tách biệt Aiven; không đọc `.env` hoặc `ca.pem` của bạn. Chỉ API mở cổng `127.0.0.1:3000`; PostgreSQL và Redis nằm trong mạng Docker.
+
+## Khởi động
+
+Tại thư mục gốc dự án:
+
+```sh
+node scripts/docker-local.mjs
+docker compose --env-file .env.example up -d --build --wait
+```
+
+Script tạo credential ngẫu nhiên trong `.docker-local/`, được gitignore. Chạy lại giữ nguyên credential để phù hợp volume database. Không xóa thư mục này khi còn sử dụng volume PostgreSQL cũ. Không chia sẻ các file credential.
+
+Docker Desktop cần đang chạy Linux containers. Nếu PowerShell chưa nhận `docker`, mở terminal mới hoặc dùng `C:\Program Files\Docker\Docker\resources\bin\docker.exe`.
+
+Mở `http://127.0.0.1:3000/health` và `http://127.0.0.1:3000/ready`. Đây là API backend; chưa có trang giao diện. API nghiệp vụ chưa triển khai vẫn trả 404.
+
+## Kiểm tra và quản lý
+
+```sh
+docker compose --env-file .env.example ps -a
+docker compose --env-file .env.example logs --tail 50 api worker migrate
+docker compose --env-file .env.example --profile verify build test
+docker compose --env-file .env.example --profile verify run --rm test
+docker compose --env-file .env.example stop
+docker compose --env-file .env.example start
+```
+
+Build target `test` chạy kiểm tra config, docs, lint, schema và unit tests. Container `test` chạy thêm kiểm thử Redis thật với 100 request đồng thời. Migration là container chạy một lần trước API/worker; chỉ áp dụng SQL nền tảng hiện có lên database `ecards_local`. Chạy lại migration không áp dụng trùng file đã lưu checksum.
+
+## Bảo mật và phạm vi
+
+Image runtime chỉ chứa dependency production và mã chạy cần thiết, chạy user `node`, filesystem chỉ đọc, bỏ Linux capabilities. Build context loại trừ `.env`, private key, `ca.pem`, `.git` và credential local. Secret được mount từ file, không đưa vào image hoặc biến môi trường chứa giá trị secret.
+
+PostgreSQL và Redis dùng chứng chỉ local được tạo trong volume; client xác thực CA và hostname. CA private key bị xóa sau khi ký. Chứng chỉ local có hạn 365 ngày; cần cấp lại đồng bộ các volume certificate khi hết hạn, giữ nguyên volume dữ liệu. Cấu hình này không phải triển khai production: tài khoản PostgreSQL bootstrap có quyền cao và Redis không bật ACL; chúng chỉ dùng trong mạng local Docker không publish cổng. Production dùng Aiven, Redis có auth/TLS và tài khoản runtime/migration riêng.
+
+Cloudinary, JWT và thanh toán chưa được cấu hình hoặc triển khai bởi stack này. Worker chỉ có handler `system.probe`. Không chạy Supervisor trong container; API và worker là hai container riêng để Docker quản lý process.

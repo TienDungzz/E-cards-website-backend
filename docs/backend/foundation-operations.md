@@ -6,7 +6,7 @@
 
 ## Chuẩn bị local
 
-Nếu đã cài Docker, chạy docker compose up -d redis từ gốc dự án. Compose chỉ mở Redis trên loopback, AOF/noeviction, không dành deploy public/production. Nếu dùng Redis remote phải REDIS_URL=rediss://... với auth/TLS đúng nhà cung cấp. Không dùng cổng Redis public không bảo vệ.
+Nếu đã cài Docker, dùng [hướng dẫn Docker local](docker.md) để chạy API, worker, PostgreSQL và Redis cô lập. Redis dùng TLS, AOF/noeviction và không mở cổng host; Compose này không dành deploy public/production. Nếu dùng Redis remote phải REDIS_URL=rediss://... với auth/TLS đúng nhà cung cấp. Không dùng cổng Redis public không bảo vệ.
 
 Cập nhật .env riêng: DATABASE_URL, CA path, REDIS_URL, RATE_LIMIT_KEY_SECRET random >=32 ký tự và QUEUE_PREFIX đúng môi trường. Không gửi các biến này cho frontend. Staging/production bắt buộc DB/Redis/key secret; local không Redis chỉ có read fallback, write trả 503.
 
