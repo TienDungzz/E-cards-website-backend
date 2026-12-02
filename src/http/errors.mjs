@@ -1,0 +1,11 @@
+export function installErrorHandling(app) {
+  app.setNotFoundHandler((request, reply) => {
+    reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found', request_id: request.id } });
+  });
+  app.setErrorHandler((error, request, reply) => {
+    const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
+    const code = status === 413 ? 'PAYLOAD_TOO_LARGE' : status === 415 ? 'UNSUPPORTED_MEDIA_TYPE' : status < 500 ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR';
+    if (status >= 500) request.log.error({ request_id: request.id, code }, 'Request failed');
+    reply.code(status).send({ error: { code, message: status >= 500 ? 'Internal server error' : 'Request rejected', request_id: request.id } });
+  });
+}
