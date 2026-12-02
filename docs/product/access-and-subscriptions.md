@@ -4,19 +4,23 @@ Các quy tắc sản phẩm đã xác nhận nằm ở [tổng quan](README.md).
 
 ## Vai trò
 
-Một tài khoản có một role trong phiên bản đầu. guest là role mặc định khi đăng ký; anonymous là người chưa đăng nhập. Mua Plus/mẫu không đổi role. Staff/admin dùng tính năng sản phẩm vẫn theo entitlement trừ khi có policy miễn phí riêng được phê duyệt.
+Guest là người chưa đăng nhập, không phải role lưu trong users hoặc được cấp JWT. Một tài khoản có role customer, staff hoặc admin; customer là mặc định khi đăng ký. Mua Plus/mẫu không đổi role. Staff/admin dùng tính năng sản phẩm vẫn theo entitlement trừ khi có policy miễn phí riêng được phê duyệt.
 
-| Hành động | anonymous | guest | staff | admin |
+| Hành động | guest | customer | staff | admin |
 | --- | --- | --- | --- | --- |
 | Xem danh mục/gói/link còn quyền | Có | Có | Có | Có |
 | Quản lý thiệp/media của mình | Không | Theo quyền | Theo quyền | Theo quyền |
 | Mua gói hoặc mẫu | Không | Có | Có | Có |
-| Tra cứu tối thiểu phục vụ hỗ trợ | Không | Không | Có, theo policy đề xuất | Có, có audit |
-| Đổi role/khóa tài khoản/quản lý giá | Không | Không | Không | Có |
-| Analytics doanh thu/traffic | Không | Không | Không mặc định | Có |
+| Vào khu vực admin và tra cứu hỗ trợ | Không | Không | Có, có audit | Có, có audit |
+| Đổi role/khóa tài khoản/quản lý giá | Không | Không | Có, theo kiểm tra bảo mật chung | Có |
+| Analytics doanh thu/traffic | Không | Không | Có | Có |
+| Tạo/sửa mẫu e-card nháp | Không | Không | Có | Có |
+| Release mẫu e-card | Không | Không | Không | Có, MFA/reauth và audit |
 | Đọc tự do thiệp riêng của người khác | Không | Không | Không | Không |
 
-Role/status không được nhận từ đăng ký/profile. Bootstrap admin riêng, MFA bắt buộc admin/staff; nâng role yêu cầu credential đã xác minh và reauth, thu hồi phiên cũ. Không hạ quyền/khóa admin active cuối cùng. Quyền staff ở bảng là đề xuất cần xác nhận; mọi truy cập hỗ trợ giới hạn dữ liệu và có audit.
+Role/status không được nhận từ đăng ký/profile. Bootstrap admin riêng, MFA bắt buộc admin/staff; nâng role yêu cầu credential đã xác minh và reauth, thu hồi phiên cũ. Không hạ quyền/khóa admin active cuối cùng. Quyền staff đã được chủ dự án xác nhận ở task 1.2. Mọi truy cập hỗ trợ giới hạn dữ liệu và có audit.
+
+Staff có các quyền quản trị như admin trừ capability `templates.release`. Release là chuyển mẫu nháp thành mẫu được phát hành, bao gồm mọi đường API/job/import hoặc thay đổi availability có tác dụng phát hành mẫu. Không cho staff lách quyền qua PATCH trực tiếp cờ is_active, mass assignment, sửa nội dung mẫu đã phát hành hoặc tự nâng role thành admin. Nội dung chỉnh sửa phải ở bản nháp và chỉ admin được phát hành; publish thiệp cá nhân theo ownership/entitlement là thao tác khác. Chi tiết cơ chế version mẫu cần triển khai cùng module danh mục; hiện chưa có endpoint quản trị runtime.
 
 ## Ba nguồn quyền
 
@@ -64,4 +68,4 @@ Vòng đời: quote → checkout/order → provider xác nhận → inbox/outbox
 
 ## Bảo vệ tài khoản đặc quyền
 
-Áp dụng [security controls](security-controls.md): MFA/passkey, reauth theo request, session revoke, audit và quyền hỗ trợ tối thiểu. Role DB thay đổi không được nâng token guest cũ thành admin; mọi phiên cũ phải bị thu hồi và login lại đủ MFA.
+Áp dụng [security controls](security-controls.md): MFA/passkey, reauth theo request, session revoke, audit và quyền hỗ trợ tối thiểu. Role DB thay đổi không được nâng token customer cũ thành admin; mọi phiên cũ phải bị thu hồi và login lại đủ MFA.

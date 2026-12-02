@@ -28,7 +28,8 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 | card / thiệp | Nội dung cụ thể user tạo từ mẫu |
 | occasion | Dịp: birthday, wedding, lunar_new_year, halloween |
 | card_style | Cách trình bày: scroll, slider, flipbook, masonry |
-| guest | Role mặc định của tài khoản đã đăng ký theo thiết kế; không phải anonymous |
+| customer | Role mặc định của tài khoản đã đăng ký theo thiết kế; không phải guest |
+| guest | Người chưa đăng nhập, không lưu role guest trong users và không cấp JWT |
 | free / plus / purchased | Nguồn quyền sản phẩm, không phải role |
 | session | Metadata sid để thu hồi JWT, không phải cookie session thay access Bearer |
 | quote / order | Quote là báo giá chưa giữ lượt; order là snapshot checkout bất biến |

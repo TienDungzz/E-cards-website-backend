@@ -4,7 +4,7 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 
 ## Quy tắc đã xác nhận
 
-- Có đăng nhập; role gồm admin, staff, guest. Thiết kế bổ sung MFA bắt buộc admin/staff và reauth cho thao tác nhạy cảm. JWT access token và refresh token opaque trong cookie HttpOnly; quyền vẫn kiểm tra ở backend.
+- Guest là người chưa đăng nhập; tài khoản có role customer, staff hoặc admin. Staff vào admin nhưng không được release mẫu e-card. Thiết kế bổ sung MFA bắt buộc admin/staff và reauth cho thao tác nhạy cảm. JWT access token và refresh token opaque trong cookie HttpOnly; quyền vẫn kiểm tra ở backend.
 - Free khóa một mẫu theo tài khoản từ lần tạo free thành công đầu tiên; xóa thiệp/nâng hạ gói không đổi lựa chọn.
 - Plus mở tính năng/mẫu trong kỳ đã trả, có hạn thời gian và số mẫu; đổi/xóa thiệp không hoàn lượt. Thiệp Plus hết quyền ngừng phục vụ công khai.
 - Mẫu mua lẻ có giá riêng và license vĩnh viễn; quyền này không hết khi Plus hết hạn, không đổi role hay khóa free.
@@ -33,7 +33,7 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 
 ## Điểm còn cần chốt
 
-Thiết kế coi guest là khách hàng đã có tài khoản và đơn vị mua lẻ là một mẫu (không phải một bản thiệp hoặc cả occasion). Quyền hỗ trợ chi tiết của staff, danh mục free, giá/chu kỳ/quota Plus, feature đi kèm mua lẻ, provider thanh toán, thuế/refund/chargeback và retention cần chốt trước triển khai.
+Guest là người chưa đăng nhập; customer là khách hàng đã có tài khoản. Đơn vị mua lẻ là một mẫu (không phải một bản thiệp hoặc cả occasion). Danh mục free, giá/chu kỳ/quota Plus, feature đi kèm mua lẻ, provider thanh toán, thuế/refund/chargeback và retention cần chốt trước triển khai.
 
 Giỏ hỗn hợp Plus+mẫu và gia hạn quyền từng thiệp là cách triển khai đề xuất. Video, link preview, provider email và giờ gửi tự động chưa chốt; delivery_date chỉ là ngày dự kiến. Không tự thêm khả năng gửi email chỉ vì form frontend đã có trường ngày.
 

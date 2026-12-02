@@ -4,7 +4,7 @@
 
 Backend cung cấp API analytics cho dashboard quản trị. Doanh thu lấy từ PostgreSQL và thanh toán đã được đối soát với provider. Google Analytics 4 (GA4) cung cấp hành vi truy cập: active users, sessions, page views và nguồn traffic; không thay thế ledger thanh toán hoặc danh sách tài khoản sản phẩm.
 
-Chỉ admin được gọi các endpoint trong tài liệu này. Staff mặc định không xem doanh thu hoặc GA, trừ khi sau này có permission analytics riêng được phê duyệt. Không nhận user_id/role/property_id tùy ý để quyết định quyền hoặc nguồn report. Đây là thiết kế, chưa có endpoint, migration hay kết nối GA4 thực tế.
+Admin và staff được gọi các endpoint trong tài liệu này theo quyết định task 1.2; customer và guest bị chặn. Không nhận user_id/role/property_id tùy ý để quyết định quyền hoặc nguồn report. Đây là thiết kế, chưa có endpoint analytics hoặc kết nối GA4 thực tế.
 
 | Số liệu | Nguồn chính |
 | --- | --- |
@@ -12,7 +12,7 @@ Chỉ admin được gọi các endpoint trong tài liệu này. Staff mặc đ�
 | Tài khoản đăng ký, role, tài khoản trả phí, license và subscription hiện hành | PostgreSQL, không suy ra từ GA |
 | Người dùng truy cập, session, page views, acquisition | GA4 Data API |
 
-GA user không tương đương một tài khoản: có anonymous, nhiều thiết bị và giới hạn tracking/consent. Dashboard phải ghi rõ nhãn và nguồn. Không dùng event purchase browser hoặc GA revenue làm nguồn cấp quyền hay tính tổng thanh toán chính thức.
+GA user không tương đương một tài khoản: có guest, nhiều thiết bị và giới hạn tracking/consent. Dashboard phải ghi rõ nhãn và nguồn. Không dùng event purchase browser hoặc GA revenue làm nguồn cấp quyền hay tính tổng thanh toán chính thức.
 
 ## Định nghĩa thống kê tiền
 
@@ -81,13 +81,13 @@ Metrics GA là dữ liệu tổng hợp có thể trễ và chịu policy/consen
 
 ## Cache, worker và lỗi GA
 
-Đề xuất cache traffic 15 phút, worker Redis warm cache cho dashboard phổ biến khi có nhu cầu; không khởi tạo job trùng trên mỗi lần mở trang. Cache lưu fetched_at, property, query fingerprint, freshness; chỉ admin được đọc. Không cần chép toàn bộ GA vào database giai đoạn đầu.
+Đề xuất cache traffic 15 phút, worker Redis warm cache cho dashboard phổ biến khi có nhu cầu; không khởi tạo job trùng trên mỗi lần mở trang. Cache lưu fetched_at, property, query fingerprint, freshness; admin/staff được đọc. Không cần chép toàn bộ GA vào database giai đoạn đầu.
 
 Tôn trọng quota GA theo property, giới hạn concurrency và retry exponential backoff có trần cho lỗi transient/quota; lỗi permission/config không retry vô hạn. Cache cũ chỉ trả khi còn trong giới hạn stale đã cấu hình và meta.stale=true; không có cache thì trả 503 ANALYTICS_SOURCE_UNAVAILABLE hoặc ANALYTICS_NOT_CONFIGURED nếu chưa cấu hình. Không lẫn 429 rate-limit nội bộ với quota upstream, không trả zero giả. Lỗi traffic không làm API doanh thu PostgreSQL ngừng hoạt động.
 
 ## Kiểm thử bắt buộc
 
-Webhook trùng không tăng thu; refund kỳ sau cho net âm đúng kỳ; đổi status payment không xóa capture lịch sử; đơn nhiều dòng không nhân tiền; khác currency không cộng; discount cart allocation khớp tổng; đơn 100% không tạo tiền thu; late/excess capture hiện ở reconciliation; refund không mapping vẫn tính; DST/timezone và ngày ranh giới; permissions guest/staff bị chặn; BigInt JSON không mất chính xác; GA hết quota/permission lỗi/missing config/stale cache; unique user summary không SUM daily users.
+Webhook trùng không tăng thu; refund kỳ sau cho net âm đúng kỳ; đổi status payment không xóa capture lịch sử; đơn nhiều dòng không nhân tiền; khác currency không cộng; discount cart allocation khớp tổng; đơn 100% không tạo tiền thu; late/excess capture hiện ở reconciliation; refund không mapping vẫn tính; DST/timezone và ngày ranh giới; permissions guest/customer bị chặn; BigInt JSON không mất chính xác; GA hết quota/permission lỗi/missing config/stale cache; unique user summary không SUM daily users.
 
 Chưa có migration, report SQL, kết nối GA hoặc integration test; các kiểm tra docs/lint không chứng minh tính đúng số liệu tài chính.
 

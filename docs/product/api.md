@@ -26,7 +26,7 @@
 
 ## Endpoint
 
-Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm. Optional JWT: anonymous chỉ nhận thông tin công khai; JWT được gửi nhưng không hợp lệ phải trả 401.
+Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm. Optional JWT: guest chỉ nhận thông tin công khai; JWT được gửi nhưng không hợp lệ phải trả 401.
 
 ### Hệ thống và danh mục
 
@@ -44,7 +44,7 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; server đặt guest |
+| POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; server đặt customer |
 | POST | `/api/v1/auth/login` | CSRF policy + rate limit | 200/202 | Token nếu đủ yếu tố; MFA pending chỉ challenge, không access/refresh |
 | POST | `/api/v1/auth/refresh` | Refresh cookie + CSRF | 200 | Rotate refresh, access JWT mới |
 | POST | `/api/v1/auth/logout` | Refresh cookie + CSRF | 204 | Idempotent, thu hồi sid, không cần access còn hạn |
@@ -71,7 +71,7 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 | GET | `/api/v1/me/sessions` | JWT owner | 200 | Danh sách phiên của mình, metadata tối thiểu |
 | DELETE | `/api/v1/me/sessions/:id` | JWT owner | 204 | Thu hồi phiên; nếu phiên hiện tại thì xóa cookie |
 
-Admin/staff phải hoàn thành MFA, không tự enroll bằng password bị đánh cắp. Guest đã bật MFA không fallback password-only. Challenge/capability recovery chỉ có mục đích hẹp, có TTL/attempt cap và không được dùng như JWT. X-Reauth-Token gắn đúng request, consume cùng transaction thay đổi/audit. Trình tự chi tiết tại [security controls](security-controls.md).
+Admin/staff phải hoàn thành MFA, không tự enroll bằng password bị đánh cắp. Customer đã bật MFA không fallback password-only. Challenge/capability recovery chỉ có mục đích hẹp, có TTL/attempt cap và không được dùng như JWT. X-Reauth-Token gắn đúng request, consume cùng transaction thay đổi/audit. Trình tự chi tiết tại [security controls](security-controls.md).
 
 ### Thiệp và chia sẻ
 
@@ -121,36 +121,41 @@ Admin/staff phải hoàn thành MFA, không tự enroll bằng password bị đ�
 
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
+| POST | `/api/v1/admin/card-templates` | admin/staff | 201 | Draft; is_active=false |
+| PATCH | `/api/v1/admin/card-templates/:id/draft` | admin/staff | 200 | Draft only; reauth + audit |
+| POST | `/api/v1/admin/card-templates/:id/release` | admin | 200 | templates.release; MFA + reauth + audit |
 | GET | `/api/v1/staff/users` | staff/admin | 200 | Projection tối thiểu và phân trang |
 | GET | `/api/v1/staff/orders/:id` | staff/admin | 200 | Thông tin hỗ trợ theo policy |
-| PATCH | `/api/v1/admin/users/:id/role` | admin | 200 | role/reason + reauth; user đã enroll MFA khi nâng quyền, revoke phiên, audit |
-| PATCH | `/api/v1/admin/users/:id/status` | admin | 200 | active/suspended + reason/reauth; thu hồi session khi khóa |
-| POST | `/api/v1/admin/plans` | admin | 201 | Gói draft |
-| POST | `/api/v1/admin/plans/:id/versions` | admin | 201 | Phiên bản quyền draft |
-| POST | `/api/v1/admin/plan-versions/:id/prices` | admin | 201 | Giá gói |
-| POST | `/api/v1/admin/plan-versions/:id/publish` | admin | 200 | Validate và khóa phiên bản |
-| PATCH | `/api/v1/admin/plans/:id/availability` | admin | 200 | Chỉ đổi khả năng bán mới |
-| POST | `/api/v1/admin/card-templates/:id/prices` | admin | 201 | Giá mua mẫu mới, không sửa giá đã dùng |
-| POST | `/api/v1/admin/discounts` | admin | 201 | Code draft và limits dùng chung |
-| POST | `/api/v1/admin/discounts/:id/versions` | admin | 201 | Điều kiện/công thức draft |
-| POST | `/api/v1/admin/discount-versions/:id/publish` | admin | 200 | Phát hành version bất biến |
-| PATCH | `/api/v1/admin/discounts/:id/availability` | admin | 200 | Đổi is_active cho checkout mới |
-| GET | `/api/v1/admin/audit-logs` | admin | 200 | Log đã lọc, phân trang |
+| PATCH | `/api/v1/admin/users/:id/role` | admin/staff | 200 | role/reason + reauth; user đã enroll MFA khi nâng quyền, revoke phiên, audit |
+| PATCH | `/api/v1/admin/users/:id/status` | admin/staff | 200 | active/suspended + reason/reauth; thu hồi session khi khóa |
+| POST | `/api/v1/admin/plans` | admin/staff | 201 | Gói draft |
+| POST | `/api/v1/admin/plans/:id/versions` | admin/staff | 201 | Phiên bản quyền draft |
+| POST | `/api/v1/admin/plan-versions/:id/prices` | admin/staff | 201 | Giá gói |
+| POST | `/api/v1/admin/plan-versions/:id/publish` | admin/staff | 200 | Validate và khóa phiên bản |
+| PATCH | `/api/v1/admin/plans/:id/availability` | admin/staff | 200 | Chỉ đổi khả năng bán mới |
+| POST | `/api/v1/admin/card-templates/:id/prices` | admin/staff | 201 | Giá mua mẫu mới, không sửa giá đã dùng |
+| POST | `/api/v1/admin/discounts` | admin/staff | 201 | Code draft và limits dùng chung |
+| POST | `/api/v1/admin/discounts/:id/versions` | admin/staff | 201 | Điều kiện/công thức draft |
+| POST | `/api/v1/admin/discount-versions/:id/publish` | admin/staff | 200 | Phát hành version bất biến |
+| PATCH | `/api/v1/admin/discounts/:id/availability` | admin/staff | 200 | Đổi is_active cho checkout mới |
+| GET | `/api/v1/admin/audit-logs` | admin/staff | 200 | Log đã lọc, phân trang |
+
+Staff có quyền quản trị nhưng không có `templates.release`; request release của staff trả 403 dù gọi trực tiếp hay qua worker/import. PATCH draft không được sửa nội dung đang phát hành hoặc cờ phát hành; đổi giá/gói không được tự phát hành template. Không cho tự nâng role để bypass. Guest không có JWT; đăng ký tạo role customer do server gán. Các endpoint trên là thiết kế, chưa có runtime authorization.
 
 ### Analytics
 
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
-| GET | `/api/v1/admin/analytics/revenue/summary` | admin | 200 | PostgreSQL/ledger, không dùng GA revenue |
-| GET | `/api/v1/admin/analytics/revenue/timeseries` | admin | 200 | PostgreSQL/ledger, không dùng GA revenue |
-| GET | `/api/v1/admin/analytics/revenue/products` | admin | 200 | PostgreSQL/ledger, không dùng GA revenue |
-| GET | `/api/v1/admin/analytics/revenue/discounts` | admin | 200 | PostgreSQL/ledger, không dùng GA revenue |
-| GET | `/api/v1/admin/analytics/revenue/reconciliation` | admin | 200 | PostgreSQL/ledger, không dùng GA revenue |
-| GET | `/api/v1/admin/analytics/customers/summary` | admin | 200 | PostgreSQL/ledger, không dùng GA revenue |
-| GET | `/api/v1/admin/analytics/traffic/summary` | admin | 200 | GA4 qua backend, metadata freshness |
-| GET | `/api/v1/admin/analytics/traffic/timeseries` | admin | 200 | GA4 qua backend, metadata freshness |
-| GET | `/api/v1/admin/analytics/traffic/acquisition` | admin | 200 | GA4 qua backend, metadata freshness |
-| GET | `/api/v1/admin/analytics/traffic/pages` | admin | 200 | GA4 qua backend, metadata freshness |
+| GET | `/api/v1/admin/analytics/revenue/summary` | admin/staff | 200 | PostgreSQL/ledger, không dùng GA revenue |
+| GET | `/api/v1/admin/analytics/revenue/timeseries` | admin/staff | 200 | PostgreSQL/ledger, không dùng GA revenue |
+| GET | `/api/v1/admin/analytics/revenue/products` | admin/staff | 200 | PostgreSQL/ledger, không dùng GA revenue |
+| GET | `/api/v1/admin/analytics/revenue/discounts` | admin/staff | 200 | PostgreSQL/ledger, không dùng GA revenue |
+| GET | `/api/v1/admin/analytics/revenue/reconciliation` | admin/staff | 200 | PostgreSQL/ledger, không dùng GA revenue |
+| GET | `/api/v1/admin/analytics/customers/summary` | admin/staff | 200 | PostgreSQL/ledger, không dùng GA revenue |
+| GET | `/api/v1/admin/analytics/traffic/summary` | admin/staff | 200 | GA4 qua backend, metadata freshness |
+| GET | `/api/v1/admin/analytics/traffic/timeseries` | admin/staff | 200 | GA4 qua backend, metadata freshness |
+| GET | `/api/v1/admin/analytics/traffic/acquisition` | admin/staff | 200 | GA4 qua backend, metadata freshness |
+| GET | `/api/v1/admin/analytics/traffic/pages` | admin/staff | 200 | GA4 qua backend, metadata freshness |
 
 ## Thiệp: payload và vòng đời
 
