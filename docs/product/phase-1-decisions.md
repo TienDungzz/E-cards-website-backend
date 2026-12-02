@@ -5,7 +5,7 @@ Nhánh: phase/01-scope-and-architecture. Đã bắt đầu triển khai kỹ thu
 | Task | Kết quả hiện tại | Điều kiện còn lại |
 | --- | --- | --- |
 | 1.1 | Chọn JS ESM + Fastify + pg theo [ADR 0001](../decisions/0001-backend-stack.md), migration runner giới hạn theo [ADR 0002](../decisions/0002-foundation-migrations.md) | Đã kiểm tra migration trên PostgreSQL Docker; schema nghiệp vụ bổ sung theo module |
-| 1.2 | Thiết kế guest là account đã đăng ký, staff chỉ projection hỗ trợ tối thiểu | Cần chủ dự án xác nhận; chưa bật endpoint staff |
+| 1.2 | Đã xác nhận guest là người chưa đăng nhập; customer là role tài khoản thường; staff có quyền admin trừ release template e-card | Task quyết định hoàn thành; runtime capability/MFA/audit triển khai ở giai đoạn 3 và 8 |
 | 1.3 | Free khóa mẫu theo user; Plus có thời hạn/quota; purchased vĩnh viễn | Chưa có danh mục/giá/chu kỳ/quota/feature bán chính thức, checkout chưa mở |
 | 1.4 | PostgreSQL tự quản lý trong Docker thay Aiven theo [ADR 0003](../decisions/0003-docker-postgresql.md); Cloudinary giữ nguyên; Redis/BullMQ đã chạy local Docker | Chưa chọn thanh toán/email và máy chủ production; không tự mở tài khoản hay nhận thanh toán |
 | 1.5 | Local .env, HOST loopback/PORT 3000, không bật CORS rộng | Cần origin/domain thật, WebAuthn RP ID, cookie same-site/cross-site |
@@ -26,4 +26,4 @@ Có thể xây app/config/error handling/test/DB adapter, migration nội bộ k
 
 ## Đầu vào ngày 2026-12-02
 
-Chủ dự án xác nhận chưa có quyết định về quyền staff, giá/gói, thanh toán/email, domain và policy vận hành. Các mục 1.2–1.6 vẫn đang mở; không đánh dấu hoàn thành bằng giá trị giả định. [Bảng đầu vào và điều kiện nghiệm thu](phase-1-inputs.md) tách quy tắc đã xác nhận, đề xuất cần duyệt và phần có thể triển khai độc lập.
+Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff được quản trị nhưng không release template. Giá/gói, thanh toán/email, domain và policy vận hành chưa chốt; các mục 1.3–1.6 vẫn mở. [Bảng đầu vào và điều kiện nghiệm thu](phase-1-inputs.md) tách quy tắc đã xác nhận, đề xuất cần duyệt và phần có thể triển khai độc lập.

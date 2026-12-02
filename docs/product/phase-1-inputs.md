@@ -5,25 +5,26 @@ Cập nhật 2026-12-02: chủ dự án chưa có thông tin thương mại, pro
 ## Quy tắc đã xác nhận
 
 - Backend cung cấp API; ảnh/âm thanh lưu trên Cloudinary; PostgreSQL tự quản lý trong Docker.
-- Có admin, staff, guest; Plus là quyền trả phí, không phải role mới.
+- Có admin, staff, customer; Plus là quyền trả phí, không phải role mới.
 - Free tối đa một mẫu cố định, không được đổi mẫu để vượt giới hạn.
 - Plus có thời hạn và giới hạn số mẫu sử dụng; không cấp quyền Plus vĩnh viễn.
 - Mua lẻ mở khóa vĩnh viễn đúng mẫu đã mua; có giá riêng cho từng mẫu.
 - Giỏ hàng chứa nhiều mẫu; discount hỗ trợ Plus, mẫu mua lẻ và cart total.
 - Doanh thu lấy từ giao dịch/ledger backend; GA4 dùng thống kê traffic/người dùng.
 
-## Đề xuất quyền cho task 1.2
+## Quyền đã xác nhận cho task 1.2
 
-Guest là khách hàng đã đăng ký; anonymous là người chưa đăng nhập. Bảng sau cần chủ dự án xác nhận trước triển khai quyền staff.
+Customer là tên kỹ thuật dùng cho khách hàng đã đăng ký; guest là người chưa đăng nhập và không có role trong database. Chủ dự án xác nhận staff được truy cập admin và thực hiện quản trị, ngoại trừ release template e-card.
 
-| Tác vụ | Guest | Staff | Admin |
+| Tác vụ | Customer | Staff | Admin |
 | --- | --- | --- | --- |
 | Quản lý thiệp/media của mình | Theo entitlement | Theo entitlement | Theo entitlement |
 | Tra cứu hỗ trợ | Không | ID tài khoản, trạng thái đơn/gói; có audit | Có audit |
 | Xem thiệp riêng, mật khẩu/token, dữ liệu thẻ thanh toán | Không | Không | Không |
-| Sửa giá, discount, danh mục | Không | Không | Có, reauth và audit |
-| Cấp role, khóa tài khoản, xuất doanh thu | Không | Không | Có, MFA/reauth và audit |
-| Refund hoặc cấp license thủ công | Không | Không | Chưa mở khi policy/provider chưa chốt |
+| Sửa giá, discount, danh mục nháp | Không | Có, reauth và audit | Có, reauth và audit |
+| Quản trị tài khoản, xuất doanh thu | Không | Có, MFA/reauth và audit | Có, MFA/reauth và audit |
+| Release template e-card | Không | Không | Có, MFA/reauth và audit |
+| Refund hoặc cấp license thủ công | Không | Chưa mở khi policy/provider chưa chốt | Chưa mở khi policy/provider chưa chốt |
 
 Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint hỗ trợ cần projection field cụ thể, giới hạn đối tượng và lý do truy cập; không trả nguyên bản ghi user/order. Mua Plus không nâng role; admin không tự có entitlement thương mại miễn phí.
 
@@ -31,7 +32,7 @@ Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint
 
 | Task | Chủ dự án cần cung cấp | Có thể làm trước | Điều kiện mở tính năng |
 | --- | --- | --- | --- |
-| 1.2 | Xác nhận guest và quyền staff ở trên | Middleware ownership/deny-by-default, test quyền | Quyền staff được xác nhận, có audit và MFA |
+| 1.2 | Đã xác nhận guest và quyền staff | Triển khai capability/ownership ở giai đoạn 3 | Chặn release cho staff tại backend; audit và MFA áp dụng cho cả admin/staff |
 | 1.3 | Danh sách mẫu free; giá từng mẫu; tiền tệ; giá/chu kỳ Plus; quota mẫu và feature | Schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 làm fallback |
 | 1.4 | Provider thanh toán/email; máy chủ production và Redis | Adapter contract, inbox/outbox, local Docker | Sandbox provider được xác minh; webhook/email thực có cấu hình |
 | 1.5 | Origin frontend/backend local và staging/production; RP ID WebAuthn | App HTTP và test config | Allowlist origin cụ thể, TLS/cookie/RP ID khớp deployment |
@@ -52,7 +53,8 @@ Không suy domain frontend từ cổng API 3000. Chưa có provider thì không 
 - [x] Framework, driver, migration và lựa chọn PostgreSQL Docker có ADR.
 - [x] Các quy tắc free/Plus/mua lẻ/cart đã được ghi và liên kết với thiết kế hiện có.
 - [x] Phần còn thiếu có task và điều kiện mở tính năng, không gán provider/giá giả.
-- [ ] Chủ dự án xác nhận ma trận quyền và danh mục/giá/quota.
+- [x] Chủ dự án xác nhận guest và ma trận quyền staff.
+- [ ] Chủ dự án xác nhận danh mục/giá/quota.
 - [ ] Chốt provider và domain thực tế.
 - [ ] Chốt policy refund, retention, backup và recovery.
 

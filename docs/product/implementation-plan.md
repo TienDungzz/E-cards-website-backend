@@ -14,7 +14,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 
 | Giai đoạn | Task | Trạng thái | Phụ thuộc chính |
 | --- | --- | --- | --- |
-| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 2/7 | Đang làm | — |
+| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 3/7 | Đang làm | — |
 | [2. Nền tảng backend và môi trường](#giai-doan-2) | 2/9 | Đang làm | GĐ 1 |
 | [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản phẩm/provider/domain, giai đoạn 2 đã triển khai foundation độc lập. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
+Tiến độ: **5/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản phẩm/provider/domain, giai đoạn 2 đã triển khai foundation độc lập. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
 
 <a id="giai-doan-1"></a>
 
@@ -33,7 +33,7 @@ Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản 
 **Phụ thuộc:** Không phụ thuộc giai đoạn trước.
 
 - [x] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
-- [ ] **1.2** Xác nhận guest là khách hàng đã đăng ký và chốt quyền cụ thể của staff.
+- [x] **1.2** Xác nhận guest chưa đăng nhập, customer là tài khoản khách hàng; staff vào admin nhưng không release template e-card.
 - [ ] **1.3** Chốt danh mục mẫu free, giá mua lẻ, chu kỳ/quota/tính năng Plus.
 - [ ] **1.4** Chọn provider thanh toán, email và Redis hosting.
 - [ ] **1.5** Chốt domain frontend/backend để cấu hình cookie, CORS và WebAuthn.
@@ -70,7 +70,7 @@ Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản 
 - [ ] **3.2** Triển khai login, JWT verification và session metadata.
 - [ ] **3.3** Triển khai refresh rotation/replay detection, logout và logout-all.
 - [ ] **3.4** Triển khai reset password và thu hồi session/challenge/grant liên quan.
-- [ ] **3.5** Xây dựng authorization admin/staff/guest và ownership dùng chung.
+- [ ] **3.5** Xây dựng authorization admin/staff/customer và ownership dùng chung.
 - [ ] **3.6** Triển khai WebAuthn/passkey MFA, bắt buộc với admin/staff.
 - [ ] **3.7** Triển khai enrollment, recovery và bootstrap admin không bypass MFA.
 - [ ] **3.8** Triển khai reauth grant một lần gắn đúng thao tác/payload.
@@ -159,7 +159,7 @@ Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản 
 
 **Phụ thuộc:** Sau giai đoạn 7 cho số liệu thật; quản trị danh mục tối thiểu có thể làm sớm để phục vụ các module trước.
 
-- [ ] **8.1** Triển khai staff API projection tối thiểu theo policy hỗ trợ.
+- [ ] **8.1** Triển khai quyền admin cho staff, projection dữ liệu theo tác vụ; chỉ admin có templates.release, chặn mọi đường bypass.
 - [ ] **8.2** Triển khai admin user role/status, reauth, audit và bảo vệ admin cuối cùng.
 - [ ] **8.3** Triển khai quản trị gói/giá/discount phiên bản, không sửa dữ liệu đã bán.
 - [ ] **8.4** Xây dựng payment_events append-only và allocation về order item.
@@ -167,7 +167,7 @@ Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản 
 - [ ] **8.6** Triển khai reconciliation dashboard và customer summary từ PostgreSQL.
 - [ ] **8.7** Kết nối GA4 server-side, cache/freshness, quota và lỗi nguồn.
 - [ ] **8.8** Kiểm thử join nhiều dòng không nhân tiền, refund khác kỳ và timezone/currency.
-- [ ] **8.9** Tích hợp dashboard admin, kiểm thử staff/guest bị chặn ngoài quyền.
+- [ ] **8.9** Tích hợp dashboard admin, kiểm thử staff/customer bị chặn ngoài quyền.
 
 **Nghiệm thu:** Doanh thu đối chiếu provider; traffic và account count có nguồn/nhãn riêng; API analytics chỉ cho admin.
 
@@ -197,7 +197,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | Task | Trạng thái | Phụ trách | Dự kiến | PR hoặc bằng chứng | Vướng mắc hoặc bước tiếp |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
-| 1.2–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Ngày 2026-12-02 xác nhận chưa có; đã ghi đề xuất quyền, điều kiện mở chức năng và lựa chọn PostgreSQL Docker |
+| 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; đây là quyết định, chưa có runtime authorization |
+| 1.3–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Giá/provider/domain/policy còn mở; PostgreSQL Docker đã chọn |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
