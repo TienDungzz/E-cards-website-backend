@@ -14,8 +14,8 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 
 | Giai đoạn | Task | Trạng thái | Phụ thuộc chính |
 | --- | --- | --- | --- |
-| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 0/7 | Chưa bắt đầu | — |
-| [2. Nền tảng backend và môi trường](#giai-doan-2) | 0/9 | Chưa bắt đầu | GĐ 1 |
+| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 2/7 | Đang làm | — |
+| [2. Nền tảng backend và môi trường](#giai-doan-2) | 2/9 | Đang làm | GĐ 1 |
 | [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
 | [5. Thiệp media và chia sẻ](#giai-doan-5) | 0/10 | Chưa bắt đầu | GĐ 4 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
+Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản phẩm/provider/domain, giai đoạn 2 đã triển khai foundation độc lập. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
 
 <a id="giai-doan-1"></a>
 
@@ -32,13 +32,13 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 
 **Phụ thuộc:** Không phụ thuộc giai đoạn trước.
 
-- [ ] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
+- [x] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
 - [ ] **1.2** Xác nhận guest là khách hàng đã đăng ký và chốt quyền cụ thể của staff.
 - [ ] **1.3** Chốt danh mục mẫu free, giá mua lẻ, chu kỳ/quota/tính năng Plus.
 - [ ] **1.4** Chọn provider thanh toán, email và Redis hosting.
 - [ ] **1.5** Chốt domain frontend/backend để cấu hình cookie, CORS và WebAuthn.
 - [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
-- [ ] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
+- [x] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
 
 **Nghiệm thu:** Có quyết định kiến trúc và cấu hình sản phẩm đủ để triển khai; schema/API không mâu thuẫn.
 
@@ -49,10 +49,10 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 **Phụ thuộc:** Sau giai đoạn 1; migration chức năng được bổ sung cùng từng module, không cần triển khai toàn bộ bảng trước.
 
 - [ ] **2.1** Tổ chức routes, validation, services, repositories và infrastructure.
-- [ ] **2.2** Xây dựng loader cấu hình và validate biến môi trường khi khởi động.
+- [x] **2.2** Xây dựng loader cấu hình và validate biến môi trường khi khởi động.
 - [ ] **2.3** Kết nối PostgreSQL Aiven qua TLS; cấu hình pool, query/transaction timeout.
 - [ ] **2.4** Thiết lập migration theo module, seed danh mục và database test riêng.
-- [ ] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
+- [x] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
 - [ ] **2.6** Kết nối Redis và triển khai rate limit theo nhóm endpoint.
 - [ ] **2.7** Tạo worker BullMQ, outbox dispatcher có lease và graceful shutdown.
 - [ ] **2.8** Thiết lập integration test PostgreSQL/Redis và CI cơ bản.
@@ -196,7 +196,15 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 
 | Task | Trạng thái | Phụ trách | Dự kiến | PR hoặc bằng chứng | Vướng mắc hoặc bước tiếp |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 | Chưa bắt đầu | Chưa phân công | Chưa chốt | — | Chọn framework, driver/ORM và migration |
+| 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
+| 1.2–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Danh sách quyết định](phase-1-decisions.md) | Cần xác nhận quyền, giá, provider, domain và policy |
+| 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
+| 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
+| 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
+| 2.3 | Đang làm | Codex | — | src/infrastructure/database.mjs, npm test | Adapter TLS/pool/transaction có test fake; chưa thử Aiven thật |
+| 2.5 | Hoàn thành | Codex | — | src/http/errors.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
+| 2.8 | Đang làm | Codex | — | tests/foundation.test.mjs | 9 foundation tests; chưa có CI/PG+Redis integration |
+| 2.9 | Đang làm | Codex | — | GET /ready | Chỉ DB readiness hiện tại; Redis chưa triển khai |
 
 ## Tài liệu thực hiện
 

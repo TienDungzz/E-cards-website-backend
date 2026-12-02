@@ -1,6 +1,6 @@
 # Sản phẩm E-cards
 
-Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện chỉ `GET /health` hoạt động; toàn bộ schema/API sản phẩm dưới đây là thiết kế, chưa có migration hoặc integration test.
+Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify foundation, `GET /health`, DB readiness `GET /ready` và 9 foundation tests; toàn bộ schema/API sản phẩm dưới đây là thiết kế, chưa có migration hoặc integration test PostgreSQL/Redis thật.
 
 ## Quy tắc đã xác nhận
 
@@ -16,6 +16,7 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện chỉ `GET /hea
 
 | Tài liệu | Phạm vi |
 | --- | --- |
+| [Quyết định giai đoạn 1](phase-1-decisions.md) | Stack đã chọn và đầu vào sản phẩm còn mở |
 | [Kế hoạch triển khai](implementation-plan.md) | 9 giai đoạn, task checklist và nhật ký thực hiện |
 | [API](api.md) | Danh sách endpoint và contract chung |
 | [Database](database.md) / [nguồn schema](schema.json) | Schema hợp nhất, cột và constraint dự kiến |

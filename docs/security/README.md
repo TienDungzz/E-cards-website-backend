@@ -100,7 +100,7 @@ Mặc định nội bộ: chặn secret thật chưa xử lý, test kiểm soát
 
 Ngoại lệ nêu finding/version cụ thể, lý do, biện pháp thay thế, người duyệt và ngày hết hạn; review lại khi điều kiện thay đổi. Scanner không chứng minh dependency vô hại; tham khảo quy trình đánh giá và khắc phục của [OWASP Vulnerable Dependency Management](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html).
 
-Gắn lệnh thật vào `quality.required` và `quality.commands` theo [hướng dẫn checker](../quality/README.md). Checker chỉ xác nhận tài liệu/đường dẫn/cấu hình và kết quả command được gọi. Repo hiện chỉ có /health; các API sản phẩm và hạ tầng mới ở mức thiết kế, phải có kiểm thử riêng khi triển khai.
+Gắn lệnh thật vào `quality.required` và `quality.commands` theo [hướng dẫn checker](../quality/README.md). Checker chỉ xác nhận tài liệu/đường dẫn/cấu hình và kết quả command được gọi. Repo hiện có HTTP/config/DB adapter và foundation tests; các API sản phẩm và hạ tầng mới ở mức thiết kế, phải có kiểm thử riêng khi triển khai.
 
 ## 8. Phát hiện sự cố và phục hồi
 

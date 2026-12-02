@@ -1,6 +1,6 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. **Chỉ GET /health đã triển khai**; các endpoint /api/v1 còn lại chưa có runtime hoặc integration test.
+Đây là danh sách endpoint chuẩn của thiết kế. **Đã triển khai GET /health và GET /ready**; các endpoint /api/v1 còn lại chưa có runtime hoặc integration test.
 
 ## Quy ước chung
 
@@ -32,7 +32,8 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
-| GET | `/health` | Public | 200 | Liveness hiện đã triển khai |
+| GET | `/health` | Public | 200 | Liveness đã triển khai |
+| GET | `/ready` | Public, hạn chế ở hạ tầng khi deploy | 200/503 | DB readiness đã triển khai, chưa kiểm tra Redis/provider |
 | GET | `/api/v1/occasions` | Public | 200 | Danh mục dịp active |
 | GET | `/api/v1/card-styles` | Public | 200 | Kiểu hiển thị active |
 | GET | `/api/v1/card-templates` | Public/optional JWT | 200 | Danh mục/preview, quyền khi có danh tính |

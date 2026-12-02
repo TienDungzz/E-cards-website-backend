@@ -2,7 +2,7 @@
 
 ## Quyết định
 
-Backend cấp JWT access token sau password và MFA nếu policy tài khoản yêu cầu. Admin/staff bắt buộc WebAuthn/passkey có user verification; guest có thể enroll tùy chọn. Refresh token là chuỗi ngẫu nhiên opaque, không phải JWT, được gửi qua cookie HttpOnly. Đây là thiết kế đã chọn; runtime hiện chỉ có /health, chưa có endpoint auth, migration hay thư viện JWT.
+Backend cấp JWT access token sau password và MFA nếu policy tài khoản yêu cầu. Admin/staff bắt buộc WebAuthn/passkey có user verification; guest có thể enroll tùy chọn. Refresh token là chuỗi ngẫu nhiên opaque, không phải JWT, được gửi qua cookie HttpOnly. Đây là thiết kế đã chọn; runtime hiện có /health và /ready, chưa có endpoint auth, migration hay thư viện JWT.
 
 JWT là định dạng token có chữ ký, không tự an toàn hơn server session. Cookie là phương tiện lưu/gửi token, không phải đối thủ của JWT. JWT ký thông thường không mã hóa payload. Không đưa email người nhận, nội dung thiệp, mật khẩu hoặc thông tin thanh toán vào token.
 

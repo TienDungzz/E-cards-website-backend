@@ -1,6 +1,6 @@
 # Kiểm soát bảo mật trước phát hành
 
-Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết kế cho E-cards. Hiện chỉ /health được triển khai; các endpoint, schema, scan và test bên dưới **chưa chạy thực tế**. Không xem docs/lint thành công là đã hoàn thành bảo mật.
+Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết kế cho E-cards. Hiện có HTTP/config/DB adapter và foundation tests; các endpoint, schema, scan và test bên dưới **chưa chạy thực tế**. Không xem docs/lint thành công là đã hoàn thành bảo mật.
 
 ## Ưu tiên và trách nhiệm
 

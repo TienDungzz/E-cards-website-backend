@@ -2,7 +2,7 @@
 
 ## Quyết định và hiện trạng
 
-Dự án lưu lượng nhỏ nhưng vẫn có rate limit, worker dùng Redis và quản lý tiến trình bằng Supervisor. Đề xuất chọn BullMQ cho queue Node.js. Hiện runtime chỉ có HTTP /health; chưa có Redis client, limiter, worker hoặc cấu hình Supervisor đang chạy. Không coi tài liệu này là tính năng đã triển khai.
+Dự án lưu lượng nhỏ nhưng vẫn có rate limit, worker dùng Redis và quản lý tiến trình bằng Supervisor. Đề xuất chọn BullMQ cho queue Node.js. Hiện runtime có Fastify HTTP, /health và DB /ready; chưa có Redis client, limiter, worker hoặc cấu hình Supervisor đang chạy. Không coi tài liệu này là tính năng đã triển khai.
 
 ## Browser không giữ được secret trước người dùng
 

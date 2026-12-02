@@ -2,7 +2,7 @@
 
 ## Kiến trúc đã chọn
 
-Frontend gọi API backend để thao tác dữ liệu nghiệp vụ. Backend truy cập PostgreSQL trên Aiven; file hình ảnh và âm thanh lưu trên Cloudinary. Đã có HTTP server tối thiểu; chưa triển khai mã kết nối, migration hoặc upload.
+Frontend gọi API backend để thao tác dữ liệu nghiệp vụ. Backend truy cập PostgreSQL trên Aiven; file hình ảnh và âm thanh lưu trên Cloudinary. Đã có Fastify và adapter pg TLS/pool/transaction; chưa xác minh Aiven thật, chưa có migration hoặc upload.
 
 | Hệ thống | Dữ liệu và trách nhiệm |
 | --- | --- |
@@ -37,7 +37,7 @@ Khi triển khai Aiven: cấu hình kết nối TLS xác minh chứng chỉ theo
 
 ## Biến môi trường dự kiến
 
-Xem [.env.example](../../.env.example). Server đã đọc HOST và PORT; các biến kết nối dịch vụ dưới đây vẫn là danh sách chuẩn bị, chưa được runtime sử dụng.
+Xem [.env.example](../../.env.example). Server đọc HOST/PORT và database config. DATABASE_URL/CA được pg adapter sử dụng khi có cấu hình; các biến Cloudinary vẫn chưa có runtime đọc.
 
 | Biến | Mục đích |
 | --- | --- |
