@@ -2,7 +2,7 @@
 
 ## Kiến trúc đã chọn
 
-Frontend gọi API backend để thao tác dữ liệu nghiệp vụ. Backend truy cập PostgreSQL trên Aiven; file hình ảnh và âm thanh lưu trên Cloudinary. Đã có Fastify và adapter pg TLS/pool/transaction; chưa xác minh Aiven thật, chưa có migration hoặc upload.
+Frontend gọi API backend để thao tác dữ liệu nghiệp vụ. Backend truy cập PostgreSQL trên Aiven; file hình ảnh và âm thanh lưu trên Cloudinary. Đã có Fastify và adapter pg TLS/pool/transaction; chưa xác minh Aiven thật; đã có migration nền tảng SQL, upload chưa triển khai.
 
 | Hệ thống | Dữ liệu và trách nhiệm |
 | --- | --- |

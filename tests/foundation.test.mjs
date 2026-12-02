@@ -51,7 +51,8 @@ test('readiness and error responses never expose dependency messages', async t =
 });
 
 test('strict validation rejects unknown fields and preserves body size limits', async t => {
-  const app = buildApp({ config: { ...loadConfig({ APP_ENV: 'test' }), bodyLimit: 80 }, logger: false });
+  const app = buildApp({ config: { ...loadConfig({ APP_ENV: 'test' }), bodyLimit: 80 }, logger: false,
+    rateStore: { consume: async () => ({ allowed: true }) } });
   t.after(() => app.close());
   app.post('/validate', { schema: { body: { type: 'object', properties: { name: { type: 'string' } }, additionalProperties: false } } }, async () => ({ data: 'ok' }));
   assert.equal((await app.inject({ method: 'POST', url: '/validate', payload: { name: 'ok', role: 'admin' } })).statusCode, 400);
@@ -60,6 +61,7 @@ test('strict validation rejects unknown fields and preserves body size limits', 
 
 test('a healthy dependency passes readiness and is closed with the app', async t => {
   const app = buildApp({ config: loadConfig({ APP_ENV: 'test' }), logger: false,
+    redis: { status: 'ready', ping: async () => 'PONG', disconnect: () => {} },
     database: { check: async () => {}, close: async () => {} } });
   t.after(() => app.close());
   assert.equal((await app.inject('/ready')).statusCode, 200);

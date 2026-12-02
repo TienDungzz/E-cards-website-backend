@@ -1,0 +1,33 @@
+# Chạy migration Redis và worker nền tảng
+
+## Trạng thái
+
+Đã có runner SQL, rate limiter Redis, outbox dispatcher/consumer, worker entrypoint và Supervisor example. Chỉ có system.probe handler; các handler sản phẩm chưa triển khai. Unit tests dùng fake DB/Redis, không chứng minh SQL hoặc BullMQ recovery trên dịch vụ thật.
+
+## Chuẩn bị local
+
+Nếu đã cài Docker, chạy docker compose up -d redis từ gốc dự án. Compose chỉ mở Redis trên loopback, AOF/noeviction, không dành deploy public/production. Nếu dùng Redis remote phải REDIS_URL=rediss://... với auth/TLS đúng nhà cung cấp. Không dùng cổng Redis public không bảo vệ.
+
+Cập nhật .env riêng: DATABASE_URL, CA path, REDIS_URL, RATE_LIMIT_KEY_SECRET random >=32 ký tự và QUEUE_PREFIX đúng môi trường. Không gửi các biến này cho frontend. Staging/production bắt buộc DB/Redis/key secret; local không Redis chỉ có read fallback, write trả 503.
+
+## Migration explicit
+
+Điền MIGRATION_DATABASE_URL bằng tài khoản migration riêng rồi chạy npm run db:migrate (local), db:migrate:staging hoặc db:migrate:production. Lệnh đọc env tương ứng; APP_ENV nên đặt đúng trong file env. Không tự chạy command này trên database production từ test hoặc server boot.
+
+Runner giữ advisory lock và áp dụng toàn bộ file SQL pending trong một transaction. SHA-256/history ngăn sửa migration đã áp dụng. Có conflict với bảng đã tồn tại nhưng không có history thì dừng, không tự ghi đè/baseline. Review backup và SQL trước chạy; không có down tự động.
+
+## API và worker
+
+- API: npm run dev hoặc start:local, start:staging, start:production.
+- Worker: npm run worker:local, worker:staging hoặc worker:production.
+- /health là liveness. /ready cần cả SELECT 1 PostgreSQL và PING Redis, timeout hữu hạn; không kiểm tra provider thanh toán/Cloudinary.
+- Không ghi outbox completed chỉ vì queue.add thành công. Business transaction dùng enqueueOutbox với client đang transaction, không pool.query rời rạc.
+- Outbox failed cần điều tra và replay có audit; không reset attempts/status tự động. Không xóa completed sớm làm mất idempotency nghiệp vụ.
+
+Supervisor example tại [ecards.conf.example](../../deploy/supervisor/ecards.conf.example), chạy Node trực tiếp dưới user ecards và env tại /etc/ecards/backend.env. Chỉnh absolute path/user/log directory, quyền đọc secret và health monitoring. Windows không chạy Supervisor native; dùng terminal/WSL/Linux để thử.
+
+## Kiểm tra
+
+npm test và npm run check chạy unit/HTTP/config/schema, không đọc .env thật. Test Redis thật: cấp REDIS_TEST_URL tới Redis cô lập rồi chạy npm run test:integration:redis; lệnh từ chối khi thiếu URL để tránh báo pass giả. Test tạo key prefix ngẫu nhiên có TTL và dọn key của nó; không FLUSHDB. PostgreSQL integration/CI còn cần thực hiện trước đánh dấu giai đoạn 2 hoàn thành.
+
+[ADR 0002](../decisions/0002-foundation-migrations.md) ghi quyết định, giới hạn và phạm vi chưa kiểm chứng.

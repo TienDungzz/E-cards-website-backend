@@ -4,7 +4,7 @@ Nhánh: phase/01-scope-and-architecture. Đã bắt đầu triển khai kỹ thu
 
 | Task | Kết quả hiện tại | Điều kiện còn lại |
 | --- | --- | --- |
-| 1.1 | Chọn JS ESM + Fastify + pg + node-pg-migrate theo [ADR 0001](../decisions/0001-backend-stack.md) | Version migration sạch sẽ được kiểm tra ở 2.4 trước cài |
+| 1.1 | Chọn JS ESM + Fastify + pg theo [ADR 0001](../decisions/0001-backend-stack.md), migration runner giới hạn theo [ADR 0002](../decisions/0002-foundation-migrations.md) | ADR 0002 thay node-pg-migrate bằng runner SQL nền tảng, chưa kiểm chứng PostgreSQL thật |
 | 1.2 | Thiết kế guest là account đã đăng ký, staff chỉ projection hỗ trợ tối thiểu | Cần chủ dự án xác nhận; chưa bật endpoint staff |
 | 1.3 | Free khóa mẫu theo user; Plus có thời hạn/quota; purchased vĩnh viễn | Chưa có danh mục/giá/chu kỳ/quota/feature bán chính thức, checkout chưa mở |
 | 1.4 | Aiven PostgreSQL và Cloudinary đã chọn; BullMQ là queue đề xuất | Chưa chọn provider thanh toán/email/Redis hosting; không tự mở tài khoản hay nhận thanh toán |

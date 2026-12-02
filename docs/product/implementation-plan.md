@@ -202,9 +202,12 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
 | 2.3 | Đang làm | Codex | — | src/infrastructure/database.mjs, npm test | Adapter TLS/pool/transaction có test fake; chưa thử Aiven thật |
+| 2.4 | Đang làm | Codex | — | scripts/migrate.mjs, migrations/001_foundation.sql | Runner up/checksum/lock; chưa chạy PostgreSQL thật |
+| 2.6 | Đang làm | Codex | — | src/security/rate-limit.mjs | Redis Lua/IP và read fallback; per-user chờ JWT, service test chưa chạy |
+| 2.7 | Đang làm | Codex | — | src/queue.mjs, src/worker.mjs | Dispatcher/lease/idempotency; mới có system.probe, chưa kiểm chứng recovery thật |
 | 2.5 | Hoàn thành | Codex | — | src/http/errors.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
-| 2.8 | Đang làm | Codex | — | tests/foundation.test.mjs | 9 foundation tests; chưa có CI/PG+Redis integration |
-| 2.9 | Đang làm | Codex | — | GET /ready | Chỉ DB readiness hiện tại; Redis chưa triển khai |
+| 2.8 | Đang làm | Codex | — | npm test, test:integration:redis | 21 unit tests; Redis integration chưa chạy, PG/CI chưa triển khai |
+| 2.9 | Đang làm | Codex | — | GET /ready | DB+Redis checks có test fake; còn service integration/failure test |
 
 ## Tài liệu thực hiện
 

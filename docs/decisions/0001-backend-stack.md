@@ -21,11 +21,11 @@ Chưa dùng ORM để tránh hai nguồn schema/migration cạnh tranh. Transact
 
 Tách app factory khỏi entrypoint server, config validation, health/readiness DB, lỗi JSON an toàn, request ID do server cấp và giới hạn body. Database adapter dùng TLS rejectUnauthorized=true, CA path từ cấu hình, timeout và pool có trần. sslmode trong URI được chuẩn hóa để không ghi đè TLS policy; các tham số TLS chồng chéo bị từ chối.
 
-Không tự kết nối/chạy migration vào Aiven thật khi test. Runtime local không có DATABASE_URL vẫn khởi động, /ready trả 503; staging/production yêu cầu DATABASE_URL. Readiness hiện chỉ phản ánh database, chưa phải toàn bộ PostgreSQL+Redis/provider.
+Không tự kết nối/chạy migration vào Aiven thật khi test. Runtime local không có DATABASE_URL vẫn khởi động, /ready trả 503; staging/production yêu cầu DATABASE_URL. Tại ADR 0001 readiness chỉ có database; ADR 0002 bổ sung Redis. Provider vẫn chưa kiểm tra.
 
 ## Dependency và kiểm chứng
 
-Fastify/pg pin bằng package-lock.json. ESLint được nâng trong cùng major để khắc phục advisory; npm audit sau cập nhật trả 0 advisory tại thời điểm kiểm tra. node-pg-migrate chưa giữ trong dependencies vì phiên bản khảo sát có glob/minimatch advisory; task 2.4 phải kiểm tra lại phiên bản/tool trước cài, không override major mù quáng.
+Fastify/pg pin bằng package-lock.json. ESLint được nâng trong cùng major để khắc phục advisory; npm audit sau cập nhật trả 0 advisory tại thời điểm kiểm tra. node-pg-migrate chưa giữ trong dependencies vì phiên bản khảo sát có glob/minimatch advisory; [ADR 0002](0002-foundation-migrations.md) thay bằng runner SQL foundation có phạm vi giới hạn.
 
 Chạy npm test và npm run check. Test foundation dùng fake pool/dependency và Fastify inject; chưa chứng minh TLS/connectivity/transaction trên PostgreSQL thật. npm audit là kiểm tra advisory đã biết, không chứng minh không có lỗ hổng.
 

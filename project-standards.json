@@ -52,7 +52,9 @@
       "docs/templates/decision.md",
       "docs/templates/project.md",
       "docs/templates/review.md",
-      "docs/templates/security.md"
+      "docs/templates/security.md",
+      "docs/decisions/0002-foundation-migrations.md",
+      "docs/backend/foundation-operations.md"
     ],
     "scan": [
       "README.md",
@@ -163,6 +165,21 @@
             "infrastructure/database.mjs"
           ],
           "required": true
+        },
+        {
+          "name": "redis-limiter",
+          "paths": [
+            "security/rate-limit.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "queue-worker",
+          "paths": [
+            "queue.mjs",
+            "worker.mjs"
+          ],
+          "required": true
         }
       ]
     },
@@ -175,6 +192,13 @@
           "name": "http-config-and-db-policy",
           "paths": [
             "foundation.test.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "limiter-migrations-outbox",
+          "paths": [
+            "infrastructure.test.mjs"
           ],
           "required": true
         }

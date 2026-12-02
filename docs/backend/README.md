@@ -2,7 +2,7 @@
 
 ## Hiện trạng
 
-Đã có Fastify app factory/HTTP entrypoint, config validator, GET /health và GET /ready kiểm tra DB; chưa triển khai API nghiệp vụ, database, storage hoặc auth. Backend cung cấp API cho frontend, lưu dữ liệu thiệp trong PostgreSQL trên Aiven và lưu hình ảnh/âm thanh trên Cloudinary. Đây là kiến trúc đã chọn, đã có DB adapter TLS/pool/transaction, chưa kiểm chứng kết nối Aiven thật. Xem [API đề xuất](api.md).
+Đã có Fastify app factory/HTTP entrypoint, config validator, GET /health và GET /ready kiểm tra DB+Redis; chưa triển khai API nghiệp vụ, database, storage hoặc auth. Backend cung cấp API cho frontend, lưu dữ liệu thiệp trong PostgreSQL trên Aiven và lưu hình ảnh/âm thanh trên Cloudinary. Đây là kiến trúc đã chọn, đã có DB adapter TLS/pool/transaction, chưa kiểm chứng kết nối Aiven thật. Xem [API đề xuất](api.md).
 
 Frontend có trình sửa thông tin, lời chúc, ảnh, âm thanh, video và kiểu hiển thị. Store edit-card giữ forms trong bộ nhớ, submit chỉ ghi console. Không dùng trạng thái field valid/touched/error làm schema lưu trữ hoặc bằng chứng validation server.
 

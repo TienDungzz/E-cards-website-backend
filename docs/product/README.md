@@ -1,6 +1,6 @@
 # Sản phẩm E-cards
 
-Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify foundation, `GET /health`, DB readiness `GET /ready` và 9 foundation tests; toàn bộ schema/API sản phẩm dưới đây là thiết kế, chưa có migration hoặc integration test PostgreSQL/Redis thật.
+Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify foundation, `GET /health`, DB readiness `GET /ready` và 21 foundation/infrastructure tests; toàn bộ schema/API sản phẩm dưới đây là thiết kế, chưa có migration hoặc integration test PostgreSQL/Redis thật.
 
 ## Quy tắc đã xác nhận
 
@@ -38,3 +38,5 @@ Thiết kế coi guest là khách hàng đã có tài khoản và đơn vị mua
 Giỏ hỗn hợp Plus+mẫu và gia hạn quyền từng thiệp là cách triển khai đề xuất. Video, link preview, provider email và giờ gửi tự động chưa chốt; delivery_date chỉ là ngày dự kiến. Không tự thêm khả năng gửi email chỉ vì form frontend đã có trường ngày.
 
 Bắt đầu từ [quy ước](../conventions.md), [cài đặt](../getting-started.md) và [kiến trúc](../backend/README.md).
+
+Redis limiter, SQL migration và worker foundation hiện có theo [hướng dẫn vận hành](../backend/foundation-operations.md). Service integration và handler nghiệp vụ vẫn chưa hoàn thành.
