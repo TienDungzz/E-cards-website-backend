@@ -36,7 +36,7 @@ foreach ($name in $layouts.Keys) {
   $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
   $graphics.Clear([System.Drawing.Color]::FromArgb(248, 250, 252))
   $graphics.DrawString("E-CARDS / $($name.ToUpper())", $titleFont, $ink, 55, 25)
-  $graphics.DrawString('PostgreSQL on Aiven | Proposed schema | FK arrows point to parent tables', $noteFont, $ink, 58, 80)
+  $graphics.DrawString('PostgreSQL in Docker | Proposed schema | FK arrows point to parent tables', $noteFont, $ink, 58, 80)
   $boxes = @{}
   for ($index = 0; $index -lt $names.Count; $index++) {
     $table = $names[$index]

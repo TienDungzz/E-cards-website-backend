@@ -9,7 +9,7 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 - Plus mở tính năng/mẫu trong kỳ đã trả, có hạn thời gian và số mẫu; đổi/xóa thiệp không hoàn lượt. Thiệp Plus hết quyền ngừng phục vụ công khai.
 - Mẫu mua lẻ có giá riêng và license vĩnh viễn; quyền này không hết khi Plus hết hạn, không đổi role hay khóa free.
 - Cart chứa nhiều mẫu; discount hỗ trợ sản phẩm hoặc tổng giỏ, theo % hoặc số tiền.
-- PostgreSQL trên Aiven lưu nghiệp vụ; Cloudinary lưu ảnh/âm thanh; Redis dùng cho limiter/worker và Supervisor quản lý process Linux.
+- PostgreSQL trong Docker lưu nghiệp vụ; Cloudinary lưu ảnh/âm thanh; Redis dùng cho limiter/worker và Supervisor quản lý process Linux.
 - Doanh thu từ DB/provider đã đối soát; traffic từ GA4; số tài khoản không được suy từ GA users.
 
 ## Tài liệu chính

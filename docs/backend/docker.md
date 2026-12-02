@@ -1,6 +1,6 @@
 # Chạy bằng Docker Desktop
 
-Stack này dành cho local: API, worker, PostgreSQL 17 và Redis 7.4. Database Docker tách biệt Aiven; không đọc `.env` hoặc `ca.pem` của bạn. Chỉ API mở cổng `127.0.0.1:3000`; PostgreSQL và Redis nằm trong mạng Docker.
+Stack này dành cho local: API, worker, PostgreSQL 17 và Redis 7.4. PostgreSQL tự quản lý theo [ADR 0003](../decisions/0003-docker-postgresql.md); không đọc `.env` hoặc `ca.pem` cũ của bạn. Chỉ API mở cổng `127.0.0.1:3000`; PostgreSQL và Redis nằm trong mạng Docker.
 
 ## Khởi động
 
@@ -34,6 +34,6 @@ Build target `test` chạy kiểm tra config, docs, lint, schema và unit tests.
 
 Image runtime chỉ chứa dependency production và mã chạy cần thiết, chạy user `node`, filesystem chỉ đọc, bỏ Linux capabilities. Build context loại trừ `.env`, private key, `ca.pem`, `.git` và credential local. Secret được mount từ file, không đưa vào image hoặc biến môi trường chứa giá trị secret.
 
-PostgreSQL và Redis dùng chứng chỉ local được tạo trong volume; client xác thực CA và hostname. CA private key bị xóa sau khi ký. Chứng chỉ local có hạn 365 ngày; cần cấp lại đồng bộ các volume certificate khi hết hạn, giữ nguyên volume dữ liệu. Cấu hình này không phải triển khai production: tài khoản PostgreSQL bootstrap có quyền cao và Redis không bật ACL; chúng chỉ dùng trong mạng local Docker không publish cổng. Production dùng Aiven, Redis có auth/TLS và tài khoản runtime/migration riêng.
+PostgreSQL và Redis dùng chứng chỉ local được tạo trong volume; client xác thực CA và hostname. CA private key bị xóa sau khi ký. Chứng chỉ local có hạn 365 ngày; cần cấp lại đồng bộ các volume certificate khi hết hạn, giữ nguyên volume dữ liệu. Cấu hình này không phải triển khai production: tài khoản PostgreSQL bootstrap có quyền cao và Redis không bật ACL; chúng chỉ dùng trong mạng local Docker không publish cổng. PostgreSQL Docker production cần backup ngoài máy chủ, Redis có auth/TLS và tài khoản database runtime/migration riêng.
 
 Cloudinary, JWT và thanh toán chưa được cấu hình hoặc triển khai bởi stack này. Worker chỉ có handler `system.probe`. Không chạy Supervisor trong container; API và worker là hai container riêng để Docker quản lý process.

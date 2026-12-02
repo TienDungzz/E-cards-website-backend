@@ -1,6 +1,6 @@
 # Database E-cards
 
-Thiết kế PostgreSQL trên Aiven, **chưa có migration hoặc kiểm thử database thực tế**.
+Thiết kế PostgreSQL trong Docker; **migration nền tảng đã kiểm chứng local, toàn bộ schema nghiệp vụ bên dưới chưa được triển khai**.
 File này được sinh từ [schema.json](schema.json); sửa nguồn rồi chạy `npm run docs:generate`.
 
 ## Quy ước chung

@@ -64,7 +64,7 @@ Editor.js chỉ nhận block/data được allowlist, sanitize link và nội du
 ## Hạ tầng và secret
 
 - API, worker và migration dùng principal DB riêng; runtime không là owner/superuser hoặc có quyền DDL. Đặc quyền procedure được giới hạn, search_path cố định khi dùng SECURITY DEFINER và không cấp PUBLIC tùy tiện.
-- Aiven PostgreSQL dùng TLS xác minh certificate; Redis có auth/TLS khi qua mạng, không public cổng Redis/Supervisor management.
+- PostgreSQL Docker dùng TLS xác minh certificate; Redis có auth/TLS khi qua mạng, không public cổng Redis/Supervisor management.
 - Staging/production có secret khác nhau; JWT private key, Cloudinary secret, DB/Redis/GA credentials chỉ ở backend/secret manager. Không đặt secret VITE_, job payload, log hoặc artifact.
 - Có quy trình xoay khóa và thu hồi credential đã lộ; chỉ xóa khỏi Git không đủ. Supervisor chạy user không đặc quyền và secret không nhúng trong file cấu hình commit.
 - Backup theo RPO/RTO cần chốt; diễn tập restore DB/order/license/ledger và reconciliation Cloudinary/Redis trên môi trường cách ly. Không chỉ kiểm tra backup tồn tại.

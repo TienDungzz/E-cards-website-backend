@@ -26,6 +26,6 @@ Xem [API](backend/api.md), [kiến trúc](backend/README.md) và [lưu trữ](ba
 
 Sửa schema tại docs/product/schema.json, chạy npm run docs:generate rồi npm run docs:images trên Windows; sau đó check. Database/diagrams được tự sinh, không sửa tay. Endpoint chuẩn tại [product/api.md](product/api.md); phân biệt nguồn chính theo [quy ước](conventions.md). Không cần đọc/chỉnh .env thật để làm việc với tài liệu.
 
-Chạy npm test không đọc .env và không kết nối Aiven thật; test HTTP inject và giả lập dependency/pg client. Staging/production yêu cầu DATABASE_URL, TLS luôn xác minh certificate. DATABASE_CA_CERT_PATH tính từ working directory; file ca.pem thực được Git bỏ qua. Npm audit:deps cần mạng, dùng để kiểm tra advisory hiện tại.
+Chạy npm test không đọc .env và không kết nối database thật; test HTTP inject và giả lập dependency/pg client. Kiểm tra dịch vụ thật theo [Docker local](backend/docker.md). Staging/production yêu cầu DATABASE_URL hoặc DATABASE_URL_FILE, TLS luôn xác minh certificate. DATABASE_CA_CERT_PATH tính từ working directory; file ca.pem thực được Git bỏ qua. Npm audit:deps cần mạng, dùng để kiểm tra advisory hiện tại.
 
 Migrations/Redis/worker theo [hướng dẫn nền tảng](backend/foundation-operations.md). Thiếu Redis, local chỉ cho read fallback có giới hạn; request ghi trả 503. Staging/production cần REDIS_URL và RATE_LIMIT_KEY_SECRET đủ mạnh, prefix mặc định theo APP_ENV.

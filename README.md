@@ -8,10 +8,10 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 | Thành phần đã chọn | Trách nhiệm |
 | --- | --- |
-| PostgreSQL trên Aiven | Dữ liệu nghiệp vụ, quyền, đơn hàng, ledger và outbox |
+| PostgreSQL trong Docker | Dữ liệu nghiệp vụ, quyền, đơn hàng, ledger và outbox |
 | Cloudinary | Hình ảnh, âm thanh; database lưu metadata |
 | JWT + rotating refresh token | Access Bearer, refresh cookie HttpOnly; thu hồi bằng session metadata |
-| Redis + worker | Rate limit và queue; BullMQ là thư viện đề xuất |
+| Redis + worker | Rate limit và queue BullMQ; đã có worker nền tảng |
 | Supervisor | Quản lý process API/worker trên Linux khi có runtime |
 | GA4 | Traffic; doanh thu lấy từ database/thanh toán đã đối soát |
 
