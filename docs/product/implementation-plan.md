@@ -1,6 +1,6 @@
 # Kế hoạch triển khai E-cards
 
-Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /health, script local/staging/production, docs/schema generator và checker; các task dưới đây là công việc triển khai tiếp theo, chưa được đánh dấu hoàn thành.
+Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /health và /ready, script local/staging/production, stack Docker local, migration/worker nền tảng và docs/schema checker. Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
 
 ## Cách theo dõi
 
@@ -50,7 +50,7 @@ Tiến độ: **4/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản 
 
 - [ ] **2.1** Tổ chức routes, validation, services, repositories và infrastructure.
 - [x] **2.2** Xây dựng loader cấu hình và validate biến môi trường khi khởi động.
-- [ ] **2.3** Kết nối PostgreSQL Aiven qua TLS; cấu hình pool, query/transaction timeout.
+- [ ] **2.3** Kết nối PostgreSQL Docker qua TLS; cấu hình pool, query/transaction timeout.
 - [ ] **2.4** Thiết lập migration theo module, seed danh mục và database test riêng.
 - [x] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
 - [ ] **2.6** Kết nối Redis và triển khai rate limit theo nhóm endpoint.
@@ -197,11 +197,11 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | Task | Trạng thái | Phụ trách | Dự kiến | PR hoặc bằng chứng | Vướng mắc hoặc bước tiếp |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
-| 1.2–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Danh sách quyết định](phase-1-decisions.md) | Cần xác nhận quyền, giá, provider, domain và policy |
+| 1.2–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Ngày 2026-12-02 xác nhận chưa có; đã ghi đề xuất quyền, điều kiện mở chức năng và lựa chọn PostgreSQL Docker |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
-| 2.3 | Đang làm | Codex | — | src/infrastructure/database.mjs, npm test | Adapter TLS/pool/transaction có test fake; chưa thử Aiven thật |
+| 2.3 | Đang làm | Codex | — | src/infrastructure/database.mjs, npm test | PostgreSQL Docker TLS đã kiểm chứng; quyền production và transaction timeout cần hoàn thiện |
 | 2.4 | Đang làm | Codex | — | scripts/migrate.mjs, migrations/001_foundation.sql | Docker PostgreSQL: áp dụng 1 migration, chạy lại 0; schema nghiệp vụ triển khai theo module |
 | 2.6 | Đang làm | Codex | — | src/security/rate-limit.mjs | Redis TLS: 100 request đồng thời cho phép đúng 10; per-user chờ JWT |
 | 2.7 | Đang làm | Codex | — | src/queue.mjs, src/worker.mjs | Docker worker xử lý system.probe thành completed, attempts=1; recovery cần kiểm tra thêm |
@@ -210,6 +210,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 2.9 | Đang làm | Codex | — | GET /ready | Docker /health và /ready trả 200, DB+Redis TLS đạt; còn failure test dịch vụ thật |
 
 ## Tài liệu thực hiện
+
+- [Đầu vào giai đoạn 1](phase-1-inputs.md): quyết định đã xác nhận, đề xuất quyền và điều kiện nghiệm thu; chưa có giá/provider/domain chính thức.
 
 - [Phạm vi sản phẩm](README.md), [API](api.md), [schema](schema.json) và [database](database.md).
 - [Quyền](access-and-subscriptions.md), [JWT](authentication.md), [security controls](security-controls.md) và [toàn vẹn dữ liệu](data-integrity.md).
