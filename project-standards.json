@@ -18,6 +18,7 @@
       "docs/backend/reliability.md",
       "docs/backend/storage.md",
       "docs/conventions.md",
+      "docs/decisions/0001-backend-stack.md",
       "docs/getting-started.md",
       "docs/product/README.md",
       "docs/product/access-and-subscriptions.md",
@@ -40,6 +41,7 @@
       "docs/product/diagrams/subscriptions.md",
       "docs/product/flows.md",
       "docs/product/implementation-plan.md",
+      "docs/product/phase-1-decisions.md",
       "docs/product/pricing-and-discounts.md",
       "docs/product/runtime-and-request-security.md",
       "docs/product/schema.json",
@@ -139,6 +141,42 @@
             "server.mjs"
           ],
           "required": true
+        },
+        {
+          "name": "app-and-config",
+          "paths": [
+            "app.mjs",
+            "config.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "http",
+          "paths": [
+            "http"
+          ],
+          "required": true
+        },
+        {
+          "name": "database-adapter",
+          "paths": [
+            "infrastructure/database.mjs"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "foundation-tests",
+      "enabled": true,
+      "root": "tests",
+      "components": [
+        {
+          "name": "http-config-and-db-policy",
+          "paths": [
+            "foundation.test.mjs"
+          ],
+          "required": true
         }
       ]
     }
@@ -149,11 +187,13 @@
   "quality": {
     "required": [
       "lint",
-      "schema"
+      "schema",
+      "test"
     ],
     "commands": {
       "lint": "npm run lint",
-      "schema": "npm run check:schema"
+      "schema": "npm run check:schema",
+      "test": "npm test"
     }
   }
 }
