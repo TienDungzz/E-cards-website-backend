@@ -1,15 +1,124 @@
+x-runtime: &runtime
+  image: ecards-backend:local
+  build:
+    context: .
+    target: runtime
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  volumes:
+    - local-trust:/trust:ro
+  secrets: [database_url, rate_limit_key]
+  environment: &environment
+    APP_ENV: local
+    HOST: 0.0.0.0
+    PORT: 3000
+    DATABASE_URL_FILE: /run/secrets/database_url
+    DATABASE_CA_CERT_PATH: /trust/ca.pem
+    REDIS_URL: rediss://redis:6379
+    REDIS_CA_CERT_PATH: /trust/ca.pem
+    RATE_LIMIT_KEY_SECRET_FILE: /run/secrets/rate_limit_key
+    QUEUE_PREFIX: ecards-docker-local
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
 services:
+  certificates:
+    build:
+      context: .
+      target: certificates
+    volumes:
+      - local-trust:/trust
+      - postgres-cert:/postgres
+      - redis-cert:/redis
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: ecards
+      POSTGRES_DB: ecards_local
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+    secrets: [database_password]
+    command: [postgres, -c, ssl=on, -c, ssl_cert_file=/certs/server.crt, -c, ssl_key_file=/certs/server.key]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - postgres-cert:/certs:ro
+    depends_on:
+      certificates:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, pg_isready, -U, ecards, -d, ecards_local]
+      interval: 5s
+      timeout: 3s
+      retries: 10
   redis:
-    image: redis:7.4-alpine
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
-    ports:
-      - "127.0.0.1:6379:6379"
+    image: redis:7.4-bookworm
+    command: [redis-server, --port, '0', --tls-port, '6379', --tls-cert-file, /certs/server.crt, --tls-key-file, /certs/server.key, --tls-ca-cert-file, /trust/ca.pem, --tls-auth-clients, 'no', --appendonly, 'yes', --maxmemory, 128mb, --maxmemory-policy, noeviction]
     volumes:
       - redis-data:/data
+      - redis-cert:/certs:ro
+      - local-trust:/trust:ro
+    depends_on:
+      certificates:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [CMD, redis-cli, --tls, --cacert, /trust/ca.pem, -h, localhost, ping]
       interval: 5s
-      timeout: 2s
+      timeout: 3s
+      retries: 10
+  migrate:
+    <<: *runtime
+    command: [node, scripts/migrate.mjs]
+    secrets: [database_url]
+    environment:
+      APP_ENV: local
+      MIGRATION_DATABASE_URL_FILE: /run/secrets/database_url
+      DATABASE_CA_CERT_PATH: /trust/ca.pem
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *runtime
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/ready', {signal: AbortSignal.timeout(3000)}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
       retries: 5
+      start_period: 10s
+  worker:
+    <<: *runtime
+    command: [node, src/worker.mjs]
+    stop_grace_period: 35s
+  test:
+    profiles: [verify]
+    build:
+      context: .
+      target: test
+    command: [npm, run, test:integration:redis]
+    environment:
+      REDIS_TEST_URL: rediss://redis:6379
+      REDIS_TEST_CA_CERT_PATH: /trust/ca.pem
+    volumes:
+      - local-trust:/trust:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+
+secrets:
+  database_password:
+    file: ./.docker-local/postgres-password
+  database_url:
+    file: ./.docker-local/database-url
+  rate_limit_key:
+    file: ./.docker-local/rate-limit-key
 volumes:
+  postgres-data:
   redis-data:
+  local-trust:
+  postgres-cert:
+  redis-cert:
