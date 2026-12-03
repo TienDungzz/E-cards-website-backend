@@ -1,6 +1,6 @@
 # Đầu vào và nghiệm thu giai đoạn 1
 
-Cập nhật 2026-12-03: chủ dự án chọn cấu hình sản phẩm trong admin, giá trị thương mại nhập sau. Provider, domain và policy vẫn chưa có. Các đề xuất chưa duyệt không phải quyết định runtime.
+Cập nhật 2026-12-03: cấu hình sản phẩm trong admin, giá trị nhập sau; thanh toán chọn MoMo test/PayPal, Redis trong Docker. Email, domain và policy chưa có. Các đề xuất chưa duyệt không phải quyết định runtime.
 
 ## Quy tắc đã xác nhận
 
@@ -34,7 +34,7 @@ Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint
 | --- | --- | --- | --- |
 | 1.2 | Đã xác nhận guest và quyền staff | Triển khai capability/ownership ở giai đoạn 3 | Chặn release cho staff tại backend; audit và MFA áp dụng cho cả admin/staff |
 | 1.3 | Đã chọn cấu hình trong admin; nhập giá trị trước mở bán | [Đặc tả quản lý cấu hình](admin-product-configuration.md), schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 hoặc quota vô hạn làm fallback |
-| 1.4 | Provider thanh toán/email; máy chủ production và Redis | Adapter contract, inbox/outbox, local Docker | Sandbox provider được xác minh; webhook/email thực có cấu hình |
+| 1.4 | MoMo test, PayPal và Redis Docker đã chọn; email còn thiếu | [Contract provider](payment-providers.md), inbox/outbox, local Docker | Sandbox từng provider được xác minh; webhook/email thực có cấu hình |
 | 1.5 | Origin frontend/backend local và staging/production; RP ID WebAuthn | App HTTP và test config | Allowlist origin cụ thể, TLS/cookie/RP ID khớp deployment |
 | 1.6 | Refund toàn phần/một phần; revoke license; retention; RPO/RTO; người xử lý recovery | Cơ chế thu hồi, ledger/idempotency, hạn quyền theo thời gian | Policy và quy trình được duyệt, có kiểm thử restore/recovery |
 

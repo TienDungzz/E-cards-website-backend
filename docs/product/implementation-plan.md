@@ -35,7 +35,7 @@ Tiến độ: **6/83 task hoàn thành**; giai đoạn 1 còn provider/domain/po
 - [x] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
 - [x] **1.2** Xác nhận guest chưa đăng nhập, customer là tài khoản khách hàng; staff vào admin nhưng không release template e-card.
 - [x] **1.3** Chốt cơ chế quản lý danh mục free, giá mua lẻ và giá/chu kỳ/quota/tính năng Plus trong admin; giá trị cụ thể nhập sau, bắt buộc trước mở bán.
-- [ ] **1.4** Chọn provider thanh toán, email và Redis hosting.
+- [ ] **1.4** Thanh toán đã chọn MoMo test/PayPal, Redis trong Docker; còn chọn provider email.
 - [ ] **1.5** Chốt domain frontend/backend để cấu hình cookie, CORS và WebAuthn.
 - [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
 - [x] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
@@ -199,7 +199,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
 | 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; đây là quyết định, chưa có runtime authorization |
 | 1.3 | Hoàn thành | Chủ dự án/Codex | — | [Cấu hình sản phẩm](admin-product-configuration.md) | Ngày 2026-12-03 chọn cấu hình trong admin; dữ liệu bán thật để sau; API/admin chưa triển khai |
-| 1.4–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Provider/domain/policy còn mở; PostgreSQL Docker đã chọn |
+| 1.4 | Đang làm | Chủ dự án/Codex | — | [Provider](payment-providers.md) | MoMo test, PayPal và Redis Docker đã chọn; email còn thiếu; chưa có payment runtime |
+| 1.5–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Domain/policy còn mở |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
