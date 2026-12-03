@@ -55,6 +55,8 @@ export function loadConfig(env = process.env, { requireRedis = true } = {}) {
     databaseCaPath: env.DATABASE_CA_CERT_PATH || undefined,
     databasePoolSize: integer(env.DATABASE_POOL_SIZE, 5, 'DATABASE_POOL_SIZE', 20),
     databaseTimeoutMs: integer(env.DATABASE_TIMEOUT_MS, 3000, 'DATABASE_TIMEOUT_MS', 30000),
+    databaseTransactionTimeoutMs: integer(env.DATABASE_TRANSACTION_TIMEOUT_MS, 10000, 'DATABASE_TRANSACTION_TIMEOUT_MS', 60000),
+    databaseIdleTransactionTimeoutMs: integer(env.DATABASE_IDLE_TRANSACTION_TIMEOUT_MS, 5000, 'DATABASE_IDLE_TRANSACTION_TIMEOUT_MS', 30000),
     bodyLimit: integer(env.BODY_LIMIT_BYTES, 262144, 'BODY_LIMIT_BYTES', 1048576),
     ...redisSettings(env, environment, requireRedis)
   });
