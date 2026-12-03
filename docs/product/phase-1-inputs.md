@@ -35,7 +35,7 @@ Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint
 | 1.2 | Đã xác nhận guest và quyền staff | Triển khai capability/ownership ở giai đoạn 3 | Chặn release cho staff tại backend; audit và MFA áp dụng cho cả admin/staff |
 | 1.3 | Đã chọn cấu hình trong admin; nhập giá trị trước mở bán | [Đặc tả quản lý cấu hình](admin-product-configuration.md), schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 hoặc quota vô hạn làm fallback |
 | 1.4 | Đã chọn MoMo test, PayPal, SendGrid gateway và Redis Docker | [Contract provider](payment-providers.md), [email gateway](email-gateway.md), inbox/outbox | Tích hợp/sender/credential và nghiệm thu thực tế ở giai đoạn sau |
-| 1.5 | Dev đã chọn local; staging/production chưa có domain | [Topology local](local-development.md), app HTTP và test config | Origin frontend thực tế được allowlist; TLS/cookie/RP ID theo từng môi trường |
+| 1.5 | Đã chốt toàn bộ ứng dụng chạy local trong dev | [Topology local](local-development.md), cấu hình auth ở giai đoạn 3 | Domain public/callback/TLS là điều kiện trước staging/production, không chặn dev |
 | 1.6 | Refund toàn phần/một phần; revoke license; retention; RPO/RTO; người xử lý recovery | Cơ chế thu hồi, ledger/idempotency, hạn quyền theo thời gian | Policy và quy trình được duyệt, có kiểm thử restore/recovery |
 
 Không suy domain frontend từ cổng API 3000. Chưa có provider thì không trả checkout thành công, không cấp quyền trả phí hoặc đánh dấu email đã xác minh. Không bật CORS wildcard, bypass MFA hoặc tự xóa dữ liệu khi chưa chốt retention.
@@ -57,7 +57,8 @@ Không suy domain frontend từ cổng API 3000. Chưa có provider thì không 
 - [x] Chủ dự án chọn danh mục/giá/quota cấu hình trong admin, giá trị cụ thể nhập sau.
 - [ ] Dữ liệu danh mục/giá/quota bán thật được nhập, kiểm tra và phát hành trước mở bán.
 - [x] Chốt provider thanh toán/email và Redis hosting.
-- [ ] Chốt domain public và cấu hình sender/callback thực tế trước tích hợp.
+- [x] Chốt phạm vi dev chạy toàn bộ ứng dụng local, không cần domain public hiện tại.
+- [ ] Trước triển khai public: chốt domain và cấu hình sender/callback thực tế; đây là điều kiện triển khai, không phải task 1.5 còn mở.
 - [ ] Chốt policy refund, retention, backup và recovery.
 
 Giai đoạn 1 vẫn đang làm. Foundation có thể tiếp tục độc lập; các module phụ thuộc quyết định chỉ được hoàn thành khi đầu vào tương ứng đã xác nhận. Theo dõi tại [kế hoạch](implementation-plan.md) và [quyết định giai đoạn 1](phase-1-decisions.md).

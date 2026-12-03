@@ -14,7 +14,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 
 | Giai đoạn | Task | Trạng thái | Phụ thuộc chính |
 | --- | --- | --- | --- |
-| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 5/7 | Đang làm | — |
+| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 6/7 | Đang làm | — |
 | [2. Nền tảng backend và môi trường](#giai-doan-2) | 2/9 | Đang làm | GĐ 1 |
 | [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **7/83 task hoàn thành**; giai đoạn 1 còn domain/policy. Task 1.3 cấu hình sản phẩm trong admin, giá trị bán thật nhập sau; task 1.4 đã chọn MoMo test/PayPal, SendGrid gateway và Redis Docker. Chưa triển khai runtime thanh toán/email. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task.
+Tiến độ: **8/83 task hoàn thành**; giai đoạn 1 còn policy ở task 1.6. Task 1.3 cấu hình sản phẩm trong admin, giá trị bán thật nhập sau; task 1.4 đã chọn MoMo test/PayPal, SendGrid gateway và Redis Docker; task 1.5 chốt toàn bộ hệ thống ứng dụng chạy local trong dev. Domain public là điều kiện triển khai staging/production sau này. Chưa triển khai runtime thanh toán/email.
 
 <a id="giai-doan-1"></a>
 
@@ -36,7 +36,7 @@ Tiến độ: **7/83 task hoàn thành**; giai đoạn 1 còn domain/policy. Tas
 - [x] **1.2** Xác nhận guest chưa đăng nhập, customer là tài khoản khách hàng; staff vào admin nhưng không release template e-card.
 - [x] **1.3** Chốt cơ chế quản lý danh mục free, giá mua lẻ và giá/chu kỳ/quota/tính năng Plus trong admin; giá trị cụ thể nhập sau, bắt buộc trước mở bán.
 - [x] **1.4** Chọn MoMo test/PayPal, SendGrid qua gateway có thể thay adapter và Redis trong Docker.
-- [ ] **1.5** Dev chạy local; domain staging/production và cấu hình cookie/CORS/WebAuthn tương ứng còn chờ chốt.
+- [x] **1.5** Chốt phạm vi dev: toàn bộ frontend/API/worker/DB/Redis chạy local; domain public và cấu hình triển khai để giai đoạn staging/production.
 - [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
 - [x] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
 
@@ -200,7 +200,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; đây là quyết định, chưa có runtime authorization |
 | 1.3 | Hoàn thành | Chủ dự án/Codex | — | [Cấu hình sản phẩm](admin-product-configuration.md) | Ngày 2026-12-03 chọn cấu hình trong admin; dữ liệu bán thật để sau; API/admin chưa triển khai |
 | 1.4 | Hoàn thành | Chủ dự án/Codex | — | [Provider](payment-providers.md), [Email gateway](email-gateway.md) | Chốt MoMo test/PayPal, SendGrid gateway, Redis Docker; sender/credential và runtime chưa triển khai |
-| 1.5–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Domain/policy còn mở |
+| 1.5 | Hoàn thành | Chủ dự án/Codex | — | [Dev local](local-development.md) | Chốt phạm vi dev local; không yêu cầu domain public để tiếp tục; CORS/auth tích hợp ở giai đoạn 3 |
+| 1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Refund/retention/backup/recovery còn mở |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
