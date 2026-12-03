@@ -24,6 +24,18 @@ Staff có các quyền quản trị như admin trừ capability `templates.relea
 
 ## Ba nguồn quyền
 
+### Chính sách thu hồi và gia hạn đã xác nhận
+
+Ngày 2026-12-03, chủ dự án chốt refund thu hồi quyền tương ứng; hết Plus thu hồi quyền Plus; khách thanh toán gia hạn được xác nhận thì tiếp tục sử dụng. Thu hồi quyền không đồng nghĩa xóa dữ liệu thiệp/media hoặc xóa tài khoản.
+
+- Refund đã được xác nhận: thu hồi license/kỳ Plus gắn với order item được hoàn tiền, không thu hồi mọi quyền của tài khoản. Refund mẫu mua lẻ thu hồi license liên quan; refund Plus thu hồi quyền của kỳ liên quan. Không thu hồi chỉ vì tạo yêu cầu refund chưa thành công. Refund một phần hoặc phân bổ qua nhiều item cần policy cụ thể trước bật luồng đó.
+- Plus hết hạn: backend chặn thao tác/delivery cần quyền Plus theo thời gian server; không tự gia hạn hoặc chuyển thành quyền mua lẻ. Quyền free cố định và license mua lẻ active vẫn có hiệu lực độc lập.
+- Thanh toán gia hạn được backend đối soát thành công: cấp kỳ Plus hợp lệ qua fulfillment idempotent. Customer tiếp tục sử dụng theo thời hạn, tập mẫu và quota của kỳ mới, không được hưởng Plus vô hạn từ lần mua trước.
+- Thiệp Plus đã hết quyền cần kiểm tra/cập nhật liên kết kỳ bằng luồng renew có ownership và quota; không yêu cầu tạo lại thiệp nếu đủ điều kiện. Không tự phục hồi share token đã thu hồi/hết hạn, không tự mở mẫu ngoài gói mới hoặc bỏ qua quota khi gia hạn.
+- Thanh toán pending/thất bại hoặc chỉ quay lại trang success chưa cấp quyền. Khi refund và renewal đồng thời, thu hồi đúng nguồn bị refund và giữ các nguồn hợp lệ khác bằng transaction/idempotency.
+
+Thời gian lưu dữ liệu, backup/restore và quy trình recovery đặc quyền chưa được chốt ở task 1.6. Chi tiết vòng đời/renew bên dưới vẫn áp dụng.
+
 | access_tier | Nguồn | Thời hạn | Mẫu/quota |
 | --- | --- | --- | --- |
 | free | users.free_template_id | Không theo kỳ Plus | Đúng một mẫu đã khóa; không tự giới hạn số thiệp |
@@ -64,7 +76,7 @@ activate-purchased-access kiểm tra license cùng user/template, version và m�
 
 Status subscription: pending/active/past_due/canceled/expired. current_period_start/end là projection; period confirmed chưa bị revoke mới là nguồn quyền. Hủy gia hạn không cắt kỳ đã trả; past_due không tự thêm grace period. Gia hạn provider tạo renewal order/item/fulfillment idempotent rồi cấp kỳ mới; không cộng kỳ chỉ từ một webhook.
 
-Vòng đời: quote → checkout/order → provider xác nhận → inbox/outbox → transaction fulfillment/license/kỳ. Trang return không cấp quyền. Auto-renew, đổi gói, thuế/refund và provider chưa chốt. Chi tiết [cart](cart-and-checkout.md), [giá/discount](pricing-and-discounts.md), [toàn vẹn](data-integrity.md).
+Vòng đời: quote → checkout/order → provider xác nhận → inbox/outbox → transaction fulfillment/license/kỳ. Trang return không cấp quyền. Provider đã chọn; refund thu hồi quyền tương ứng. Auto-renew, đổi gói, thuế và refund một phần chưa chốt. Chi tiết [cart](cart-and-checkout.md), [giá/discount](pricing-and-discounts.md), [toàn vẹn](data-integrity.md).
 
 ## Bảo vệ tài khoản đặc quyền
 
