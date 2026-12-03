@@ -62,7 +62,8 @@
       "docs/product/payment-providers.md",
       "docs/product/local-development.md",
       "docs/product/email-gateway.md",
-      "docs/product/retention-backup-recovery.md"
+      "docs/product/retention-backup-recovery.md",
+      "docs/backend/phase-2-verification.md"
     ],
     "scan": [
       "README.md",
@@ -186,6 +187,16 @@
           "paths": [
             "queue.mjs",
             "worker.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "catalog-module",
+          "paths": [
+            "modules/catalog/routes.mjs",
+            "modules/catalog/schemas.mjs",
+            "modules/catalog/service.mjs",
+            "modules/catalog/repository.mjs"
           ],
           "required": true
         }

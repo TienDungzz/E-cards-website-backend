@@ -28,6 +28,6 @@ Supervisor example tại [ecards.conf.example](../../deploy/supervisor/ecards.co
 
 ## Kiểm tra
 
-npm test và npm run check chạy unit/HTTP/config/schema, không đọc .env thật. Test Redis thật: cấp REDIS_TEST_URL tới Redis cô lập rồi chạy npm run test:integration:redis; lệnh từ chối khi thiếu URL để tránh báo pass giả. Test tạo key prefix ngẫu nhiên có TTL và dọn key của nó; không FLUSHDB. PostgreSQL integration/CI còn cần thực hiện trước đánh dấu giai đoạn 2 hoàn thành.
+npm test và npm run check chạy unit/HTTP/config/schema, không đọc .env thật. Test Redis riêng vẫn dùng REDIS_TEST_URL và npm run test:integration:redis. Bộ PostgreSQL/Redis/worker integration dùng Compose verify với database test riêng; xem [nghiệm thu giai đoạn 2](phase-2-verification.md). Không FLUSHDB, không migrate database production. Workflow CI đã cấu hình, chưa chạy remote.
 
 [ADR 0002](../decisions/0002-foundation-migrations.md) ghi quyết định, giới hạn và phạm vi chưa kiểm chứng.

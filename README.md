@@ -4,7 +4,7 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Hiện trạng
 
-Đã có Fastify foundation: GET /health trả 200; GET /ready trả 200 khi PostgreSQL và Redis check thành công, hoặc 503 nếu chưa sẵn sàng. Các API nghiệp vụ còn lại trả 404. DB adapter pg có TLS/pool/transaction và 22 foundation/infrastructure tests; PostgreSQL và Redis đã kiểm chứng trong Docker local. JWT, Cloudinary, thanh toán và analytics chưa có runtime nghiệp vụ; Redis worker chỉ có handler kiểm tra hạ tầng.
+Đã có Fastify foundation: GET /health, GET /ready và hai API danh mục GET /api/v1/occasions, GET /api/v1/card-styles đọc PostgreSQL. DB adapter có TLS/pool/query và transaction timeout; 26 unit tests và bộ integration PostgreSQL/Redis/worker đã đạt trong Docker local. JWT, Cloudinary, thanh toán và analytics chưa có runtime nghiệp vụ; worker chỉ có handler kiểm tra hạ tầng. Xem [bằng chứng giai đoạn 2](docs/backend/phase-2-verification.md).
 
 | Thành phần đã chọn | Trách nhiệm |
 | --- | --- |
