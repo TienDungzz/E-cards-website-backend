@@ -57,7 +57,8 @@
       "docs/backend/foundation-operations.md",
       "docs/backend/docker.md",
       "docs/decisions/0003-docker-postgresql.md",
-      "docs/product/phase-1-inputs.md"
+      "docs/product/phase-1-inputs.md",
+      "docs/product/admin-product-configuration.md"
     ],
     "scan": [
       "README.md",

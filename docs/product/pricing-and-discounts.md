@@ -20,6 +20,8 @@ Mua lẻ chỉ mở mẫu và tính năng đi kèm được mô tả trong sản
 
 ## Giá và checkout
 
+Ngày 2026-12-03 chốt giá/gói/quota và danh mục free được quản lý trong admin, giá trị nhập sau theo [đặc tả cấu hình](admin-product-configuration.md). Chưa có giá hợp lệ thì không mở bán; không seed giá sản phẩm giả hoặc dùng giá 0 làm fallback.
+
 Giá mẫu có phiên bản qua template_prices: amount_minor là số nguyên đơn vị tiền tệ nhỏ nhất, currency và trạng thái đang bán. Sửa giá tạo bản ghi mới; order_items giữ snapshot bất biến của sản phẩm và giá đã chốt. Không lấy số tiền, phần trăm giảm hoặc license từ client.
 
 Mỗi order có một hoặc nhiều order_items: giỏ có thể chứa nhiều template khác nhau; tối đa một dòng Plus theo đề xuất hỗ trợ giỏ hỗn hợp. Mỗi sản phẩm quantity=1. Xem [giỏ hàng và cart discount](cart-and-checkout.md). Không tự thanh toán hai checkout đồng thời cho cùng mẫu đã sở hữu: khóa user, kiểm tra license và pending order trước khi tạo checkout mới. Retry provider dùng idempotency key ổn định.

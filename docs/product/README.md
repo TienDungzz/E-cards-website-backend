@@ -25,6 +25,7 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 | [Security controls](security-controls.md) | MFA, reauth, session, upload, secret và release gates |
 | [JWT](authentication.md) | Token, cookie, rotation và thu hồi |
 | [Giá và discount](pricing-and-discounts.md) | Mua lẻ, công thức giảm, giữ lượt và thanh toán |
+| [Cấu hình sản phẩm admin](admin-product-configuration.md) | Quản lý giá/gói/quota/free; điều kiện publish và mở bán |
 | [Cart và checkout](cart-and-checkout.md) | Nhiều dòng, quote, phân bổ tiền và dọn giỏ |
 | [Analytics](analytics.md) | Chỉ số tiền, GA4 và API quản trị |
 | [Runtime](runtime-and-request-security.md) | Rate limit, worker, Supervisor và browser trust |
