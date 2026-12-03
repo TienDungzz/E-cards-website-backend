@@ -7,7 +7,7 @@ Nhánh: phase/01-scope-and-architecture. Đã bắt đầu triển khai kỹ thu
 | 1.1 | Chọn JS ESM + Fastify + pg theo [ADR 0001](../decisions/0001-backend-stack.md), migration runner giới hạn theo [ADR 0002](../decisions/0002-foundation-migrations.md) | Đã kiểm tra migration trên PostgreSQL Docker; schema nghiệp vụ bổ sung theo module |
 | 1.2 | Đã xác nhận guest là người chưa đăng nhập; customer là role tài khoản thường; staff có quyền admin trừ release template e-card | Task quyết định hoàn thành; runtime capability/MFA/audit triển khai ở giai đoạn 3 và 8 |
 | 1.3 | Đã chọn cấu hình danh mục free, giá mua lẻ, giá/chu kỳ/quota/feature Plus trong admin theo [đặc tả](admin-product-configuration.md) | Quyết định hoàn thành ngày 2026-12-03; giá trị bán thật nhập sau; API/admin chưa triển khai, checkout chưa mở |
-| 1.4 | MoMo test và PayPal theo [provider](payment-providers.md); Redis trong Docker; PostgreSQL theo [ADR 0003](../decisions/0003-docker-postgresql.md), Cloudinary giữ nguyên | Email chưa chọn; PayPal triển khai sandbox trước; chưa tích hợp thanh toán hoặc bật live |
+| 1.4 | MoMo test, PayPal, SendGrid qua [email gateway](email-gateway.md), Redis Docker; PostgreSQL theo [ADR 0003](../decisions/0003-docker-postgresql.md), Cloudinary giữ nguyên | Quyết định hoàn thành ngày 2026-12-03; credential/sender và runtime tích hợp còn ở các giai đoạn sau |
 | 1.5 | Chủ dự án xác nhận dev chạy local; API hiện ở http://127.0.0.1:3000, frontend origin cần cấu hình theo địa chỉ thực tế | Domain staging/production chưa xác định; không dùng cấu hình local cho môi trường public |
 | 1.6 | Plus hết quyền chặn theo request; giữ dữ liệu, không hoàn quota; MFA recovery hạn chế | Refund/retention/RPO/RTO và quy trình recovery vận hành cần chủ dự án chốt |
 | 1.7 | Đã tách scope và phụ thuộc triển khai bên dưới | Provider/config chưa có không được giả success |
@@ -26,8 +26,8 @@ Có thể xây app/config/error handling/test/DB adapter, migration nội bộ k
 
 ## Đầu vào ngày 2026-12-02
 
-Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff được quản trị nhưng không release template. Ngày 2026-12-03, task 1.3 chốt cấu hình giá/gói/quota/free trong admin, giá trị nhập sau. Thanh toán/email, domain và policy vận hành chưa chốt; các mục 1.4–1.6 vẫn mở. [Bảng đầu vào và điều kiện nghiệm thu](phase-1-inputs.md) tách quy tắc đã xác nhận, dữ liệu bán thật còn thiếu và phần có thể triển khai độc lập.
+Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff quản trị trừ release template. Ngày 2026-12-03, task 1.3 chốt cấu hình giá/gói/quota/free trong admin; task 1.4 chốt MoMo test/PayPal, SendGrid gateway và Redis Docker. Task 1.5–1.6 còn domain public/policy. [Bảng đầu vào](phase-1-inputs.md) tách quyết định đã xác nhận và điều kiện triển khai còn thiếu.
 
 ## Provider update 2026-12-03
 
-MoMo test + PayPal selected; Redis in Docker. Email provider pending. See [provider contract](payment-providers.md). Task 1.4 remains open until email selection.
+MoMo test và PayPal đã chọn; Redis trong Docker; SendGrid là provider email đầu tiên qua gateway thay adapter được. Task 1.4 hoàn thành lựa chọn; xem [contract provider](payment-providers.md). Domain và policy còn mở ở task 1.5–1.6.
