@@ -59,7 +59,8 @@
       "docs/decisions/0003-docker-postgresql.md",
       "docs/product/phase-1-inputs.md",
       "docs/product/admin-product-configuration.md",
-      "docs/product/payment-providers.md"
+      "docs/product/payment-providers.md",
+      "docs/product/local-development.md"
     ],
     "scan": [
       "README.md",
