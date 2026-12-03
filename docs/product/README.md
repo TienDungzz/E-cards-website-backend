@@ -38,9 +38,9 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 
 ## Điểm còn cần chốt
 
-Guest là người chưa đăng nhập; customer là khách hàng đã có tài khoản. Đơn vị mua lẻ là một mẫu (không phải một bản thiệp hoặc cả occasion). Danh mục free, giá/chu kỳ/quota Plus, feature đi kèm mua lẻ, provider thanh toán, thuế/refund/chargeback và retention cần chốt trước triển khai.
+Guest chưa đăng nhập; customer là khách hàng đã có tài khoản. Đơn vị mua lẻ là một mẫu. Danh mục free, giá/chu kỳ/quota và feature cấu hình trong admin, dữ liệu bán thật nhập sau. Provider và policy retention/refund cơ bản đã chốt; thuế, chargeback và refund một phần chưa bật khi chưa có policy chi tiết.
 
-Giỏ hỗn hợp Plus+mẫu và gia hạn quyền từng thiệp là cách triển khai đề xuất. Video, link preview, provider email và giờ gửi tự động chưa chốt; delivery_date chỉ là ngày dự kiến. Không tự thêm khả năng gửi email chỉ vì form frontend đã có trường ngày.
+Giỏ hỗn hợp Plus+mẫu và gia hạn quyền từng thiệp là cách triển khai đề xuất. Email chọn SendGrid qua gateway; gửi thiệp theo lịch, video và link preview chưa chốt. delivery_date chỉ là ngày dự kiến, không tự thêm khả năng gửi hẹn giờ từ trường frontend.
 
 Bắt đầu từ [quy ước](../conventions.md), [cài đặt](../getting-started.md) và [kiến trúc](../backend/README.md).
 

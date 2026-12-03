@@ -26,7 +26,7 @@ Có thể xây app/config/error handling/test/DB adapter, migration nội bộ k
 
 ## Đầu vào ngày 2026-12-02
 
-Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff quản trị trừ release template. Ngày 2026-12-03, task 1.3 chốt cấu hình giá/gói/quota/free trong admin; task 1.4 chốt MoMo test/PayPal, SendGrid gateway và Redis Docker. Task 1.6 còn domain public/policy. [Bảng đầu vào](phase-1-inputs.md) tách quyết định đã xác nhận và điều kiện triển khai còn thiếu.
+Chủ dự án đã xác nhận guest/staff, cấu hình giá/gói trong admin, provider, dev local và policy retention/backup/recovery. Các task 1.1–1.7 hoàn thành quyết định. [Bảng đầu vào](phase-1-inputs.md) giữ các điều kiện triển khai còn thiếu như domain public, credential và dữ liệu bán thật.
 
 ## Provider update 2026-12-03
 
