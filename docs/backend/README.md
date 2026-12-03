@@ -2,7 +2,7 @@
 
 ## Hiện trạng
 
-Đã có HTTP server tối thiểu tại src/server.mjs với GET /health; chưa triển khai API nghiệp vụ, database, storage hoặc auth. Backend cung cấp API cho frontend, lưu dữ liệu thiệp trong PostgreSQL trên Aiven và lưu hình ảnh/âm thanh trên Cloudinary. Đây là kiến trúc đã chọn, chưa có kết nối dịch vụ được triển khai. Xem [API đề xuất](api.md).
+Đã có Fastify app factory/HTTP entrypoint, config validator, GET /health và GET /ready kiểm tra DB+Redis, migration nền tảng và worker. PostgreSQL/Redis đã kiểm chứng trong Docker local; API nghiệp vụ, Cloudinary và auth chưa triển khai. Backend cung cấp API cho frontend, lưu dữ liệu nghiệp vụ trong PostgreSQL Docker và hình ảnh/âm thanh trên Cloudinary. Xem [API đề xuất](api.md) và [Docker](docker.md).
 
 Frontend có trình sửa thông tin, lời chúc, ảnh, âm thanh, video và kiểu hiển thị. Store edit-card giữ forms trong bộ nhớ, submit chỉ ghi console. Không dùng trạng thái field valid/touched/error làm schema lưu trữ hoặc bằng chứng validation server.
 
@@ -30,3 +30,5 @@ Trước phát hành cần migration PostgreSQL, test API/quyền truy cập, gi
 ## Nguồn thiết kế
 
 [Product](../product/README.md) giữ quy tắc E-cards; [schema.json](../product/schema.json) sinh database/sơ đồ, [API](../product/api.md) là danh sách endpoint chính. JWT đã chốt; rate limit/Redis worker/Supervisor đã nằm trong phạm vi thiết kế, chưa chạy trong runtime.
+
+Stack kỹ thuật theo [ADR 0001](../decisions/0001-backend-stack.md); các đầu vào sản phẩm/provider/domain theo [giai đoạn 1](../product/phase-1-decisions.md).

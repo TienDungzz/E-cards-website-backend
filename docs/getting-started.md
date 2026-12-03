@@ -14,7 +14,7 @@ Sao chép [.env.example](../.env.example) thành file tương ứng và điền 
 
 HOST mặc định 127.0.0.1, PORT mặc định 3000. Khi chạy container/hạ tầng cần truy cập qua network, đặt HOST=0.0.0.0 theo cấu hình triển khai. Các file env thật đã được Git bỏ qua.
 
-Server tối thiểu có GET /health trả 200 và JSON status ok; route khác trả 404. Health chỉ xác nhận tiến trình HTTP, chưa kiểm tra Aiven hoặc Cloudinary. Chưa triển khai auth, API thiệp, kết nối PostgreSQL hoặc upload media. Các biến dịch vụ trong env mẫu hiện chưa được runtime sử dụng.
+Fastify server có GET /health trả 200 liveness. GET /ready thực hiện SELECT 1 PostgreSQL và PING Redis, trả 200/503; chưa kiểm tra Cloudinary/provider. Các API nghiệp vụ khác trả 404. Chưa triển khai auth, API thiệp, kết nối PostgreSQL hoặc upload media. DATABASE_URL/CA/POOL_SIZE/TIMEOUT hiện được DB adapter sử dụng; Cloudinary vẫn chưa triển khai.
 
 ## Kiểm tra
 
@@ -25,3 +25,7 @@ Xem [API](backend/api.md), [kiến trúc](backend/README.md) và [lưu trữ](ba
 ## Chỉnh tài liệu và sơ đồ
 
 Sửa schema tại docs/product/schema.json, chạy npm run docs:generate rồi npm run docs:images trên Windows; sau đó check. Database/diagrams được tự sinh, không sửa tay. Endpoint chuẩn tại [product/api.md](product/api.md); phân biệt nguồn chính theo [quy ước](conventions.md). Không cần đọc/chỉnh .env thật để làm việc với tài liệu.
+
+Chạy npm test không đọc .env và không kết nối database thật; test HTTP inject và giả lập dependency/pg client. Kiểm tra dịch vụ thật theo [Docker local](backend/docker.md). Staging/production yêu cầu DATABASE_URL hoặc DATABASE_URL_FILE, TLS luôn xác minh certificate. DATABASE_CA_CERT_PATH tính từ working directory; file ca.pem thực được Git bỏ qua. Npm audit:deps cần mạng, dùng để kiểm tra advisory hiện tại.
+
+Migrations/Redis/worker theo [hướng dẫn nền tảng](backend/foundation-operations.md). Thiếu Redis, local chỉ cho read fallback có giới hạn; request ghi trả 503. Staging/production cần REDIS_URL và RATE_LIMIT_KEY_SECRET đủ mạnh, prefix mặc định theo APP_ENV.

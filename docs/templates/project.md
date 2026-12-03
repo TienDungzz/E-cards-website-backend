@@ -15,7 +15,7 @@ Sao chép file này thành `docs/project.md` ở dự án đích và thay toàn 
 
 ## Kiến trúc đã chốt cho E-cards
 
-Backend cung cấp API cho frontend. PostgreSQL trên Aiven lưu dữ liệu nghiệp vụ; Cloudinary lưu hình ảnh và âm thanh. JWT access/refresh đã chốt; HTTP framework và driver/ORM chưa chốt. Redis worker và Supervisor thuộc thiết kế, chưa triển khai. Xem [thiết kế lưu trữ](../backend/storage.md).
+Backend cung cấp API cho frontend. PostgreSQL trong Docker lưu dữ liệu nghiệp vụ; Cloudinary lưu hình ảnh và âm thanh. Đã chọn Fastify/pg và SQL migration runner; Redis/BullMQ có worker nền tảng, Supervisor có cấu hình mẫu. JWT access/refresh thuộc thiết kế, chưa có runtime auth. Xem [thiết kế lưu trữ](../backend/storage.md) và [đầu vào giai đoạn 1](../product/phase-1-inputs.md).
 
 ## Ánh xạ các thành phần
 

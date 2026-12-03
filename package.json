@@ -21,10 +21,25 @@
     "check:structure": "node scripts/check-structure.mjs",
     "check:quality": "node scripts/check-quality.mjs --run",
     "check:schema": "node scripts/generate-schema-docs.mjs --check",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test tests/*.test.mjs",
+    "audit:deps": "npm audit --audit-level=moderate",
+    "worker:local": "node --env-file-if-exists=.env src/worker.mjs",
+    "worker:staging": "node scripts/start.mjs staging worker",
+    "worker:production": "node scripts/start.mjs production worker",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:migrate:staging": "node --env-file-if-exists=.env.staging scripts/migrate.mjs",
+    "db:migrate:production": "node --env-file-if-exists=.env.production scripts/migrate.mjs",
+    "test:integration:redis": "node --test tests/redis-integration-entry.mjs"
   },
   "devDependencies": {
-    "eslint": "10.14.0"
+    "eslint": "10.16.0"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "bullmq": "6.7.10",
+    "fastify": "5.12.8",
+    "ioredis": "6.1.1",
+    "pg": "8.23.1"
+  }
 }

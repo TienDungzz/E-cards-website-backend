@@ -8,6 +8,8 @@ Thiết kế hiện ánh xạ sản phẩm e-card mua lẻ tới một card_temp
 
 ## Quyền mua lẻ vĩnh viễn
 
+Chính sách ngày 2026-12-03: refund được xác nhận thu hồi quyền gắn với phần mua được refund. Không thu hồi license khác hoặc quyền free; refund một phần chưa có policy phân bổ nên chưa bật. Hết Plus không thu hồi license mua lẻ active. Gia hạn Plus đã thanh toán tiếp tục sử dụng theo kỳ/quota hợp lệ, xem [chính sách quyền](access-and-subscriptions.md).
+
 Mỗi user/template có một template_license, chỉ cấp sau thanh toán được backend xác minh. License không có expires_at; hết Plus, mẫu ngừng bán hoặc giá thay đổi không thu hồi quyền đã mua. Vĩnh viễn là quyền sử dụng sản phẩm, không phải quyền truy cập nội dung của người khác hay cam kết lưu dữ liệu vô hạn.
 
 Quyền dùng mẫu được hợp nhất từ: free_template_id cố định + template_license active + quyền Plus còn hạn và quota. Mua thêm mẫu không đổi/reset mẫu free, không chiếm quota mẫu Plus và không đổi role. Người chưa có Plus vẫn dùng được các mẫu đã mua, ngoài mẫu free cố định.
@@ -19,6 +21,8 @@ Thiệp Plus cũ không tự đổi sang purchased. Đề xuất owner gọi act
 Mua lẻ chỉ mở mẫu và tính năng đi kèm được mô tả trong sản phẩm; không tự mở toàn bộ audio/storage/quota Plus. Các giới hạn chung vẫn áp dụng. license giữ tham chiếu template để mẫu ngừng bán vẫn có thể render, không xóa template đã bán.
 
 ## Giá và checkout
+
+Ngày 2026-12-03 chốt giá/gói/quota và danh mục free được quản lý trong admin, giá trị nhập sau theo [đặc tả cấu hình](admin-product-configuration.md). Chưa có giá hợp lệ thì không mở bán; không seed giá sản phẩm giả hoặc dùng giá 0 làm fallback.
 
 Giá mẫu có phiên bản qua template_prices: amount_minor là số nguyên đơn vị tiền tệ nhỏ nhất, currency và trạng thái đang bán. Sửa giá tạo bản ghi mới; order_items giữ snapshot bất biến của sản phẩm và giá đã chốt. Không lấy số tiền, phần trăm giảm hoặc license từ client.
 
@@ -73,7 +77,7 @@ Nếu giảm 100% tạo total=0, không giả lập webhook thanh toán thành c
 
 Quote/checkout trả breakdown và discount_code được áp dụng. Lỗi 400 DISCOUNT_NOT_APPLICABLE cho code không hợp lệ/hết hạn/sai đối tượng; 409 DISCOUNT_LIMIT_REACHED khi hết lượt; 409 TEMPLATE_ALREADY_OWNED nếu đã sở hữu active; 409 CHECKOUT_PENDING nếu còn giao dịch cho cùng mẫu. Rate limit quote/code để tránh dò mã.
 
-Provider và policy refund/chargeback chưa chọn. Nội dung trên là thiết kế, chưa có migration, endpoint hoặc thanh toán thực tế.
+Provider theo [lựa chọn hiện tại](payment-providers.md). Refund đã chốt thu hồi quyền tương ứng; phân bổ refund một phần và chargeback còn cần policy trước bật. Nội dung trên là thiết kế, chưa có endpoint hoặc thanh toán thực tế.
 
 Discount cart total phân bổ về từng dòng theo largest remainder, không cộng dồn với code item. Hoàn từng dòng dùng số tiền sau phân bổ đã snapshot, không tính lại giá giảm. Chi tiết và ví dụ tại [cart](cart-and-checkout.md).
 

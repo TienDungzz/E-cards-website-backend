@@ -12,7 +12,7 @@ Runtime hiện có HTTP server tối thiểu, chưa có API nghiệp vụ. Tài 
 | [API](product/api.md) | Danh sách endpoint chuẩn |
 | [Sơ đồ ảnh](product/diagrams/README.md) | PNG và nguồn Mermaid được sinh đồng bộ |
 | [Backend](backend/README.md) | Phân chia trách nhiệm và tích hợp |
-| [Lưu trữ](backend/storage.md) | PostgreSQL Aiven và Cloudinary |
+| [Lưu trữ](backend/storage.md) | PostgreSQL Docker và Cloudinary |
 | [Bảo mật](security/README.md) | Quy chuẩn tham chiếu, không thay test thực tế |
 | [Chịu tải](backend/reliability.md) | Policy và kiểm chứng vận hành |
 | [Chất lượng](quality/README.md) | Checks hiện có và giới hạn bằng chứng |

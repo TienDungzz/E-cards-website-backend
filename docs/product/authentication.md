@@ -2,7 +2,9 @@
 
 ## Quyết định
 
-Backend cấp JWT access token sau password và MFA nếu policy tài khoản yêu cầu. Admin/staff bắt buộc WebAuthn/passkey có user verification; guest có thể enroll tùy chọn. Refresh token là chuỗi ngẫu nhiên opaque, không phải JWT, được gửi qua cookie HttpOnly. Đây là thiết kế đã chọn; runtime hiện chỉ có /health, chưa có endpoint auth, migration hay thư viện JWT.
+Recovery MFA theo [policy đã chốt](retention-backup-recovery.md): staff xác minh hỗ trợ, reset trong admin cấp capability đăng ký lại MFA; UI chỉ hiển thị khi backend cho phép. Reset không tạo phiên business hoặc bỏ qua MFA.
+
+Backend cấp JWT access token sau password và MFA nếu policy tài khoản yêu cầu. Admin/staff bắt buộc WebAuthn/passkey có user verification; customer có thể enroll tùy chọn. Refresh token là chuỗi ngẫu nhiên opaque, không phải JWT, được gửi qua cookie HttpOnly. Đây là thiết kế đã chọn; runtime hiện có /health và /ready, chưa có endpoint auth, migration hay thư viện JWT.
 
 JWT là định dạng token có chữ ký, không tự an toàn hơn server session. Cookie là phương tiện lưu/gửi token, không phải đối thủ của JWT. JWT ký thông thường không mã hóa payload. Không đưa email người nhận, nội dung thiệp, mật khẩu hoặc thông tin thanh toán vào token.
 
@@ -65,4 +67,4 @@ Danh sách endpoint chuẩn tại [API](api.md), metadata session/refresh trong 
 
 [Security controls](security-controls.md) là nguồn chính cho MFA admin/staff, enrollment/recovery không bypass, reauth grant một lần và session management. Login pending MFA không được cấp token trước; refresh không làm mới mfa_verified_at/password_verified_at. Thay role/reset/suspend thu hồi phiên và challenge/grant liên quan; thu hồi từng session phải kiểm tra owner.
 
-Reauth bind action/resource/payload/version và sid, xác minh WebAuthn hoặc password cho guest chưa MFA; các thao tác quản trị, credential và đổi thông tin nhạy cảm yêu cầu X-Reauth-Token. Session/grant cũ không được giữ quyền đặc quyền sau role change. Danh sách endpoint tại [API](api.md), schema tự sinh tại [database](database.md).
+Reauth bind action/resource/payload/version và sid, xác minh WebAuthn hoặc password cho customer chưa MFA; các thao tác quản trị, credential và đổi thông tin nhạy cảm yêu cầu X-Reauth-Token. Session/grant cũ không được giữ quyền đặc quyền sau role change. Danh sách endpoint tại [API](api.md), schema tự sinh tại [database](database.md).

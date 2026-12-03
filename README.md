@@ -4,14 +4,14 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Hiện trạng
 
-Đã có HTTP server Node.js tối thiểu: `GET /health` trả 200, các route còn lại trả 404. JWT, API nghiệp vụ, PostgreSQL, Cloudinary, Redis worker, thanh toán và analytics mới có thiết kế, chưa có runtime/migration tương ứng.
+Đã có Fastify foundation: GET /health trả 200; GET /ready trả 200 khi PostgreSQL và Redis check thành công, hoặc 503 nếu chưa sẵn sàng. Các API nghiệp vụ còn lại trả 404. DB adapter pg có TLS/pool/transaction và 22 foundation/infrastructure tests; PostgreSQL và Redis đã kiểm chứng trong Docker local. JWT, Cloudinary, thanh toán và analytics chưa có runtime nghiệp vụ; Redis worker chỉ có handler kiểm tra hạ tầng.
 
 | Thành phần đã chọn | Trách nhiệm |
 | --- | --- |
-| PostgreSQL trên Aiven | Dữ liệu nghiệp vụ, quyền, đơn hàng, ledger và outbox |
+| PostgreSQL trong Docker | Dữ liệu nghiệp vụ, quyền, đơn hàng, ledger và outbox |
 | Cloudinary | Hình ảnh, âm thanh; database lưu metadata |
 | JWT + rotating refresh token | Access Bearer, refresh cookie HttpOnly; thu hồi bằng session metadata |
-| Redis + worker | Rate limit và queue; BullMQ là thư viện đề xuất |
+| Redis + worker | Rate limit và queue BullMQ; đã có worker nền tảng |
 | Supervisor | Quản lý process API/worker trên Linux khi có runtime |
 | GA4 | Traffic; doanh thu lấy từ database/thanh toán đã đối soát |
 
@@ -45,4 +45,10 @@ npm run check:config
 npm run check
 ```
 
-`check` kiểm tra docs/cấu trúc/lint và độ đồng bộ schema tự sinh, chưa kiểm thử database/API nghiệp vụ. Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. Không cần build cho JavaScript chạy trực tiếp; chưa có suite test nghiệp vụ.
+`check` kiểm tra docs/cấu trúc/lint và độ đồng bộ schema tự sinh, chưa kiểm thử database/API nghiệp vụ. Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. Không cần build cho JavaScript chạy trực tiếp; có foundation tests bằng npm test, chưa có suite test nghiệp vụ.
+
+Tiến độ hiện tại: [quyết định giai đoạn 1](docs/product/phase-1-decisions.md), [ADR stack](docs/decisions/0001-backend-stack.md). Chưa bật checkout khi giá/provider chưa chốt.
+
+Redis limiter, SQL migration và worker foundation hiện có theo [hướng dẫn vận hành](docs/backend/foundation-operations.md). Service integration và handler nghiệp vụ vẫn chưa hoàn thành.
+
+Chạy toàn bộ stack bằng Docker Desktop theo [hướng dẫn Docker](docs/backend/docker.md).

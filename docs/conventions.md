@@ -28,7 +28,8 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 | card / thiệp | Nội dung cụ thể user tạo từ mẫu |
 | occasion | Dịp: birthday, wedding, lunar_new_year, halloween |
 | card_style | Cách trình bày: scroll, slider, flipbook, masonry |
-| guest | Role mặc định của tài khoản đã đăng ký theo thiết kế; không phải anonymous |
+| customer | Role mặc định của tài khoản đã đăng ký theo thiết kế; không phải guest |
+| guest | Người chưa đăng nhập, không lưu role guest trong users và không cấp JWT |
 | free / plus / purchased | Nguồn quyền sản phẩm, không phải role |
 | session | Metadata sid để thu hồi JWT, không phải cookie session thay access Bearer |
 | quote / order | Quote là báo giá chưa giữ lượt; order là snapshot checkout bất biến |
@@ -36,4 +37,4 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 
 ## Phân biệt trạng thái
 
-Đã triển khai: chỉ HTTP server, launcher môi trường và tooling docs/lint. Đã chọn về sản phẩm: role, free cố định, Plus theo kỳ, mua lẻ vĩnh viễn, cart/discount/analytics, Redis worker và Supervisor. Thư viện, ngưỡng và policy ghi “đề xuất” phải được chốt/kiểm thử trước phát hành. Không ghi check docs thành công là đã chứng minh an toàn thanh toán/JWT/database.
+Đã triển khai: HTTP/config/DB adapter, migration nền tảng, limiter và worker bootstrap cùng tests; chưa kiểm chứng PostgreSQL/Redis thật. Đã chọn về sản phẩm: role, free cố định, Plus theo kỳ, mua lẻ vĩnh viễn, cart/discount/analytics, Redis worker và Supervisor. Thư viện, ngưỡng và policy ghi “đề xuất” phải được chốt/kiểm thử trước phát hành. Không ghi check docs thành công là đã chứng minh an toàn thanh toán/JWT/database.

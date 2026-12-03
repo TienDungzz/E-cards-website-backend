@@ -81,7 +81,7 @@
         }
       ],
       "rules": [
-        "UNIQUE(lower(email)); role: admin/staff/guest, mặc định guest; status: active/suspended.",
+        "UNIQUE(lower(email)); role: admin/staff/customer, mặc định customer; status: active/suspended.",
         "Trigger cấm đổi/reset free_template_id sau lần tạo free thành công; chỉ luồng quản trị thay thế mẫu có audit được phép ngoại lệ.",
         "MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên."
       ]
@@ -507,7 +507,8 @@
         }
       ],
       "rules": [
-        "Mẫu đã bán/được khóa free không xóa; ngừng bán không thu hồi license active."
+        "Mẫu đã bán/được khóa free không xóa; ngừng bán không thu hồi license active.",
+        "Mẫu mới mặc định chưa phát hành; chỉ admin có templates.release. Staff sửa nháp, không đổi trực tiếp nội dung/cờ phát hành để bỏ qua release. Version mẫu và workflow release triển khai ở module danh mục."
       ]
     },
     {

@@ -2,7 +2,7 @@
 
 ## Quyết định và hiện trạng
 
-Dự án lưu lượng nhỏ nhưng vẫn có rate limit, worker dùng Redis và quản lý tiến trình bằng Supervisor. Đề xuất chọn BullMQ cho queue Node.js. Hiện runtime chỉ có HTTP /health; chưa có Redis client, limiter, worker hoặc cấu hình Supervisor đang chạy. Không coi tài liệu này là tính năng đã triển khai.
+Dự án lưu lượng nhỏ nhưng vẫn có rate limit, worker dùng Redis và quản lý tiến trình bằng Supervisor. Đề xuất chọn BullMQ cho queue Node.js. Hiện runtime có Fastify HTTP, /health và DB /ready; đã có Redis client/limiter, worker bootstrap và Supervisor example; chưa kiểm chứng dịch vụ thật hoặc deploy Supervisor. Không coi tài liệu này là tính năng đã triển khai.
 
 ## Browser không giữ được secret trước người dùng
 
@@ -53,7 +53,7 @@ Webhook dùng route/budget riêng, xác minh provider trước xử lý nghiệp
 
 ## Queue và worker Redis
 
-Topology ban đầu: một API process, một worker process; concurrency worker khởi đầu 2, điều chỉnh theo giới hạn PostgreSQL/Cloudinary/provider. Redis là broker, worker là process Node riêng. PostgreSQL trên Aiven giữ dữ liệu nghiệp vụ và outbox bền vững.
+Topology ban đầu: một API process, một worker process; concurrency worker khởi đầu 2, điều chỉnh theo giới hạn PostgreSQL/Cloudinary/provider. Redis là broker, worker là process Node riêng. PostgreSQL trong Docker giữ dữ liệu nghiệp vụ và outbox bền vững.
 
 Luồng: API ghi dữ liệu + outbox cùng transaction → dispatcher có lease đọc outbox và enqueue BullMQ với job id ổn định từ outbox id → worker xử lý → ghi kết quả/idempotency vào PostgreSQL. Dispatcher có thể là vòng lặp trong worker ban đầu, không nằm trong vòng đời request HTTP. Khóa/lease DB bảo vệ khi vô tình chạy hai dispatcher.
 

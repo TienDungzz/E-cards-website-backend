@@ -1,6 +1,6 @@
 # Kế hoạch triển khai E-cards
 
-Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /health, script local/staging/production, docs/schema generator và checker; các task dưới đây là công việc triển khai tiếp theo, chưa được đánh dấu hoàn thành.
+Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /health và /ready, script local/staging/production, stack Docker local, migration/worker nền tảng và docs/schema checker. Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
 
 ## Cách theo dõi
 
@@ -14,8 +14,8 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 
 | Giai đoạn | Task | Trạng thái | Phụ thuộc chính |
 | --- | --- | --- | --- |
-| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 0/7 | Chưa bắt đầu | — |
-| [2. Nền tảng backend và môi trường](#giai-doan-2) | 0/9 | Chưa bắt đầu | GĐ 1 |
+| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 7/7 | Hoàn thành | — |
+| [2. Nền tảng backend và môi trường](#giai-doan-2) | 2/9 | Đang làm | GĐ 1 |
 | [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
 | [5. Thiệp media và chia sẻ](#giai-doan-5) | 0/10 | Chưa bắt đầu | GĐ 4 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
+Tiến độ: **9/83 task hoàn thành**; giai đoạn 1 hoàn thành quyết định phạm vi/kiến trúc/policy. Giá trị bán thật, domain public, credential, runbook và kiểm thử vận hành triển khai ở các giai đoạn sau; chưa có runtime thanh toán/email/retention/backup/MFA recovery. Hoàn thành giai đoạn 1 không đồng nghĩa hệ thống đã sẵn sàng phát hành.
 
 <a id="giai-doan-1"></a>
 
@@ -32,13 +32,13 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 
 **Phụ thuộc:** Không phụ thuộc giai đoạn trước.
 
-- [ ] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
-- [ ] **1.2** Xác nhận guest là khách hàng đã đăng ký và chốt quyền cụ thể của staff.
-- [ ] **1.3** Chốt danh mục mẫu free, giá mua lẻ, chu kỳ/quota/tính năng Plus.
-- [ ] **1.4** Chọn provider thanh toán, email và Redis hosting.
-- [ ] **1.5** Chốt domain frontend/backend để cấu hình cookie, CORS và WebAuthn.
-- [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
-- [ ] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
+- [x] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
+- [x] **1.2** Xác nhận guest chưa đăng nhập, customer là tài khoản khách hàng; staff vào admin nhưng không release template e-card.
+- [x] **1.3** Chốt cơ chế quản lý danh mục free, giá mua lẻ và giá/chu kỳ/quota/tính năng Plus trong admin; giá trị cụ thể nhập sau, bắt buộc trước mở bán.
+- [x] **1.4** Chọn MoMo test/PayPal, SendGrid qua gateway có thể thay adapter và Redis trong Docker.
+- [x] **1.5** Chốt phạm vi dev: toàn bộ frontend/API/worker/DB/Redis chạy local; domain public và cấu hình triển khai để giai đoạn staging/production.
+- [x] **1.6** Chốt refund/Plus/gia hạn, retention tối thiểu 3 tháng cấu hình theo gói, backup tuần giữ 3 bản và recovery MFA qua hỗ trợ/reset admin; refund một phần chưa bật.
+- [x] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
 
 **Nghiệm thu:** Có quyết định kiến trúc và cấu hình sản phẩm đủ để triển khai; schema/API không mâu thuẫn.
 
@@ -49,10 +49,10 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 **Phụ thuộc:** Sau giai đoạn 1; migration chức năng được bổ sung cùng từng module, không cần triển khai toàn bộ bảng trước.
 
 - [ ] **2.1** Tổ chức routes, validation, services, repositories và infrastructure.
-- [ ] **2.2** Xây dựng loader cấu hình và validate biến môi trường khi khởi động.
-- [ ] **2.3** Kết nối PostgreSQL Aiven qua TLS; cấu hình pool, query/transaction timeout.
+- [x] **2.2** Xây dựng loader cấu hình và validate biến môi trường khi khởi động.
+- [ ] **2.3** Kết nối PostgreSQL Docker qua TLS; cấu hình pool, query/transaction timeout.
 - [ ] **2.4** Thiết lập migration theo module, seed danh mục và database test riêng.
-- [ ] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
+- [x] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
 - [ ] **2.6** Kết nối Redis và triển khai rate limit theo nhóm endpoint.
 - [ ] **2.7** Tạo worker BullMQ, outbox dispatcher có lease và graceful shutdown.
 - [ ] **2.8** Thiết lập integration test PostgreSQL/Redis và CI cơ bản.
@@ -66,13 +66,13 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 
 **Phụ thuộc:** Sau giai đoạn 2; email cần provider từ giai đoạn 1.
 
-- [ ] **3.1** Triển khai đăng ký, password hashing và xác minh email.
+- [ ] **3.1** Triển khai đăng ký, password hashing, email gateway/SendGrid adapter qua outbox và xác minh email; có test contract gateway.
 - [ ] **3.2** Triển khai login, JWT verification và session metadata.
 - [ ] **3.3** Triển khai refresh rotation/replay detection, logout và logout-all.
 - [ ] **3.4** Triển khai reset password và thu hồi session/challenge/grant liên quan.
-- [ ] **3.5** Xây dựng authorization admin/staff/guest và ownership dùng chung.
+- [ ] **3.5** Xây dựng authorization admin/staff/customer và ownership dùng chung.
 - [ ] **3.6** Triển khai WebAuthn/passkey MFA, bắt buộc với admin/staff.
-- [ ] **3.7** Triển khai enrollment, recovery và bootstrap admin không bypass MFA.
+- [ ] **3.7** Triển khai enrollment, recovery qua hỗ trợ/reset admin có capability một lần và bootstrap admin không bypass MFA; UI recovery do trạng thái backend quyết định.
 - [ ] **3.8** Triển khai reauth grant một lần gắn đúng thao tác/payload.
 - [ ] **3.9** Triển khai danh sách phiên, thu hồi từng phiên, audit và thông báo bảo mật khi có provider.
 - [ ] **3.10** Kiểm thử JWT sai/hết hạn, MFA challenge/replay, refresh đồng thời, CSRF và thay role.
@@ -159,7 +159,7 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 
 **Phụ thuộc:** Sau giai đoạn 7 cho số liệu thật; quản trị danh mục tối thiểu có thể làm sớm để phục vụ các module trước.
 
-- [ ] **8.1** Triển khai staff API projection tối thiểu theo policy hỗ trợ.
+- [ ] **8.1** Triển khai quyền admin cho staff, projection dữ liệu theo tác vụ; chỉ admin có templates.release, chặn mọi đường bypass.
 - [ ] **8.2** Triển khai admin user role/status, reauth, audit và bảo vệ admin cuối cùng.
 - [ ] **8.3** Triển khai quản trị gói/giá/discount phiên bản, không sửa dữ liệu đã bán.
 - [ ] **8.4** Xây dựng payment_events append-only và allocation về order item.
@@ -167,7 +167,7 @@ Tiến độ khởi tạo: **0/83 task**. Bảng tổng quan và checkbox cập 
 - [ ] **8.6** Triển khai reconciliation dashboard và customer summary từ PostgreSQL.
 - [ ] **8.7** Kết nối GA4 server-side, cache/freshness, quota và lỗi nguồn.
 - [ ] **8.8** Kiểm thử join nhiều dòng không nhân tiền, refund khác kỳ và timezone/currency.
-- [ ] **8.9** Tích hợp dashboard admin, kiểm thử staff/guest bị chặn ngoài quyền.
+- [ ] **8.9** Tích hợp dashboard admin, kiểm thử staff/customer bị chặn ngoài quyền.
 
 **Nghiệm thu:** Doanh thu đối chiếu provider; traffic và account count có nguồn/nhãn riêng; API analytics chỉ cho admin.
 
@@ -196,9 +196,26 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 
 | Task | Trạng thái | Phụ trách | Dự kiến | PR hoặc bằng chứng | Vướng mắc hoặc bước tiếp |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 | Chưa bắt đầu | Chưa phân công | Chưa chốt | — | Chọn framework, driver/ORM và migration |
+| 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
+| 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; đây là quyết định, chưa có runtime authorization |
+| 1.3 | Hoàn thành | Chủ dự án/Codex | — | [Cấu hình sản phẩm](admin-product-configuration.md) | Ngày 2026-12-03 chọn cấu hình trong admin; dữ liệu bán thật để sau; API/admin chưa triển khai |
+| 1.4 | Hoàn thành | Chủ dự án/Codex | — | [Provider](payment-providers.md), [Email gateway](email-gateway.md) | Chốt MoMo test/PayPal, SendGrid gateway, Redis Docker; sender/credential và runtime chưa triển khai |
+| 1.5 | Hoàn thành | Chủ dự án/Codex | — | [Dev local](local-development.md) | Chốt phạm vi dev local; không yêu cầu domain public để tiếp tục; CORS/auth tích hợp ở giai đoạn 3 |
+| 1.6 | Hoàn thành | Chủ dự án/Codex | — | [Retention/backup/recovery](retention-backup-recovery.md) | Policy đã chốt; triển khai và kiểm thử ở giai đoạn 3/5/9; refund một phần giữ tắt |
+| 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
+| 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
+| 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
+| 2.3 | Đang làm | Codex | — | src/infrastructure/database.mjs, npm test | PostgreSQL Docker TLS đã kiểm chứng; quyền production và transaction timeout cần hoàn thiện |
+| 2.4 | Đang làm | Codex | — | scripts/migrate.mjs, migrations/001_foundation.sql | Docker PostgreSQL: áp dụng 1 migration, chạy lại 0; schema nghiệp vụ triển khai theo module |
+| 2.6 | Đang làm | Codex | — | src/security/rate-limit.mjs | Redis TLS: 100 request đồng thời cho phép đúng 10; per-user chờ JWT |
+| 2.7 | Đang làm | Codex | — | src/queue.mjs, src/worker.mjs | Docker worker xử lý system.probe thành completed, attempts=1; recovery cần kiểm tra thêm |
+| 2.5 | Hoàn thành | Codex | — | src/http/errors.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
+| 2.8 | Đang làm | Codex | — | npm test, test:integration:redis | 22 unit tests và Redis integration đạt; Docker PG migration smoke đạt, PG suite/CI chưa triển khai |
+| 2.9 | Đang làm | Codex | — | GET /ready | Docker /health và /ready trả 200, DB+Redis TLS đạt; còn failure test dịch vụ thật |
 
 ## Tài liệu thực hiện
+
+- [Đầu vào giai đoạn 1](phase-1-inputs.md): quyết định đã xác nhận, đề xuất quyền và điều kiện nghiệm thu; chưa có giá/provider/domain chính thức.
 
 - [Phạm vi sản phẩm](README.md), [API](api.md), [schema](schema.json) và [database](database.md).
 - [Quyền](access-and-subscriptions.md), [JWT](authentication.md), [security controls](security-controls.md) và [toàn vẹn dữ liệu](data-integrity.md).

@@ -1,13 +1,13 @@
-# PostgreSQL Aiven và Cloudinary
+# PostgreSQL Docker và Cloudinary
 
 ## Kiến trúc đã chọn
 
-Frontend gọi API backend để thao tác dữ liệu nghiệp vụ. Backend truy cập PostgreSQL trên Aiven; file hình ảnh và âm thanh lưu trên Cloudinary. Đã có HTTP server tối thiểu; chưa triển khai mã kết nối, migration hoặc upload.
+Frontend gọi API backend để thao tác dữ liệu nghiệp vụ. Backend truy cập PostgreSQL trong Docker; file hình ảnh và âm thanh lưu trên Cloudinary. Fastify, adapter pg TLS/pool/transaction và migration nền tảng đã kiểm chứng local; upload chưa triển khai. Lựa chọn hosting theo [ADR 0003](../decisions/0003-docker-postgresql.md).
 
 | Hệ thống | Dữ liệu và trách nhiệm |
 | --- | --- |
 | Backend API | Validation, quyền truy cập, nghiệp vụ thiệp, điều phối dữ liệu và media |
-| PostgreSQL trên Aiven | Dữ liệu thiệp, quan hệ sở hữu/chia sẻ và metadata media |
+| PostgreSQL trong Docker | Dữ liệu thiệp, quan hệ sở hữu/chia sẻ và metadata media |
 | Cloudinary | File hình ảnh, âm thanh và URL phân phối media |
 | Frontend | Trình sửa thiệp, gọi API và hiển thị media |
 
@@ -33,15 +33,15 @@ Chưa triển khai endpoint hay lựa chọn SDK. Nếu chọn upload qua backen
 
 PostgreSQL transaction không bao trùm Cloudinary. Cần trạng thái media và cơ chế retry/idempotency để xử lý upload thành công nhưng ghi DB thất bại, xóa file lỗi và media mồ côi. Không xóa asset đang được thiệp khác tham chiếu.
 
-Khi triển khai Aiven: cấu hình kết nối TLS xác minh chứng chỉ theo thông tin service thực tế, pool kết nối có giới hạn và migration có phiên bản. Không tắt xác minh TLS để vượt lỗi kết nối. Dùng database riêng cho dev/test/production, quyền truy cập tối thiểu và quy trình backup/restore đã kiểm chứng.
+Khi triển khai PostgreSQL Docker: dùng volume bền vững, TLS xác minh chứng chỉ, pool kết nối có giới hạn và migration có phiên bản. Không tắt xác minh TLS để vượt lỗi kết nối. Dùng database riêng cho dev/test/production, tài khoản runtime/migration riêng và quy trình backup/restore ngoài máy chủ đã kiểm chứng. Compose hiện tại chỉ dành local; xem [Docker](docker.md).
 
 ## Biến môi trường dự kiến
 
-Xem [.env.example](../../.env.example). Server đã đọc HOST và PORT; các biến kết nối dịch vụ dưới đây vẫn là danh sách chuẩn bị, chưa được runtime sử dụng.
+Xem [.env.example](../../.env.example). Server đọc HOST/PORT và database config. DATABASE_URL/CA được pg adapter sử dụng khi có cấu hình; các biến Cloudinary vẫn chưa có runtime đọc.
 
 | Biến | Mục đích |
 | --- | --- |
-| DATABASE_URL | Chuỗi kết nối PostgreSQL từ service Aiven; chứa credentials riêng tư |
+| DATABASE_URL | Chuỗi kết nối PostgreSQL; chứa credentials riêng tư; Docker dùng DATABASE_URL_FILE để mount secret |
 | DATABASE_CA_CERT_PATH | Đường dẫn chứng chỉ CA khi cấu hình TLS thực tế cần |
 | CLOUDINARY_CLOUD_NAME | Cloud name |
 | CLOUDINARY_API_KEY | API key dùng phía server |

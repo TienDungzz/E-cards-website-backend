@@ -6,3 +6,4 @@ coverage/
 .env.*
 !.env.example
 /ca.pem
+/.docker-local/

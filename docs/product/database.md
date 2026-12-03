@@ -1,6 +1,6 @@
 # Database E-cards
 
-Thiết kế PostgreSQL trên Aiven, **chưa có migration hoặc kiểm thử database thực tế**.
+Thiết kế PostgreSQL trong Docker; **migration nền tảng đã kiểm chứng local, toàn bộ schema nghiệp vụ bên dưới chưa được triển khai**.
 File này được sinh từ [schema.json](schema.json); sửa nguồn rồi chạy `npm run docs:generate`.
 
 ## Quy ước chung
@@ -91,7 +91,7 @@ Tài khoản và lựa chọn mẫu miễn phí cố định
 | `updated_at` | `timestamptz` | Không | — |
 | `mfa_enabled` | `boolean` | Không | — |
 
-- UNIQUE(lower(email)); role: admin/staff/guest, mặc định guest; status: active/suspended.
+- UNIQUE(lower(email)); role: admin/staff/customer, mặc định customer; status: active/suspended.
 - Trigger cấm đổi/reset free_template_id sau lần tạo free thành công; chỉ luồng quản trị thay thế mẫu có audit được phép ngoại lệ.
 - MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên.
 
@@ -213,6 +213,7 @@ Mẫu thiết kế có thể mua hoặc dùng theo gói
 | `updated_at` | `timestamptz` | Không | — |
 
 - Mẫu đã bán/được khóa free không xóa; ngừng bán không thu hồi license active.
+- Mẫu mới mặc định chưa phát hành; chỉ admin có templates.release. Staff sửa nháp, không đổi trực tiếp nội dung/cờ phát hành để bỏ qua release. Version mẫu và workflow release triển khai ở module danh mục.
 
 ### cards
 

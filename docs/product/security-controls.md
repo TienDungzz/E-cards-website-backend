@@ -1,6 +1,6 @@
 # Kiểm soát bảo mật trước phát hành
 
-Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết kế cho E-cards. Hiện chỉ /health được triển khai; các endpoint, schema, scan và test bên dưới **chưa chạy thực tế**. Không xem docs/lint thành công là đã hoàn thành bảo mật.
+Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết kế cho E-cards. Hiện có HTTP/config/DB adapter và foundation tests; các endpoint, schema, scan và test bên dưới **chưa chạy thực tế**. Không xem docs/lint thành công là đã hoàn thành bảo mật.
 
 ## Ưu tiên và trách nhiệm
 
@@ -15,25 +15,27 @@ Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết k�
 
 ## MFA và đăng nhập đặc quyền
 
+Luồng reset hỗ trợ và đăng ký lại MFA tuân thủ [retention/backup/recovery](retention-backup-recovery.md): backend kiểm tra quyền người reset, reauth và capability một lần; không dựa vào việc UI có hiển thị form hay không.
+
 Chọn WebAuthn/passkey làm phương thức ưu tiên, yêu cầu user verification (UV). Với admin/staff: password hợp lệ là bước đầu, tiếp theo WebAuthn assertion của credential đã đăng ký mới cấp access JWT và refresh cookie. Dùng thư viện WebAuthn được duy trì; server xác minh challenge, origin, RP ID, signature, UV, credential thuộc user và trạng thái hiện tại.
 
 Login trả 202 cùng challenge_id khi cần MFA; không trả access token hoặc refresh cookie ở bước này. Response chỉ cấp 200 token sau khi /auth/mfa/login-verifications thành công. Challenge ngẫu nhiên, một lần, có purpose/user và TTL đề xuất 5 phút; username/password/challenge id không tự cho quyền API. Rate limit theo challenge/user/IP; giới hạn số lần thử, không log assertion/token thô.
 
-Không cho admin/staff chưa enroll MFA tự thêm credential chỉ bằng mật khẩu rồi truy cập đặc quyền. Bootstrap admin đầu tiên qua quy trình vận hành có kiểm soát. Nâng guest thành staff/admin yêu cầu user đã có credential được xác minh, người quản trị có reauth và audit. Tài khoản đặc quyền bị mất toàn bộ credential phải qua recovery đã xác minh riêng; không hạ yêu cầu MFA để mở đường tắt.
+Không cho admin/staff chưa enroll MFA tự thêm credential chỉ bằng mật khẩu rồi truy cập đặc quyền. Bootstrap admin đầu tiên qua quy trình vận hành có kiểm soát. Nâng customer thành staff/admin yêu cầu user đã có credential được xác minh, người quản trị có reauth và audit. Tài khoản đặc quyền bị mất toàn bộ credential phải qua recovery đã xác minh riêng; không hạ yêu cầu MFA để mở đường tắt.
 
-Guest có thể tự enroll passkey tùy chọn sau JWT và xác thực lại password. Khi MFA đã bật, login guest cũng phải hoàn thành bước MFA, không tự fallback về password-only. Đăng ký passkey lần đầu trả creation options rồi xác minh attestation response theo policy; thêm credential tiếp theo cần xác thực lại bằng credential đang có. Không tin rp_id/origin/public key do client tự cấu hình.
+Customer có thể tự enroll passkey tùy chọn sau JWT và xác thực lại password. Khi MFA đã bật, login customer cũng phải hoàn thành bước MFA, không tự fallback về password-only. Đăng ký passkey lần đầu trả creation options rồi xác minh attestation response theo policy; thêm credential tiếp theo cần xác thực lại bằng credential đang có. Không tin rp_id/origin/public key do client tự cấu hình.
 
 TOTP/SMS không tự bật làm fallback; nếu bổ sung phải thiết kế secret encryption, replay và recovery tương ứng. Với passkey đồng bộ, sign_count có thể không tăng hoặc bằng 0; dùng kết quả/thông tin rủi ro của thư viện, không mặc định coi mọi trường hợp đó là clone rồi khóa người dùng.
 
 ## Recovery và quản lý credential
 
-Sinh recovery codes entropy đủ lớn, hiển thị một lần, database chỉ lưu hash. Mỗi code dùng một lần dưới khóa, không dùng email reset password để bỏ qua MFA. Admin/staff dùng recovery code chỉ được vào luồng phục hồi giới hạn, không nhận phiên business/đặc quyền; việc enroll credential thay thế phải qua xác minh vận hành riêng và audit. Guest có thể phục hồi giới hạn bằng password + code để enroll lại, thu hồi phiên cũ trước khi mở phiên mới.
+Sinh recovery codes entropy đủ lớn, hiển thị một lần, database chỉ lưu hash. Mỗi code dùng một lần dưới khóa, không dùng email reset password để bỏ qua MFA. Admin/staff dùng recovery code chỉ được vào luồng phục hồi giới hạn, không nhận phiên business/đặc quyền; việc enroll credential thay thế phải qua xác minh vận hành riêng và audit. Customer có thể phục hồi giới hạn bằng password + code để enroll lại, thu hồi phiên cũ trước khi mở phiên mới.
 
 Không được xóa credential cuối cùng của admin/staff. Không tắt MFA hoặc đổi phương thức khôi phục chỉ bằng session đang tồn tại. Gửi thông báo an toàn khi thêm/xóa credential, đổi/reset mật khẩu, thay role và thu hồi nhiều phiên; email chứa thông tin tối thiểu, không token/secret. Provider email chưa chốt thì notification chưa được coi là hoạt động.
 
 ## Xác thực lại hành động nhạy cảm
 
-Các thao tác đổi role/status tài khoản, thay khả năng bán/giá/gói/discount, thêm/xóa credential và yêu cầu refund khi được triển khai cần reauth. User đổi email/password cũng cần reauth. Ưu tiên WebAuthn với admin/staff; guest chưa enroll có thể reauth password cho hành động được phép.
+Các thao tác đổi role/status tài khoản, thay khả năng bán/giá/gói/discount, thêm/xóa credential và yêu cầu refund khi được triển khai cần reauth. User đổi email/password cũng cần reauth. Ưu tiên WebAuthn với admin/staff; customer chưa enroll có thể reauth password cho hành động được phép.
 
 Reauth có challenge purpose riêng, sau xác minh cấp grant opaque một lần, lưu hash. Grant bind user, sid, action, resource id và payload hash/version; hạn đề xuất 5 phút. Frontend gửi X-Reauth-Token cho request đúng action. Không dùng claim MFA từ JWT cũ hoặc timestamp client để chứng minh vừa xác thực.
 
@@ -45,7 +47,7 @@ Mã lỗi: 403 MFA_REQUIRED hoặc REAUTH_REQUIRED cho API không đủ mức x�
 
 User xem phiên của mình qua /me/sessions và thu hồi từng phiên. Response chỉ trả id, current_session, created_at, expires_at và thông tin thiết bị/rủi ro tối thiểu; không refresh hash, JWT, raw IP hoặc dữ liệu của người khác. Device label/IP chỉ là metadata, không là yếu tố xác thực.
 
-GET/DELETE đều kiểm tra owner; thu hồi session hiện tại làm access sid bị chặn và xóa cookie tương ứng. Logout-all/reset password/suspend thu hồi mọi sid, reauth grant và challenge liên quan. Đổi role lên đặc quyền thu hồi phiên cũ, bắt login lại với MFA; không để guest token cũ tự biến thành admin chỉ vì role DB đổi.
+GET/DELETE đều kiểm tra owner; thu hồi session hiện tại làm access sid bị chặn và xóa cookie tương ứng. Logout-all/reset password/suspend thu hồi mọi sid, reauth grant và challenge liên quan. Đổi role lên đặc quyền thu hồi phiên cũ, bắt login lại với MFA; không để customer token cũ tự biến thành admin chỉ vì role DB đổi.
 
 ## Quyền truy cập và thanh toán
 
@@ -64,7 +66,7 @@ Editor.js chỉ nhận block/data được allowlist, sanitize link và nội du
 ## Hạ tầng và secret
 
 - API, worker và migration dùng principal DB riêng; runtime không là owner/superuser hoặc có quyền DDL. Đặc quyền procedure được giới hạn, search_path cố định khi dùng SECURITY DEFINER và không cấp PUBLIC tùy tiện.
-- Aiven PostgreSQL dùng TLS xác minh certificate; Redis có auth/TLS khi qua mạng, không public cổng Redis/Supervisor management.
+- PostgreSQL Docker dùng TLS xác minh certificate; Redis có auth/TLS khi qua mạng, không public cổng Redis/Supervisor management.
 - Staging/production có secret khác nhau; JWT private key, Cloudinary secret, DB/Redis/GA credentials chỉ ở backend/secret manager. Không đặt secret VITE_, job payload, log hoặc artifact.
 - Có quy trình xoay khóa và thu hồi credential đã lộ; chỉ xóa khỏi Git không đủ. Supervisor chạy user không đặc quyền và secret không nhúng trong file cấu hình commit.
 - Backup theo RPO/RTO cần chốt; diễn tập restore DB/order/license/ledger và reconciliation Cloudinary/Redis trên môi trường cách ly. Không chỉ kiểm tra backup tồn tại.
@@ -81,7 +83,7 @@ Cảnh báo cho login/MFA failure tăng bất thường, refresh replay, thay ro
 | --- | --- |
 | Secret scan | Quét repo/history/artifact phù hợp, chặn secret mới trong CI |
 | Dependency scan | Lockfile và runtime dependencies được kiểm tra, finding có policy xử lý |
-| Authorization integration | guest/staff/admin/anonymous, user A/B, free/Plus/purchased, list/job và snapshot |
+| Authorization integration | customer/staff/admin/guest, user A/B, free/Plus/purchased, list/job và snapshot |
 | Authentication | JWT alg/claims/sid, MFA challenge purpose/UV/origin/replay, recovery và enrollment bypass |
 | Payment/DB concurrency | Sửa giá, trùng webhook, refund đồng thời, slot cuối, fulfillment crash/replay |
 | Content security | Magic bytes/oversized file, stored XSS, link scheme, private/Plus media delivery |
