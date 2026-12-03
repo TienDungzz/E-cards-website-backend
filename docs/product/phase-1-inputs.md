@@ -36,17 +36,17 @@ Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint
 | 1.3 | Đã chọn cấu hình trong admin; nhập giá trị trước mở bán | [Đặc tả quản lý cấu hình](admin-product-configuration.md), schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 hoặc quota vô hạn làm fallback |
 | 1.4 | Đã chọn MoMo test, PayPal, SendGrid gateway và Redis Docker | [Contract provider](payment-providers.md), [email gateway](email-gateway.md), inbox/outbox | Tích hợp/sender/credential và nghiệm thu thực tế ở giai đoạn sau |
 | 1.5 | Đã chốt toàn bộ ứng dụng chạy local trong dev | [Topology local](local-development.md), cấu hình auth ở giai đoạn 3 | Domain public/callback/TLS là điều kiện trước staging/production, không chặn dev |
-| 1.6 | Refund/hết Plus thu hồi quyền; gia hạn đã thanh toán tiếp tục dùng; còn retention/backup/recovery và refund một phần | Cơ chế thu hồi đúng nguồn, ledger/idempotency, kỳ/quota và renew | Không xóa dữ liệu khi thu hồi; policy vận hành còn phải chốt |
+| 1.6 | Đã chốt [retention/backup/recovery](retention-backup-recovery.md) cùng refund/Plus/gia hạn | Retention theo gói, scheduler backup, recovery capability và audit | Test cleanup/restore/recovery trước bật; refund một phần chưa bật |
 
 Không suy domain frontend từ cổng API 3000. Chưa có provider thì không trả checkout thành công, không cấp quyền trả phí hoặc đánh dấu email đã xác minh. Không bật CORS wildcard, bypass MFA hoặc tự xóa dữ liệu khi chưa chốt retention.
 
-## Đề xuất vận hành chờ duyệt cho task 1.6
+## Chính sách đã chốt cho task 1.6
 
 - Đã xác nhận: Plus hết kỳ chặn quyền theo thời gian server; gia hạn đã thanh toán được tiếp tục theo kỳ/quota mới, không tự chuyển thiệp Plus sang quyền mua lẻ/free.
 - Hủy gia hạn: kỳ đã trả còn hiệu lực tới hạn; không tự tạo kỳ mới khi thanh toán chưa được xác nhận.
 - Đã xác nhận: refund thành công thu hồi quyền tương ứng order item/ledger; refund một phần/phân bổ nhiều item cần chốt riêng trước bật.
-- Recovery admin/staff: quy trình xác minh riêng, audit và thu hồi phiên; không có đường đăng nhập bypass MFA công khai.
-- Backup/retention: chưa có lịch/SLA chính thức; chưa bật job xóa vĩnh viễn hoặc auto-renew.
+- Recovery admin/staff: liên hệ staff xác minh, reset trong admin rồi backend cấp flow đăng ký lại MFA giới hạn; không có đường đăng nhập bypass MFA.
+- Retention tối thiểu 3 tháng, có thể mở rộng theo phiên bản gói; backup hằng tuần, giữ 3 bản thành công gần nhất. Runbook/lịch cụ thể và kiểm thử chưa triển khai.
 
 ## Checklist nghiệm thu
 
@@ -59,6 +59,6 @@ Không suy domain frontend từ cổng API 3000. Chưa có provider thì không 
 - [x] Chốt provider thanh toán/email và Redis hosting.
 - [x] Chốt phạm vi dev chạy toàn bộ ứng dụng local, không cần domain public hiện tại.
 - [ ] Trước triển khai public: chốt domain và cấu hình sender/callback thực tế; đây là điều kiện triển khai, không phải task 1.5 còn mở.
-- [ ] Chốt policy refund, retention, backup và recovery.
+- [x] Chốt policy refund, retention, backup và recovery; refund một phần chưa bật.
 
-Giai đoạn 1 vẫn đang làm. Foundation có thể tiếp tục độc lập; các module phụ thuộc quyết định chỉ được hoàn thành khi đầu vào tương ứng đã xác nhận. Theo dõi tại [kế hoạch](implementation-plan.md) và [quyết định giai đoạn 1](phase-1-decisions.md).
+Giai đoạn 1 hoàn thành quyết định. Các ô còn mở phía trên là đầu vào triển khai/mở bán, không phải runtime đã tồn tại; cần nghiệm thu từng module trước phát hành. Theo dõi tại [kế hoạch](implementation-plan.md) và [quyết định giai đoạn 1](phase-1-decisions.md).

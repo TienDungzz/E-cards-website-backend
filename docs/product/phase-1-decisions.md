@@ -9,7 +9,7 @@ Nhánh: phase/01-scope-and-architecture. Đã bắt đầu triển khai kỹ thu
 | 1.3 | Đã chọn cấu hình danh mục free, giá mua lẻ, giá/chu kỳ/quota/feature Plus trong admin theo [đặc tả](admin-product-configuration.md) | Quyết định hoàn thành ngày 2026-12-03; giá trị bán thật nhập sau; API/admin chưa triển khai, checkout chưa mở |
 | 1.4 | MoMo test, PayPal, SendGrid qua [email gateway](email-gateway.md), Redis Docker; PostgreSQL theo [ADR 0003](../decisions/0003-docker-postgresql.md), Cloudinary giữ nguyên | Quyết định hoàn thành ngày 2026-12-03; credential/sender và runtime tích hợp còn ở các giai đoạn sau |
 | 1.5 | Hoàn thành: toàn bộ frontend/API/worker/DB/Redis chạy local trong dev; API hiện ở http://127.0.0.1:3000 | Domain public để trước staging/production; auth/CORS local triển khai ở giai đoạn 3; provider ngoài vẫn dùng dịch vụ bên ngoài |
-| 1.6 | Đã chốt refund thu hồi quyền tương ứng; hết Plus chặn quyền Plus; thanh toán gia hạn xác nhận thì tiếp tục theo kỳ/quota mới | Retention, backup/RPO/RTO, recovery đặc quyền và refund một phần còn cần chốt |
+| 1.6 | Đã chốt refund/Plus/gia hạn; retention tối thiểu 3 tháng theo gói; backup hằng tuần giữ 3 bản; recovery qua staff/reset admin theo [policy](retention-backup-recovery.md) | Hoàn thành quyết định; runbook/đo restore/kiểm thử ở giai đoạn triển khai, refund một phần giữ tắt |
 | 1.7 | Đã tách scope và phụ thuộc triển khai bên dưới | Provider/config chưa có không được giả success |
 
 ## Scope bắt buộc
@@ -30,4 +30,4 @@ Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff quả
 
 ## Provider update 2026-12-03
 
-MoMo test và PayPal đã chọn; Redis trong Docker; SendGrid là provider email đầu tiên qua gateway thay adapter được. Task 1.4 hoàn thành lựa chọn; xem [contract provider](payment-providers.md). Task 1.5 hoàn thành phạm vi local; task 1.6 còn policy. Domain public là đầu vào triển khai sau dev.
+MoMo test và PayPal đã chọn; Redis trong Docker; SendGrid qua gateway thay adapter được. Task 1.4 hoàn thành lựa chọn; task 1.5 chốt local; task 1.6 đã chốt [policy](retention-backup-recovery.md). Giai đoạn 1 hoàn thành 7/7 quyết định, domain public và các kiểm thử vận hành thuộc giai đoạn triển khai sau dev.
