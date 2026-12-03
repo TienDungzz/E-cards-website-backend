@@ -28,7 +28,7 @@ docker compose --env-file .env.example stop
 docker compose --env-file .env.example start
 ```
 
-Build target `test` chạy kiểm tra config, docs, lint, schema và unit tests. Container `test` chạy thêm kiểm thử Redis thật với 100 request đồng thời. Migration là container chạy một lần trước API/worker; chỉ áp dụng SQL nền tảng hiện có lên database `ecards_local`. Chạy lại migration không áp dụng trùng file đã lưu checksum.
+Build target `test` chạy kiểm tra config, docs, lint, schema và unit tests. Container `test` chạy PostgreSQL/Redis/worker integration: tạo database test riêng rồi dọn và kiểm thử Redis thật với 100 request đồng thời. Migration là container chạy một lần trước API/worker; chỉ áp dụng SQL nền tảng hiện có lên database `ecards_local`. Chạy lại migration không áp dụng trùng file đã lưu checksum. Xem [bằng chứng giai đoạn 2](phase-2-verification.md).
 
 ## Bảo mật và phạm vi
 

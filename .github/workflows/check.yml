@@ -1,0 +1,32 @@
+name: Backend checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Initialize isolated local credentials
+        run: node scripts/docker-local.mjs
+      - name: Build and verify foundation
+        run: docker compose --env-file .env.example --profile verify build test
+      - name: Run PostgreSQL Redis and worker integration tests
+        run: docker compose --env-file .env.example --profile verify run --rm test
+      - name: Build and start API and worker
+        run: docker compose --env-file .env.example up -d --build --wait
+      - name: Verify HTTP and dependency outage recovery
+        run: |
+          node --input-type=module -e "import assert from 'node:assert/strict';const r=await fetch('http://127.0.0.1:3000/ready');assert.equal(r.status,200);const c=await fetch('http://127.0.0.1:3000/api/v1/occasions');assert.equal((await c.json()).data.length,4);"
+          docker compose --env-file .env.example stop redis
+          node --input-type=module -e "import assert from 'node:assert/strict';assert.equal((await fetch('http://127.0.0.1:3000/ready',{signal:AbortSignal.timeout(5000)})).status,503);assert.equal((await fetch('http://127.0.0.1:3000/health')).status,200);"
+          docker compose --env-file .env.example up -d --wait
+      - name: Clean up isolated CI resources
+        if: always()
+        run: docker compose --env-file .env.example --profile verify down -v --remove-orphans

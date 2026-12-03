@@ -6,6 +6,7 @@ import { installErrorHandling } from './http/errors.mjs';
 import { registerHealthRoutes } from './http/health.mjs';
 import { createRedis } from './infrastructure/redis.mjs';
 import { installRateLimit, redisRateStore } from './security/rate-limit.mjs';
+import { registerCatalogRoutes } from './modules/catalog/routes.mjs';
 
 export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
   const app = Fastify({
@@ -32,6 +33,7 @@ export function buildApp({ config = loadConfig(), database, redis, rateStore, lo
     return payload;
   });
   registerHealthRoutes(app, db, cache);
+  registerCatalogRoutes(app, db);
   app.addHook('onClose', async () => {
     cache?.disconnect();
     if (db) await db.close();

@@ -1,11 +1,11 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. **Đã triển khai GET /health và GET /ready**; các endpoint /api/v1 còn lại chưa có runtime hoặc integration test.
+Đây là danh sách endpoint chuẩn của thiết kế. **Đã triển khai GET /health, GET /ready, GET /api/v1/occasions và GET /api/v1/card-styles**; hai danh mục có PostgreSQL integration test. Các endpoint khác chưa có runtime nghiệp vụ.
 
 ## Quy ước chung
 
 - JWT Bearer cho API bảo vệ; auth refresh/logout dùng cookie và CSRF theo [JWT](authentication.md). Role/status/ownership/entitlement kiểm tra hiện tại, không nhận user_id/role từ client.
-- JSON snake_case, success dạng {"data":...}, danh sách có meta.next_cursor; DELETE 204 không body, ngoại trừ giỏ trả 200 với giỏ mới và media DELETE trả 202.
+- JSON snake_case, success dạng {"data":...}, danh sách phân trang có meta.next_cursor; danh mục occasions/card-styles trả toàn bộ danh sách active nhỏ, không nhận filter hoặc pagination. DELETE 204 không body, ngoại trừ giỏ trả 200 với giỏ mới và media DELETE trả 202.
 - /health hiện trả {"status":"ok"}, là ngoại lệ envelope duy nhất đã triển khai.
 - Money bigint gửi chuỗi số nguyên, currency riêng; version/limit là integer an toàn. Timestamp ISO 8601 UTC, date YYYY-MM-DD.
 - Pagination limit mặc định 20/tối đa 100; cursor opaque ổn định theo (thời gian,id). Analytics có filter riêng.

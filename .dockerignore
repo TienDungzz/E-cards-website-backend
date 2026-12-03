@@ -22,6 +22,9 @@
 !deploy/
 !deploy/**
 !compose.yaml
+!.github/
+!.github/workflows/
+!.github/workflows/check.yml
 **/.env
 **/.env.*
 **/*.pem

@@ -15,7 +15,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | Giai đoạn | Task | Trạng thái | Phụ thuộc chính |
 | --- | --- | --- | --- |
 | [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 7/7 | Hoàn thành | — |
-| [2. Nền tảng backend và môi trường](#giai-doan-2) | 2/9 | Đang làm | GĐ 1 |
+| [2. Nền tảng backend và môi trường](#giai-doan-2) | 9/9 | Hoàn thành (dev local) | GĐ 1 |
 | [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
 | [5. Thiệp media và chia sẻ](#giai-doan-5) | 0/10 | Chưa bắt đầu | GĐ 4 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **9/83 task hoàn thành**; giai đoạn 1 hoàn thành quyết định phạm vi/kiến trúc/policy. Giá trị bán thật, domain public, credential, runbook và kiểm thử vận hành triển khai ở các giai đoạn sau; chưa có runtime thanh toán/email/retention/backup/MFA recovery. Hoàn thành giai đoạn 1 không đồng nghĩa hệ thống đã sẵn sàng phát hành.
+Tiến độ: **16/83 task hoàn thành**; giai đoạn 1 chốt quyết định, giai đoạn 2 nghiệm thu nền tảng dev local theo task 1.5. Xem [bằng chứng kiểm tra](../backend/phase-2-verification.md). CI đã cấu hình, chưa chạy remote; staging/production, runtime auth/thanh toán/email/retention/backup còn ở các giai đoạn sau.
 
 <a id="giai-doan-1"></a>
 
@@ -48,17 +48,17 @@ Tiến độ: **9/83 task hoàn thành**; giai đoạn 1 hoàn thành quyết đ
 
 **Phụ thuộc:** Sau giai đoạn 1; migration chức năng được bổ sung cùng từng module, không cần triển khai toàn bộ bảng trước.
 
-- [ ] **2.1** Tổ chức routes, validation, services, repositories và infrastructure.
+- [x] **2.1** Tổ chức routes, schemas, service/repository với module catalog đọc DB thật và infrastructure dùng chung.
 - [x] **2.2** Xây dựng loader cấu hình và validate biến môi trường khi khởi động.
-- [ ] **2.3** Kết nối PostgreSQL Docker qua TLS; cấu hình pool, query/transaction timeout.
-- [ ] **2.4** Thiết lập migration theo module, seed danh mục và database test riêng.
+- [x] **2.3** Kết nối PostgreSQL Docker qua TLS; cấu hình pool, query/transaction timeout và test pool phục hồi sau timeout.
+- [x] **2.4** Thiết lập migration theo module, seed danh mục và database test riêng.
 - [x] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
-- [ ] **2.6** Kết nối Redis và triển khai rate limit theo nhóm endpoint.
-- [ ] **2.7** Tạo worker BullMQ, outbox dispatcher có lease và graceful shutdown.
-- [ ] **2.8** Thiết lập integration test PostgreSQL/Redis và CI cơ bản.
-- [ ] **2.9** Bổ sung readiness bên cạnh /health, kiểm thử dependency outage.
+- [x] **2.6** Kết nối Redis và rate limit theo IP/nhóm endpoint; per-user bổ sung cùng JWT ở giai đoạn 3.
+- [x] **2.7** Tạo worker BullMQ, outbox dispatcher có lease, recovery job và graceful shutdown.
+- [x] **2.8** Thiết lập integration test PostgreSQL/Redis/worker và workflow CI cơ bản; chưa chạy CI remote.
+- [x] **2.9** Bổ sung readiness bên cạnh /health; kiểm thử lỗi DB/Redis và stop/restart Redis thật.
 
-**Nghiệm thu:** API/DB/Redis/worker chạy được local và staging; lỗi dependency được xử lý có giới hạn, không mất dữ liệu.
+**Nghiệm thu theo phạm vi dev task 1.5:** API/DB/Redis/worker chạy local; lỗi dependency xử lý có giới hạn, outbox giữ nguồn xử lý bền vững. Staging/production kiểm tra riêng khi có môi trường; chưa coi test job recovery là diễn tập phục hồi backup.
 
 <a id="giai-doan-3"></a>
 
@@ -203,15 +203,15 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 1.5 | Hoàn thành | Chủ dự án/Codex | — | [Dev local](local-development.md) | Chốt phạm vi dev local; không yêu cầu domain public để tiếp tục; CORS/auth tích hợp ở giai đoạn 3 |
 | 1.6 | Hoàn thành | Chủ dự án/Codex | — | [Retention/backup/recovery](retention-backup-recovery.md) | Policy đã chốt; triển khai và kiểm thử ở giai đoạn 3/5/9; refund một phần giữ tắt |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
-| 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
+| 2.1 | Hoàn thành | Codex | — | src/modules/catalog, src/http, src/infrastructure | Routes/schema/service/repository thật; hai API danh mục active |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
-| 2.3 | Đang làm | Codex | — | src/infrastructure/database.mjs, npm test | PostgreSQL Docker TLS đã kiểm chứng; quyền production và transaction timeout cần hoàn thiện |
-| 2.4 | Đang làm | Codex | — | scripts/migrate.mjs, migrations/001_foundation.sql | Docker PostgreSQL: áp dụng 1 migration, chạy lại 0; schema nghiệp vụ triển khai theo module |
-| 2.6 | Đang làm | Codex | — | src/security/rate-limit.mjs | Redis TLS: 100 request đồng thời cho phép đúng 10; per-user chờ JWT |
-| 2.7 | Đang làm | Codex | — | src/queue.mjs, src/worker.mjs | Docker worker xử lý system.probe thành completed, attempts=1; recovery cần kiểm tra thêm |
+| 2.3 | Hoàn thành | Codex | — | src/infrastructure/database.mjs | TLS/rollback/transaction timeout thật; pool phục hồi; quyền production còn ở release gates |
+| 2.4 | Hoàn thành | Codex | — | migrations/001_foundation.sql, integration test | Database test riêng; migration đồng thời, replay, drift và rollback SQL lỗi đạt |
+| 2.6 | Hoàn thành | Codex | — | src/security/rate-limit.mjs | Redis atomic test và nhóm auth/write/webhook; per-user ở giai đoạn 3 |
+| 2.7 | Hoàn thành | Codex | — | src/queue.mjs, src/worker.mjs | Test mất queue job/replay completed; SIGTERM Docker exit 0; chưa có handler provider |
 | 2.5 | Hoàn thành | Codex | — | src/http/errors.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
-| 2.8 | Đang làm | Codex | — | npm test, test:integration:redis | 22 unit tests và Redis integration đạt; Docker PG migration smoke đạt, PG suite/CI chưa triển khai |
-| 2.9 | Đang làm | Codex | — | GET /ready | Docker /health và /ready trả 200, DB+Redis TLS đạt; còn failure test dịch vụ thật |
+| 2.8 | Hoàn thành | Codex | — | npm test, test:integration, CI workflow | PostgreSQL/Redis/worker integration đạt; workflow cấu hình, chưa chạy remote |
+| 2.9 | Hoàn thành | Codex | — | GET /ready, GET /health | Redis stop: ready=503/health=200; restart ready=200; lỗi kết nối DB test đạt |
 
 ## Tài liệu thực hiện
 

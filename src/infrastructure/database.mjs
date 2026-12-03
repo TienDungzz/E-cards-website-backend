@@ -7,7 +7,8 @@ export function databaseOptions(config) {
   if (mode && !['require', 'verify-ca', 'verify-full'].includes(mode)) {
     throw new Error('DATABASE_URL cannot disable TLS certificate verification.');
   }
-  for (const key of ['ssl', 'sslcert', 'sslkey', 'sslrootcert', 'uselibpqcompat', 'sslnegotiation']) {
+  for (const key of ['ssl', 'sslcert', 'sslkey', 'sslrootcert', 'uselibpqcompat', 'sslnegotiation',
+    'options', 'statement_timeout', 'query_timeout', 'lock_timeout', 'idle_in_transaction_session_timeout']) {
     if (url.searchParams.has(key)) throw new Error('Use server-managed PostgreSQL TLS options.');
   }
   url.searchParams.delete('sslmode');
@@ -19,6 +20,7 @@ export function databaseOptions(config) {
     idleTimeoutMillis: 30000,
     statement_timeout: config.databaseTimeoutMs,
     query_timeout: config.databaseTimeoutMs,
+    options: `-c transaction_timeout=${config.databaseTransactionTimeoutMs} -c idle_in_transaction_session_timeout=${config.databaseIdleTransactionTimeoutMs}`,
     application_name: `ecards-api-${config.environment}`
   };
 }
@@ -26,6 +28,9 @@ export function databaseOptions(config) {
 export function createDatabase(config, Pool = pg.Pool) {
   const pool = new Pool(databaseOptions(config));
   pool.on('error', () => { /* Readiness reports failures without logging credentials. */ });
+  pool.on('connect', client => {
+    client.on('error', () => { /* Checked-out connections can also fail after a server timeout. */ });
+  });
   return {
     query: (text, values) => pool.query(text, values),
     check: async () => { await pool.query('SELECT 1'); },

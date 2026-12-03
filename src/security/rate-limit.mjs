@@ -54,6 +54,7 @@ export function installRateLimit(app, config, store, fallback = memoryRateStore(
   const secret = config.rateLimitKeySecret || randomBytes(32).toString('hex');
   let lastWarning = 0;
   app.addHook('onRequest', async (request, reply) => {
+    if (request.routeOptions.url === '/health' && ['GET', 'HEAD'].includes(request.method)) return;
     const policy = requestPolicy(request);
     const identity = createHmac('sha256', secret).update(request.ip).digest('hex');
     const key = `${config.environment}:rl:${policy.name}:${identity}`;
