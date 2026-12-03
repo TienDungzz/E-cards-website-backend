@@ -37,14 +37,20 @@ export async function dispatchOutbox(database, queue, handlers = foundationHandl
   }
 }
 
-export function createWorker(config, database, handlers = foundationHandlers) {
+export function createWorker(config, database, handlers = foundationHandlers, externalHandlers = {}) {
   const connection = createRedis(config, { worker: true });
   if (!connection) throw new Error('Redis is required for workers.');
   const worker = new Worker('outbox', async job => {
     if (job.name !== 'outbox' || typeof job.data?.id !== 'string' || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(job.data.id)) {
       throw new UnrecoverableError('Invalid outbox job.');
     }
-    try { return await processOutbox(database, job.data.id, handlers); } catch (error) {
+    try {
+      if (Object.keys(externalHandlers).length) {
+        const { rows } = await database.query('SELECT type FROM public.outbox_jobs WHERE id=$1', [job.data.id]);
+        if (rows[0] && Object.hasOwn(externalHandlers, rows[0].type)) return await externalHandlers[rows[0].type](job.data.id);
+      }
+      return await processOutbox(database, job.data.id, handlers);
+    } catch (error) {
       if (error.code === 'OUTBOX_FAILED') throw new UnrecoverableError('Outbox retry limit reached.');
       throw new Error('Outbox processing failed.');
     }
