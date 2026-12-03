@@ -1,6 +1,8 @@
 # Môi trường phát triển local
 
-Ngày 2026-12-03, chủ dự án xác nhận môi trường dev chạy local. Domain staging/production chưa xác định. Task 1.5 còn mở cho môi trường public và origin frontend cụ thể.
+Ngày 2026-12-03, chủ dự án chốt toàn bộ hệ thống ứng dụng chạy local trong giai đoạn dev: frontend, API, worker, PostgreSQL và Redis. Task 1.5 hoàn thành về lựa chọn môi trường hiện tại; domain public chưa cần xác định để tiếp tục phát triển. Origin thực tế và cấu hình auth sẽ kiểm tra khi tích hợp ở giai đoạn 3.
+
+SendGrid, Cloudinary và sandbox MoMo/PayPal vẫn là dịch vụ bên ngoài; chạy ứng dụng local không biến các provider này thành dịch vụ local hoặc thay bằng thành công giả. Việc chốt môi trường không có nghĩa frontend và mọi tích hợp đã được khởi chạy/nghiệm thu.
 
 ## Địa chỉ và cấu hình
 
@@ -21,4 +23,4 @@ WebAuthn cần RP ID khớp hostname và allowlist origin chính xác, không nh
 
 MoMo IPN và PayPal webhook cần endpoint HTTPS mà provider truy cập được; localhost và tên service Docker không nhận callback từ Internet. Domain test hoặc tunnel chưa được chọn/cấu hình; không tự mở tunnel. Hiện có thể thiết kế adapter/test fixture; chưa coi đó là nghiệm thu thanh toán sandbox thật. Xem [provider](payment-providers.md).
 
-Trước staging/production cần chốt frontend origin, backend URL, RP ID, cookie SameSite, callback URL và TLS. Việc chốt local không tự hoàn thành phần domain production.
+Trước staging/production cần chốt frontend origin, backend URL, RP ID, cookie SameSite, callback URL và TLS. Đây là đầu vào triển khai sau giai đoạn dev, không giữ task 1.5 mở hoặc chặn công việc local. Không dùng cấu hình local để phát hành public.
