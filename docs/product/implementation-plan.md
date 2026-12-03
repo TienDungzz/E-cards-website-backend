@@ -37,7 +37,7 @@ Tiến độ: **8/83 task hoàn thành**; giai đoạn 1 còn policy ở task 1.
 - [x] **1.3** Chốt cơ chế quản lý danh mục free, giá mua lẻ và giá/chu kỳ/quota/tính năng Plus trong admin; giá trị cụ thể nhập sau, bắt buộc trước mở bán.
 - [x] **1.4** Chọn MoMo test/PayPal, SendGrid qua gateway có thể thay adapter và Redis trong Docker.
 - [x] **1.5** Chốt phạm vi dev: toàn bộ frontend/API/worker/DB/Redis chạy local; domain public và cấu hình triển khai để giai đoạn staging/production.
-- [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
+- [ ] **1.6** Refund thu hồi quyền, hết Plus chặn quyền, gia hạn đã thanh toán tiếp tục dùng đã chốt; còn retention/backup/recovery đặc quyền và refund một phần.
 - [x] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
 
 **Nghiệm thu:** Có quyết định kiến trúc và cấu hình sản phẩm đủ để triển khai; schema/API không mâu thuẫn.
@@ -201,7 +201,7 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 1.3 | Hoàn thành | Chủ dự án/Codex | — | [Cấu hình sản phẩm](admin-product-configuration.md) | Ngày 2026-12-03 chọn cấu hình trong admin; dữ liệu bán thật để sau; API/admin chưa triển khai |
 | 1.4 | Hoàn thành | Chủ dự án/Codex | — | [Provider](payment-providers.md), [Email gateway](email-gateway.md) | Chốt MoMo test/PayPal, SendGrid gateway, Redis Docker; sender/credential và runtime chưa triển khai |
 | 1.5 | Hoàn thành | Chủ dự án/Codex | — | [Dev local](local-development.md) | Chốt phạm vi dev local; không yêu cầu domain public để tiếp tục; CORS/auth tích hợp ở giai đoạn 3 |
-| 1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Refund/retention/backup/recovery còn mở |
+| 1.6 | Đang làm | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md), [Bảng đầu vào](phase-1-inputs.md) | Refund/hết Plus/gia hạn đã chốt; retention/backup/recovery và refund một phần còn mở |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |

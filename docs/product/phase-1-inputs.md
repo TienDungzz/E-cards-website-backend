@@ -36,15 +36,15 @@ Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint
 | 1.3 | Đã chọn cấu hình trong admin; nhập giá trị trước mở bán | [Đặc tả quản lý cấu hình](admin-product-configuration.md), schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 hoặc quota vô hạn làm fallback |
 | 1.4 | Đã chọn MoMo test, PayPal, SendGrid gateway và Redis Docker | [Contract provider](payment-providers.md), [email gateway](email-gateway.md), inbox/outbox | Tích hợp/sender/credential và nghiệm thu thực tế ở giai đoạn sau |
 | 1.5 | Đã chốt toàn bộ ứng dụng chạy local trong dev | [Topology local](local-development.md), cấu hình auth ở giai đoạn 3 | Domain public/callback/TLS là điều kiện trước staging/production, không chặn dev |
-| 1.6 | Refund toàn phần/một phần; revoke license; retention; RPO/RTO; người xử lý recovery | Cơ chế thu hồi, ledger/idempotency, hạn quyền theo thời gian | Policy và quy trình được duyệt, có kiểm thử restore/recovery |
+| 1.6 | Refund/hết Plus thu hồi quyền; gia hạn đã thanh toán tiếp tục dùng; còn retention/backup/recovery và refund một phần | Cơ chế thu hồi đúng nguồn, ledger/idempotency, kỳ/quota và renew | Không xóa dữ liệu khi thu hồi; policy vận hành còn phải chốt |
 
 Không suy domain frontend từ cổng API 3000. Chưa có provider thì không trả checkout thành công, không cấp quyền trả phí hoặc đánh dấu email đã xác minh. Không bật CORS wildcard, bypass MFA hoặc tự xóa dữ liệu khi chưa chốt retention.
 
 ## Đề xuất vận hành chờ duyệt cho task 1.6
 
-- Plus hết kỳ: chặn quyền dựa trên thời gian server; giữ dữ liệu và không tự chuyển thiệp Plus sang quyền mua lẻ/free.
+- Đã xác nhận: Plus hết kỳ chặn quyền theo thời gian server; gia hạn đã thanh toán được tiếp tục theo kỳ/quota mới, không tự chuyển thiệp Plus sang quyền mua lẻ/free.
 - Hủy gia hạn: kỳ đã trả còn hiệu lực tới hạn; không tự tạo kỳ mới khi thanh toán chưa được xác nhận.
-- Refund: xử lý qua order item/ledger và quyền liên quan; cần quyết định tác động lên license trước khi mở refund.
+- Đã xác nhận: refund thành công thu hồi quyền tương ứng order item/ledger; refund một phần/phân bổ nhiều item cần chốt riêng trước bật.
 - Recovery admin/staff: quy trình xác minh riêng, audit và thu hồi phiên; không có đường đăng nhập bypass MFA công khai.
 - Backup/retention: chưa có lịch/SLA chính thức; chưa bật job xóa vĩnh viễn hoặc auto-renew.
 
