@@ -26,7 +26,8 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 | [JWT](authentication.md) | Token, cookie, rotation và thu hồi |
 | [Giá và discount](pricing-and-discounts.md) | Mua lẻ, công thức giảm, giữ lượt và thanh toán |
 | [Cấu hình sản phẩm admin](admin-product-configuration.md) | Quản lý giá/gói/quota/free; điều kiện publish và mở bán |
-| [Provider thanh toán](payment-providers.md) | MoMo test, PayPal, Redis Docker; email còn chờ chọn |
+| [Provider thanh toán](payment-providers.md) | MoMo test, PayPal, SendGrid, Redis Docker |
+| [Email gateway](email-gateway.md) | Contract chung và SendGrid adapter có thể thay thế |
 | [Dev local](local-development.md) | Origin, cookie và WebAuthn local; domain public chưa chốt |
 | [Cart và checkout](cart-and-checkout.md) | Nhiều dòng, quote, phân bổ tiền và dọn giỏ |
 | [Analytics](analytics.md) | Chỉ số tiền, GA4 và API quản trị |
