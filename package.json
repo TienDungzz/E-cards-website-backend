@@ -30,7 +30,8 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "db:migrate:staging": "node --env-file-if-exists=.env.staging scripts/migrate.mjs",
     "db:migrate:production": "node --env-file-if-exists=.env.production scripts/migrate.mjs",
-    "test:integration:redis": "node --test tests/redis-integration-entry.mjs"
+    "test:integration:redis": "node --test tests/redis-integration-entry.mjs",
+    "test:integration": "node --test tests/integration-entry.mjs"
   },
   "devDependencies": {
     "eslint": "10.16.0"

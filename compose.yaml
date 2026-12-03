@@ -99,14 +99,20 @@ services:
     build:
       context: .
       target: test
-    command: [npm, run, test:integration:redis]
+    command: [npm, run, test:integration]
+    secrets: [database_url]
     environment:
       REDIS_TEST_URL: rediss://redis:6379
       REDIS_TEST_CA_CERT_PATH: /trust/ca.pem
+      DATABASE_URL_FILE: /run/secrets/database_url
+      DATABASE_CA_CERT_PATH: /trust/ca.pem
+      INTEGRATION_DOCKER_LOCAL: '1'
     volumes:
       - local-trust:/trust:ro
     depends_on:
       redis:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
 
 secrets:
