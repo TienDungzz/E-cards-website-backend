@@ -3,6 +3,9 @@ export function installErrorHandling(app) {
     reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found', request_id: request.id } });
   });
   app.setErrorHandler((error, request, reply) => {
+    if (error.code === 'AUTH_TOKEN_INVALID') {
+      return reply.code(400).send({ error: { code: 'AUTH_TOKEN_INVALID', message: 'Invalid or expired token', request_id: request.id } });
+    }
     if (error.code === 'DEPENDENCY_UNAVAILABLE') {
       return reply.code(503).send({ error: { code: 'SERVICE_UNAVAILABLE', message: 'Dependency unavailable', request_id: request.id } });
     }
