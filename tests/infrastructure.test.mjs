@@ -23,7 +23,8 @@ test('limiter emits 429 and Retry-After without exposing identity', async t => {
   const app = buildApp({ config: loadConfig({ APP_ENV: 'test' }), logger: false,
     rateStore: { consume: (key, limit, ms) => { observed.push(key); return store.consume(key, limit, ms); } } });
   t.after(() => app.close());
-  const results = await Promise.all(Array.from({ length: 61 }, () => app.inject('/health')));
+  app.get('/limited', async () => ({ data: 'ok' }));
+  const results = await Promise.all(Array.from({ length: 61 }, () => app.inject('/limited')));
   assert.equal(results.filter(result => result.statusCode === 200).length, 60);
   assert.equal(results[60].statusCode, 429);
   assert.ok(Number(results[60].headers['retry-after']) >= 1);
@@ -33,10 +34,11 @@ test('limiter emits 429 and Retry-After without exposing identity', async t => {
 test('store outage rejects writes but permits a bounded read fallback', async t => {
   const app = buildApp({ config: loadConfig({ APP_ENV: 'test' }), logger: false });
   t.after(() => app.close());
+  app.get('/limited', async () => ({ data: 'ok' }));
   app.post('/write', async () => ({ data: 'never reached' }));
   assert.equal((await app.inject({ method: 'POST', url: '/write', payload: {} })).statusCode, 503);
-  for (let i = 0; i < 10; i++) assert.equal((await app.inject('/health')).statusCode, 200);
-  assert.equal((await app.inject('/health')).statusCode, 429);
+  for (let i = 0; i < 10; i++) assert.equal((await app.inject('/limited')).statusCode, 200);
+  assert.equal((await app.inject('/limited')).statusCode, 429);
 });
 
 test('readiness includes Redis and does not trust forwarded IP headers', async t => {
@@ -44,9 +46,10 @@ test('readiness includes Redis and does not trust forwarded IP headers', async t
     database: { check: async () => {}, close: async () => {} },
     redis: { status: 'reconnecting', disconnect() {} } });
   t.after(() => app.close());
+  app.get('/limited', async () => ({ data: 'ok' }));
   assert.equal((await app.inject('/ready')).statusCode, 503);
-  for (let i = 0; i < 9; i++) await app.inject({ url: '/health', headers: { 'x-forwarded-for': `1.2.3.${i}` } });
-  assert.equal((await app.inject({ url: '/health', headers: { 'x-forwarded-for': '9.8.7.6' } })).statusCode, 429);
+  for (let i = 0; i < 9; i++) await app.inject({ url: '/limited', headers: { 'x-forwarded-for': `1.2.3.${i}` } });
+  assert.equal((await app.inject({ url: '/limited', headers: { 'x-forwarded-for': '9.8.7.6' } })).statusCode, 429);
 });
 
 test('Redis calls use a single Lua operation and reject offline connections', async () => {
