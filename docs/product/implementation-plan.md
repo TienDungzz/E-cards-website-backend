@@ -14,7 +14,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 
 | Giai đoạn | Task | Trạng thái | Phụ thuộc chính |
 | --- | --- | --- | --- |
-| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 3/7 | Đang làm | — |
+| [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 4/7 | Đang làm | — |
 | [2. Nền tảng backend và môi trường](#giai-doan-2) | 2/9 | Đang làm | GĐ 1 |
 | [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **5/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản phẩm/provider/domain, giai đoạn 2 đã triển khai foundation độc lập. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
+Tiến độ: **6/83 task hoàn thành**; giai đoạn 1 còn provider/domain/policy. Task 1.3 đã chốt cấu hình sản phẩm trong admin, giá trị bán thật nhập sau và bắt buộc trước mở bán. Giai đoạn 2 đã triển khai foundation độc lập. Bảng tổng quan và checkbox cập nhật thủ công khi chốt task; chưa có tự động tính tiến độ.
 
 <a id="giai-doan-1"></a>
 
@@ -34,7 +34,7 @@ Tiến độ: **5/83 task hoàn thành**; giai đoạn 1 còn đầu vào sản 
 
 - [x] **1.1** Chọn HTTP framework, driver/ORM PostgreSQL và công cụ migration.
 - [x] **1.2** Xác nhận guest chưa đăng nhập, customer là tài khoản khách hàng; staff vào admin nhưng không release template e-card.
-- [ ] **1.3** Chốt danh mục mẫu free, giá mua lẻ, chu kỳ/quota/tính năng Plus.
+- [x] **1.3** Chốt cơ chế quản lý danh mục free, giá mua lẻ và giá/chu kỳ/quota/tính năng Plus trong admin; giá trị cụ thể nhập sau, bắt buộc trước mở bán.
 - [ ] **1.4** Chọn provider thanh toán, email và Redis hosting.
 - [ ] **1.5** Chốt domain frontend/backend để cấu hình cookie, CORS và WebAuthn.
 - [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
@@ -198,7 +198,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
 | 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; đây là quyết định, chưa có runtime authorization |
-| 1.3–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Giá/provider/domain/policy còn mở; PostgreSQL Docker đã chọn |
+| 1.3 | Hoàn thành | Chủ dự án/Codex | — | [Cấu hình sản phẩm](admin-product-configuration.md) | Ngày 2026-12-03 chọn cấu hình trong admin; dữ liệu bán thật để sau; API/admin chưa triển khai |
+| 1.4–1.6 | Chờ đầu vào | Chủ dự án | Chưa chốt | [Bảng đầu vào](phase-1-inputs.md) | Provider/domain/policy còn mở; PostgreSQL Docker đã chọn |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Đang làm | Codex | — | src/app.mjs, src/http, src/infrastructure | Nền tảng có mã; module nghiệp vụ bổ sung khi dùng |
 | 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |

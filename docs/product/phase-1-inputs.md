@@ -1,6 +1,6 @@
 # Đầu vào và nghiệm thu giai đoạn 1
 
-Cập nhật 2026-12-02: chủ dự án chưa có thông tin thương mại, provider, domain và policy. Bảng này là hồ sơ cần chốt; các đề xuất chưa phải quyết định đã duyệt và chưa bật tính năng runtime.
+Cập nhật 2026-12-03: chủ dự án chọn cấu hình sản phẩm trong admin, giá trị thương mại nhập sau. Provider, domain và policy vẫn chưa có. Các đề xuất chưa duyệt không phải quyết định runtime.
 
 ## Quy tắc đã xác nhận
 
@@ -33,7 +33,7 @@ Staff không có quyền đọc toàn bộ profile/email mặc định. Endpoint
 | Task | Chủ dự án cần cung cấp | Có thể làm trước | Điều kiện mở tính năng |
 | --- | --- | --- | --- |
 | 1.2 | Đã xác nhận guest và quyền staff | Triển khai capability/ownership ở giai đoạn 3 | Chặn release cho staff tại backend; audit và MFA áp dụng cho cả admin/staff |
-| 1.3 | Danh sách mẫu free; giá từng mẫu; tiền tệ; giá/chu kỳ Plus; quota mẫu và feature | Schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 làm fallback |
+| 1.3 | Đã chọn cấu hình trong admin; nhập giá trị trước mở bán | [Đặc tả quản lý cấu hình](admin-product-configuration.md), schema catalog/entitlement, test fixture riêng | Có phiên bản giá/gói hợp lệ; không dùng giá 0 hoặc quota vô hạn làm fallback |
 | 1.4 | Provider thanh toán/email; máy chủ production và Redis | Adapter contract, inbox/outbox, local Docker | Sandbox provider được xác minh; webhook/email thực có cấu hình |
 | 1.5 | Origin frontend/backend local và staging/production; RP ID WebAuthn | App HTTP và test config | Allowlist origin cụ thể, TLS/cookie/RP ID khớp deployment |
 | 1.6 | Refund toàn phần/một phần; revoke license; retention; RPO/RTO; người xử lý recovery | Cơ chế thu hồi, ledger/idempotency, hạn quyền theo thời gian | Policy và quy trình được duyệt, có kiểm thử restore/recovery |
@@ -54,7 +54,8 @@ Không suy domain frontend từ cổng API 3000. Chưa có provider thì không 
 - [x] Các quy tắc free/Plus/mua lẻ/cart đã được ghi và liên kết với thiết kế hiện có.
 - [x] Phần còn thiếu có task và điều kiện mở tính năng, không gán provider/giá giả.
 - [x] Chủ dự án xác nhận guest và ma trận quyền staff.
-- [ ] Chủ dự án xác nhận danh mục/giá/quota.
+- [x] Chủ dự án chọn danh mục/giá/quota cấu hình trong admin, giá trị cụ thể nhập sau.
+- [ ] Dữ liệu danh mục/giá/quota bán thật được nhập, kiểm tra và phát hành trước mở bán.
 - [ ] Chốt provider và domain thực tế.
 - [ ] Chốt policy refund, retention, backup và recovery.
 

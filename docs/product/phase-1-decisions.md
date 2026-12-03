@@ -6,7 +6,7 @@ Nhánh: phase/01-scope-and-architecture. Đã bắt đầu triển khai kỹ thu
 | --- | --- | --- |
 | 1.1 | Chọn JS ESM + Fastify + pg theo [ADR 0001](../decisions/0001-backend-stack.md), migration runner giới hạn theo [ADR 0002](../decisions/0002-foundation-migrations.md) | Đã kiểm tra migration trên PostgreSQL Docker; schema nghiệp vụ bổ sung theo module |
 | 1.2 | Đã xác nhận guest là người chưa đăng nhập; customer là role tài khoản thường; staff có quyền admin trừ release template e-card | Task quyết định hoàn thành; runtime capability/MFA/audit triển khai ở giai đoạn 3 và 8 |
-| 1.3 | Free khóa mẫu theo user; Plus có thời hạn/quota; purchased vĩnh viễn | Chưa có danh mục/giá/chu kỳ/quota/feature bán chính thức, checkout chưa mở |
+| 1.3 | Đã chọn cấu hình danh mục free, giá mua lẻ, giá/chu kỳ/quota/feature Plus trong admin theo [đặc tả](admin-product-configuration.md) | Quyết định hoàn thành ngày 2026-12-03; giá trị bán thật nhập sau; API/admin chưa triển khai, checkout chưa mở |
 | 1.4 | PostgreSQL tự quản lý trong Docker thay Aiven theo [ADR 0003](../decisions/0003-docker-postgresql.md); Cloudinary giữ nguyên; Redis/BullMQ đã chạy local Docker | Chưa chọn thanh toán/email và máy chủ production; không tự mở tài khoản hay nhận thanh toán |
 | 1.5 | Local .env, HOST loopback/PORT 3000, không bật CORS rộng | Cần origin/domain thật, WebAuthn RP ID, cookie same-site/cross-site |
 | 1.6 | Plus hết quyền chặn theo request; giữ dữ liệu, không hoàn quota; MFA recovery hạn chế | Refund/retention/RPO/RTO và quy trình recovery vận hành cần chủ dự án chốt |
@@ -26,4 +26,4 @@ Có thể xây app/config/error handling/test/DB adapter, migration nội bộ k
 
 ## Đầu vào ngày 2026-12-02
 
-Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff được quản trị nhưng không release template. Giá/gói, thanh toán/email, domain và policy vận hành chưa chốt; các mục 1.3–1.6 vẫn mở. [Bảng đầu vào và điều kiện nghiệm thu](phase-1-inputs.md) tách quy tắc đã xác nhận, đề xuất cần duyệt và phần có thể triển khai độc lập.
+Chủ dự án đã xác nhận task 1.2: guest chưa đăng nhập, staff được quản trị nhưng không release template. Ngày 2026-12-03, task 1.3 chốt cấu hình giá/gói/quota/free trong admin, giá trị nhập sau. Thanh toán/email, domain và policy vận hành chưa chốt; các mục 1.4–1.6 vẫn mở. [Bảng đầu vào và điều kiện nghiệm thu](phase-1-inputs.md) tách quy tắc đã xác nhận, dữ liệu bán thật còn thiếu và phần có thể triển khai độc lập.
