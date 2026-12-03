@@ -8,7 +8,7 @@ Nhánh: phase/01-scope-and-architecture. Đã bắt đầu triển khai kỹ thu
 | 1.2 | Đã xác nhận guest là người chưa đăng nhập; customer là role tài khoản thường; staff có quyền admin trừ release template e-card | Task quyết định hoàn thành; runtime capability/MFA/audit triển khai ở giai đoạn 3 và 8 |
 | 1.3 | Đã chọn cấu hình danh mục free, giá mua lẻ, giá/chu kỳ/quota/feature Plus trong admin theo [đặc tả](admin-product-configuration.md) | Quyết định hoàn thành ngày 2026-12-03; giá trị bán thật nhập sau; API/admin chưa triển khai, checkout chưa mở |
 | 1.4 | MoMo test và PayPal theo [provider](payment-providers.md); Redis trong Docker; PostgreSQL theo [ADR 0003](../decisions/0003-docker-postgresql.md), Cloudinary giữ nguyên | Email chưa chọn; PayPal triển khai sandbox trước; chưa tích hợp thanh toán hoặc bật live |
-| 1.5 | Local .env, HOST loopback/PORT 3000, không bật CORS rộng | Cần origin/domain thật, WebAuthn RP ID, cookie same-site/cross-site |
+| 1.5 | Chủ dự án xác nhận dev chạy local; API hiện ở http://127.0.0.1:3000, frontend origin cần cấu hình theo địa chỉ thực tế | Domain staging/production chưa xác định; không dùng cấu hình local cho môi trường public |
 | 1.6 | Plus hết quyền chặn theo request; giữ dữ liệu, không hoàn quota; MFA recovery hạn chế | Refund/retention/RPO/RTO và quy trình recovery vận hành cần chủ dự án chốt |
 | 1.7 | Đã tách scope và phụ thuộc triển khai bên dưới | Provider/config chưa có không được giả success |
 

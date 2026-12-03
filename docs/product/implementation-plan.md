@@ -36,7 +36,7 @@ Tiến độ: **6/83 task hoàn thành**; giai đoạn 1 còn provider/domain/po
 - [x] **1.2** Xác nhận guest chưa đăng nhập, customer là tài khoản khách hàng; staff vào admin nhưng không release template e-card.
 - [x] **1.3** Chốt cơ chế quản lý danh mục free, giá mua lẻ và giá/chu kỳ/quota/tính năng Plus trong admin; giá trị cụ thể nhập sau, bắt buộc trước mở bán.
 - [ ] **1.4** Thanh toán đã chọn MoMo test/PayPal, Redis trong Docker; còn chọn provider email.
-- [ ] **1.5** Chốt domain frontend/backend để cấu hình cookie, CORS và WebAuthn.
+- [ ] **1.5** Dev chạy local; domain staging/production và cấu hình cookie/CORS/WebAuthn tương ứng còn chờ chốt.
 - [ ] **1.6** Chốt refund, hết Plus, retention và phục hồi tài khoản đặc quyền.
 - [x] **1.7** Rà soát schema/API, tách tính năng bắt buộc và phần có thể hoãn.
 
