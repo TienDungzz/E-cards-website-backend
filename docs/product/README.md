@@ -28,6 +28,7 @@ Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify fou
 | [Cấu hình sản phẩm admin](admin-product-configuration.md) | Quản lý giá/gói/quota/free; điều kiện publish và mở bán |
 | [Provider thanh toán](payment-providers.md) | MoMo test, PayPal, SendGrid, Redis Docker |
 | [Email gateway](email-gateway.md) | Contract chung và SendGrid adapter có thể thay thế |
+| [Retention/backup/recovery](retention-backup-recovery.md) | Retention theo gói, backup tuần 3 bản, reset MFA qua hỗ trợ |
 | [Dev local](local-development.md) | Origin, cookie và WebAuthn local; domain public chưa chốt |
 | [Cart và checkout](cart-and-checkout.md) | Nhiều dòng, quote, phân bổ tiền và dọn giỏ |
 | [Analytics](analytics.md) | Chỉ số tiền, GA4 và API quản trị |

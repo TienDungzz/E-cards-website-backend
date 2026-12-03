@@ -34,7 +34,7 @@ Ngày 2026-12-03, chủ dự án chốt refund thu hồi quyền tương ứng; 
 - Thiệp Plus đã hết quyền cần kiểm tra/cập nhật liên kết kỳ bằng luồng renew có ownership và quota; không yêu cầu tạo lại thiệp nếu đủ điều kiện. Không tự phục hồi share token đã thu hồi/hết hạn, không tự mở mẫu ngoài gói mới hoặc bỏ qua quota khi gia hạn.
 - Thanh toán pending/thất bại hoặc chỉ quay lại trang success chưa cấp quyền. Khi refund và renewal đồng thời, thu hồi đúng nguồn bị refund và giữ các nguồn hợp lệ khác bằng transaction/idempotency.
 
-Thời gian lưu dữ liệu, backup/restore và quy trình recovery đặc quyền chưa được chốt ở task 1.6. Chi tiết vòng đời/renew bên dưới vẫn áp dụng.
+Task 1.6 đã chốt retention tối thiểu 3 tháng có thể mở rộng theo gói, backup tuần giữ 3 bản và recovery hỗ trợ/reset admin theo [policy vận hành](retention-backup-recovery.md). Chi tiết vòng đời/renew bên dưới vẫn áp dụng.
 
 | access_tier | Nguồn | Thời hạn | Mẫu/quota |
 | --- | --- | --- | --- |
