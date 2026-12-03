@@ -1,0 +1,42 @@
+# Giai đoạn 3 Đăng ký và xác minh email
+
+Nhánh `phase/03-authentication-and-security`, bắt đầu sau khi push/merge giai đoạn 2 vào main remote ngày 2026-12-03. Đợt này triển khai task 3.1; các task JWT/login/refresh/MFA/reset/reauth vẫn chưa hoàn thành.
+
+## Runtime đã có
+
+- POST `/api/v1/auth/register`: email/password/display_name, từ chối role/status/field lạ. Server tạo customer, mật khẩu tối thiểu 15/tối đa 128 ký tự, không cắt ngắn. Response 201 chung `data.status=verification_pending`, kể cả email đã tồn tại; không trả user ID, token hoặc hash.
+- POST `/api/v1/auth/verify-email`: token 256 bit ngẫu nhiên, dùng một lần trong 30 phút; thành công 204, sai/hết hạn/đã dùng 400 AUTH_TOKEN_INVALID. Hai request đồng thời chỉ một thành công; user suspended không được xác minh.
+- Migration 002 tạo users, auth_tokens và email_delivery_intents. Các bảng auth/session còn lại và free_template_id/FK tới template bổ sung cùng module tương ứng; không coi 53 bảng thiết kế đều đã tạo.
+- Register ghi user, hash token, ciphertext email và outbox cùng transaction; failure rollback toàn bộ. Chưa có login/JWT, resend xác minh qua JWT hoặc UI xác minh frontend. Đường dẫn `/auth/verify-email#token=...` là contract frontend cần tích hợp, không phải trang đã có.
+
+## Mật khẩu và email
+
+Dùng scrypt built-in Node với N=131072, r=8, p=1, salt ngẫu nhiên 16 byte, output 64 byte. Lựa chọn này giữ runtime không phụ thuộc native addon; thông số theo [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Tối đa 2 tác vụ hash/verify đồng thời mỗi process, vượt tải trả 503; không xếp hàng password vô hạn. Không dùng SHA-256 làm password hash; SHA-256 chỉ dùng cho token entropy cao.
+
+Payload email dùng AES-256-GCM, nonce mới mỗi intent, AAD gắn intent/user/purpose; token thô không vào Redis/outbox/log. Worker đọc payload mã hóa ngắn hạn từ PostgreSQL, xóa ciphertext khi terminal hoặc hết hạn; expired payload cleanup chạy mỗi tick kể cả provider đang disabled. Thay key phải drain/expire payload cũ trước; hiện chưa có keyring nhiều version, đổi key sớm làm intent cũ không giải mã được và fail closed.
+
+Gateway SendGrid dùng fetch với timeout 5 giây và chặn redirect; response 202 là accepted, chưa phải delivered. 429 retry có durable backoff 5–300 giây, tối đa 5 lần; kết quả không rõ ghi unknown, không gửi lại hoặc failover tự động. Khi process chết sau khi đánh dấu sending, hết lease sẽ chuyển unknown thay vì gửi lại. Cần bổ sung luồng resend có kiểm soát ở phần auth tiếp theo; chưa có thao tác replay unknown công khai.
+
+Network SendGrid luôn ngoài row-lock transaction. Worker chỉ nhận outbox ID; external handler tự claim/finalize bằng transaction ngắn và attempt ID. Không đưa provider I/O vào processOutbox SQL handler.
+
+## Cấu hình local khi cần thử provider thật
+
+`.env.example` chỉ có giá trị rỗng/an toàn; không đọc hoặc thay `.env` thật trong bước phát triển. Khi chủ dự án tự cấu hình, Node local hỗ trợ:
+
+```dotenv
+EMAIL_PROVIDER=sendgrid
+EMAIL_FROM_ADDRESS=
+EMAIL_ACTION_BASE_URL=
+SENDGRID_API_KEY=
+EMAIL_PAYLOAD_KEY=
+```
+
+EMAIL_PAYLOAD_KEY là 32 byte ngẫu nhiên, base64 chuẩn. SENDGRID_API_KEY_FILE và EMAIL_PAYLOAD_KEY_FILE cũng được hỗ trợ thay giá trị inline; không khai cả hai cách cho một secret. EMAIL_ACTION_BASE_URL là origin frontend chính xác, không path/query/fragment; HTTPS ngoài local/test. From phải là sender đã xác minh; API key chỉ có quyền Mail Send theo [SendGrid](https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send).
+
+Mặc định EMAIL_PROVIDER=disabled; register trả 503 khi thiếu email hoặc DB, không tạo account giả thành công. Compose không tự đọc .env thật và giữ email disabled; muốn thử thật trong Docker cần override môi trường/mount secret riêng cho cả API/worker. Chưa có credential, sender hoặc địa chỉ nhận test được chỉ định, nên chưa gửi thư thật.
+
+## Kiểm thử và phạm vi tiếp theo
+
+31 unit tests kiểm tra password, AEAD context, gateway accepted/rejected/retry/unknown, field injection và provider disabled. Bộ PostgreSQL/Redis integration có 14 test/subtest đạt: duplicate registration, token hash/ciphertext, verify đồng thời/replay/hết hạn, rollback, cleanup, backoff và BullMQ external processor cùng kiểm thử nền tảng. Gateway được fake có kiểm soát, không gọi SendGrid thật.
+
+Chạy bộ kiểm tra theo [Docker](docker.md). Bước kế tiếp task 3.2–3.3: JWT RS256, session metadata, refresh rotation/replay và logout; admin/staff không được cấp token đặc quyền trước MFA ở task 3.6–3.8. Luồng đang có chưa đủ để mở đăng nhập hoặc phục vụ người dùng thật.

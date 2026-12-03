@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Đã có runner SQL, rate limiter Redis, outbox dispatcher/consumer, worker entrypoint và Supervisor example. Chỉ có system.probe handler; các handler sản phẩm chưa triển khai. Unit tests dùng fake DB/Redis, không chứng minh SQL hoặc BullMQ recovery trên dịch vụ thật.
+Đã có runner SQL, rate limiter Redis, outbox dispatcher/consumer, worker entrypoint và Supervisor example. Handler system.probe kiểm tra hạ tầng; email.send dùng external gateway khi đã cấu hình provider, theo [auth giai đoạn 3](phase-3-authentication.md). Kiểm thử PostgreSQL/Redis/worker thật theo [giai đoạn 2](phase-2-verification.md), gateway SendGrid vẫn fake trong test.
 
 ## Chuẩn bị local
 

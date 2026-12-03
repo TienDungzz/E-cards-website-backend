@@ -270,7 +270,8 @@
         }
       ],
       "rules": [
-        "purpose: verify_email/reset_password; expires_at > created_at; token dùng một lần."
+        "purpose: verify_email/reset_password; expires_at > created_at; token dùng một lần.",
+        "UNIQUE(id,user_id,purpose,expires_at) làm nguồn composite FK của email_delivery_intents; chỉ lưu token_hash, không lưu token thô."
       ]
     },
     {
@@ -3518,6 +3519,90 @@
         "FK(session_id,user_id) cùng chủ; session active, action/resource/payload hash và hạn khớp trước consume.",
         "Consume cùng transaction nghiệp vụ/audit, idempotent retry cùng thao tác không dùng grant cho request khác."
       ]
+    },
+    {
+      "name": "email_delivery_intents",
+      "group": "identity",
+      "description": "Payload email mã hóa ngắn hạn và trạng thái gửi qua provider",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [],
+          "references": "users.id"
+        },
+        {
+          "name": "auth_token_id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [
+            "UK"
+          ],
+          "references": "auth_tokens.id"
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "payload_ciphertext",
+          "type": "text",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "attempt_id",
+          "type": "uuid",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "provider_message_id",
+          "type": "text",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        }
+      ],
+      "rules": [
+        "Composite FK(auth_token_id,user_id,purpose,expires_at) tham chiếu auth_tokens(id,user_id,purpose,expires_at).",
+        "purpose=verify_email; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.",
+        "unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh."
+      ]
     }
   ],
   "diagrams": {
@@ -3531,7 +3616,8 @@
       "webauthn_credentials",
       "mfa_challenges",
       "mfa_recovery_codes",
-      "reauth_grants"
+      "reauth_grants",
+      "email_delivery_intents"
     ],
     "cards-and-media": [
       "users",
@@ -3611,7 +3697,8 @@
       "usage_reservations",
       "features",
       "outbox_jobs",
-      "webhook_events"
+      "webhook_events",
+      "email_delivery_intents"
     ],
     "overview": [
       "users",
@@ -3665,7 +3752,8 @@
       "webauthn_credentials",
       "mfa_challenges",
       "mfa_recovery_codes",
-      "reauth_grants"
+      "reauth_grants",
+      "email_delivery_intents"
     ],
     "security": [
       "users",

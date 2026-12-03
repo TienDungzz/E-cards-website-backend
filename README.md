@@ -4,7 +4,7 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Hiện trạng
 
-Đã có Fastify foundation: GET /health, GET /ready và hai API danh mục GET /api/v1/occasions, GET /api/v1/card-styles đọc PostgreSQL. DB adapter có TLS/pool/query và transaction timeout; 26 unit tests và bộ integration PostgreSQL/Redis/worker đã đạt trong Docker local. JWT, Cloudinary, thanh toán và analytics chưa có runtime nghiệp vụ; worker chỉ có handler kiểm tra hạ tầng. Xem [bằng chứng giai đoạn 2](docs/backend/phase-2-verification.md).
+Đã có Fastify, health/readiness, API danh mục PostgreSQL và register/verify-email. Auth có scrypt, token một lần, email intent mã hóa và worker SendGrid gateway; email mặc định disabled, chưa gửi thư thật. JWT/login/MFA, Cloudinary, thanh toán và analytics chưa có runtime nghiệp vụ. Xem [bằng chứng nền tảng](docs/backend/phase-2-verification.md) và [auth đang triển khai](docs/backend/phase-3-authentication.md).
 
 | Thành phần đã chọn | Trách nhiệm |
 | --- | --- |

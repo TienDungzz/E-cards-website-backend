@@ -9,7 +9,8 @@
     "webauthn_credentials",
     "mfa_challenges",
     "mfa_recovery_codes",
-    "reauth_grants"
+    "reauth_grants",
+    "email_delivery_intents"
   ],
   "cards-and-media": [
     "users",
@@ -89,7 +90,8 @@
     "usage_reservations",
     "features",
     "outbox_jobs",
-    "webhook_events"
+    "webhook_events",
+    "email_delivery_intents"
   ],
   "overview": [
     "users",
@@ -143,7 +145,8 @@
     "webauthn_credentials",
     "mfa_challenges",
     "mfa_recovery_codes",
-    "reauth_grants"
+    "reauth_grants",
+    "email_delivery_intents"
   ],
   "security": [
     "users",

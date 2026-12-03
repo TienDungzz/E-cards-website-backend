@@ -63,7 +63,8 @@
       "docs/product/local-development.md",
       "docs/product/email-gateway.md",
       "docs/product/retention-backup-recovery.md",
-      "docs/backend/phase-2-verification.md"
+      "docs/backend/phase-2-verification.md",
+      "docs/backend/phase-3-authentication.md"
     ],
     "scan": [
       "README.md",
@@ -197,6 +198,19 @@
             "modules/catalog/schemas.mjs",
             "modules/catalog/service.mjs",
             "modules/catalog/repository.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "registration-and-email",
+          "paths": [
+            "modules/auth/routes.mjs",
+            "modules/auth/schemas.mjs",
+            "modules/auth/service.mjs",
+            "modules/auth/repository.mjs",
+            "modules/auth/passwords.mjs",
+            "email/gateway.mjs",
+            "email/delivery.mjs"
           ],
           "required": true
         }

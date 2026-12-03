@@ -70,6 +70,7 @@ File này được sinh từ [schema.json](schema.json); sửa nguồn rồi ch�
 | [mfa_challenges](#mfa_challenges) | identity | Challenge WebAuthn theo mục đích và một lần |
 | [mfa_recovery_codes](#mfa_recovery_codes) | identity | Recovery code hash dùng một lần |
 | [reauth_grants](#reauth_grants) | identity | Quyền một lần cho request nhạy cảm |
+| [email_delivery_intents](#email_delivery_intents) | identity | Payload email mã hóa ngắn hạn và trạng thái gửi qua provider |
 
 ## Schema hợp nhất
 
@@ -147,6 +148,7 @@ Xác minh email và reset mật khẩu
 | `created_at` | `timestamptz` | Không | — |
 
 - purpose: verify_email/reset_password; expires_at > created_at; token dùng một lần.
+- UNIQUE(id,user_id,purpose,expires_at) làm nguồn composite FK của email_delivery_intents; chỉ lưu token_hash, không lưu token thô.
 
 ### audit_logs
 
@@ -1023,6 +1025,28 @@ Quyền một lần cho request nhạy cảm
 
 - FK(session_id,user_id) cùng chủ; session active, action/resource/payload hash và hạn khớp trước consume.
 - Consume cùng transaction nghiệp vụ/audit, idempotent retry cùng thao tác không dùng grant cho request khác.
+
+### email_delivery_intents
+
+Payload email mã hóa ngắn hạn và trạng thái gửi qua provider
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `user_id` | `uuid` | Không | FK → users.id |
+| `auth_token_id` | `uuid` | Không | UK; FK → auth_tokens.id |
+| `purpose` | `text` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `payload_ciphertext` | `text` | Có | — |
+| `status` | `text` | Không | — |
+| `attempt_id` | `uuid` | Có | — |
+| `provider_message_id` | `text` | Có | — |
+| `created_at` | `timestamptz` | Không | — |
+| `updated_at` | `timestamptz` | Không | — |
+
+- Composite FK(auth_token_id,user_id,purpose,expires_at) tham chiếu auth_tokens(id,user_id,purpose,expires_at).
+- purpose=verify_email; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.
+- unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh.
 
 ## Tài liệu liên quan
 

@@ -308,6 +308,12 @@ erDiagram
         uuid session_id FK
         text token_hash UK
     }
+    email_delivery_intents {
+        uuid id PK
+        uuid user_id FK
+        uuid auth_token_id UK, FK
+        text purpose
+    }
     card_templates o|--o{ users : free_template_id
     users ||--o{ sessions : user_id
     sessions ||--o{ refresh_tokens : session_id
@@ -409,6 +415,8 @@ erDiagram
     users ||--o{ mfa_recovery_codes : user_id
     users ||--o{ reauth_grants : user_id
     sessions ||--o{ reauth_grants : session_id
+    users ||--o{ email_delivery_intents : user_id
+    auth_tokens ||--o| email_delivery_intents : auth_token_id
 ```
 
 PK: khóa chính; UK: khóa duy nhất; FK: khóa ngoại. Khóa ghép/partial index và số dòng tối thiểu cần đọc cùng quy tắc nghiệp vụ. [Tất cả sơ đồ](README.md).

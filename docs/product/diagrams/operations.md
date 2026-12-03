@@ -71,12 +71,24 @@ erDiagram
         timestamptz received_at
         timestamptz processed_at
     }
+    email_delivery_intents {
+        uuid id PK
+        uuid user_id FK
+        uuid auth_token_id UK, FK
+        text purpose
+        timestamptz expires_at
+        text payload_ciphertext
+        text status
+        uuid attempt_id
+        text provider_message_id
+    }
     users ||--o{ upload_intents : user_id
     users ||--o{ usage_counters : user_id
     features ||--o{ usage_counters : feature_code
     upload_intents ||--o{ usage_reservations : upload_intent_id
     users ||--o{ usage_reservations : user_id
     features ||--o{ usage_reservations : feature_code
+    users ||--o{ email_delivery_intents : user_id
 ```
 
 PK: khóa chính; UK: khóa duy nhất; FK: khóa ngoại. Khóa ghép/partial index và số dòng tối thiểu cần đọc cùng quy tắc nghiệp vụ. [Tất cả sơ đồ](README.md).

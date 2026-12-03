@@ -1,6 +1,6 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. **Đã triển khai GET /health, GET /ready, GET /api/v1/occasions và GET /api/v1/card-styles**; hai danh mục có PostgreSQL integration test. Các endpoint khác chưa có runtime nghiệp vụ.
+Đây là danh sách endpoint chuẩn của thiết kế. Đã triển khai GET /health, GET /ready, GET /api/v1/occasions, GET /api/v1/card-styles cùng POST /api/v1/auth/register và POST /api/v1/auth/verify-email. Register cần DB/email config; chưa có login/JWT/MFA runtime. Xem [trạng thái auth](../backend/phase-3-authentication.md).
 
 ## Quy ước chung
 
@@ -44,7 +44,7 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; server đặt customer |
+| POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; customer do server gán; response chung verification_pending, không trả token/user ID, kể cả email trùng; 503 nếu email chưa cấu hình |
 | POST | `/api/v1/auth/login` | CSRF policy + rate limit | 200/202 | Token nếu đủ yếu tố; MFA pending chỉ challenge, không access/refresh |
 | POST | `/api/v1/auth/refresh` | Refresh cookie + CSRF | 200 | Rotate refresh, access JWT mới |
 | POST | `/api/v1/auth/logout` | Refresh cookie + CSRF | 204 | Idempotent, thu hồi sid, không cần access còn hạn |

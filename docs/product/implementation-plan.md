@@ -16,7 +16,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | --- | --- | --- | --- |
 | [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 7/7 | Hoàn thành | — |
 | [2. Nền tảng backend và môi trường](#giai-doan-2) | 9/9 | Hoàn thành (dev local) | GĐ 1 |
-| [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 0/10 | Chưa bắt đầu | GĐ 2 |
+| [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 1/10 | Đang làm | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
 | [5. Thiệp media và chia sẻ](#giai-doan-5) | 0/10 | Chưa bắt đầu | GĐ 4 |
 | [6. Giá giỏ hàng discount và quote](#giai-doan-6) | 0/9 | Chưa bắt đầu | GĐ 4, worker GĐ 2 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **16/83 task hoàn thành**; giai đoạn 1 chốt quyết định, giai đoạn 2 nghiệm thu nền tảng dev local theo task 1.5. Xem [bằng chứng kiểm tra](../backend/phase-2-verification.md). CI đã cấu hình, chưa chạy remote; staging/production, runtime auth/thanh toán/email/retention/backup còn ở các giai đoạn sau.
+Tiến độ: **17/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 đã có register/verify và email gateway/outbox theo [bằng chứng auth](../backend/phase-3-authentication.md); JWT/login/MFA và các phần còn lại chưa triển khai. Chưa gửi email thật, chưa xác nhận CI remote xanh; staging/production chưa nghiệm thu.
 
 <a id="giai-doan-1"></a>
 
@@ -66,7 +66,7 @@ Tiến độ: **16/83 task hoàn thành**; giai đoạn 1 chốt quyết định
 
 **Phụ thuộc:** Sau giai đoạn 2; email cần provider từ giai đoạn 1.
 
-- [ ] **3.1** Triển khai đăng ký, password hashing, email gateway/SendGrid adapter qua outbox và xác minh email; có test contract gateway.
+- [x] **3.1** Đăng ký customer, scrypt, SendGrid gateway qua outbox và xác minh email một lần; có test contract và integration fake provider, chưa gửi email thật.
 - [ ] **3.2** Triển khai login, JWT verification và session metadata.
 - [ ] **3.3** Triển khai refresh rotation/replay detection, logout và logout-all.
 - [ ] **3.4** Triển khai reset password và thu hồi session/challenge/grant liên quan.
@@ -212,6 +212,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 2.5 | Hoàn thành | Codex | — | src/http/errors.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
 | 2.8 | Hoàn thành | Codex | — | npm test, test:integration, CI workflow | PostgreSQL/Redis/worker integration đạt; workflow cấu hình, chưa chạy remote |
 | 2.9 | Hoàn thành | Codex | — | GET /ready, GET /health | Redis stop: ready=503/health=200; restart ready=200; lỗi kết nối DB test đạt |
+| 3.1 | Hoàn thành (dev) | Codex | — | [Auth runtime](../backend/phase-3-authentication.md) | Register/verify, encrypted intent, worker external gateway, token replay/expiry và backoff; SendGrid thật chờ cấu hình |
+| 3.2–3.10 | Chưa hoàn thành | Codex | — | [JWT](authentication.md), [security](security-controls.md) | Tiếp tục session/JWT/refresh, password reset, authorization, MFA/reauth và kiểm thử tương ứng |
 
 ## Tài liệu thực hiện
 

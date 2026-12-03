@@ -2,7 +2,7 @@
 
 ## Quyết định
 
-Ngày 2026-12-03 chọn SendGrid là provider email đầu tiên, tích hợp qua gateway có thể thay adapter. Task 1.4 chốt lựa chọn provider; gateway/worker gửi email và auth chưa được triển khai runtime.
+Ngày 2026-12-03 chọn SendGrid là provider email đầu tiên, tích hợp qua gateway có thể thay adapter. Task 3.1 đã có register/verify và gateway/worker theo [trạng thái runtime](../backend/phase-3-authentication.md); JWT/MFA chưa triển khai, chưa gửi email thật.
 
 Gateway là lớp nội bộ backend, không phải dịch vụ proxy public hoặc endpoint cho phép client tự gửi email. Luồng nghiệp vụ không import SDK SendGrid hoặc biết payload/template ID riêng của provider.
 
@@ -20,7 +20,7 @@ Gateway là lớp nội bộ backend, không phải dịch vụ proxy public ho�
 
 Adapter dùng Mail Send v3 theo [tài liệu SendGrid](https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send). Cần API key có quyền gửi tối thiểu, verified sender và địa chỉ from được cấu hình phía server. [API key](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys) và [sender identity](https://www.twilio.com/docs/sendgrid/api-reference/senders) được thiết lập ngoài repository; chưa có credential thì email chưa sẵn sàng.
 
-Các biến cấu hình dự kiến khi triển khai: `EMAIL_PROVIDER=sendgrid`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `SENDGRID_API_KEY` hoặc `SENDGRID_API_KEY_FILE`. Đây chưa phải biến runtime đã hỗ trợ; không đưa placeholder secret vào image hoặc yêu cầu frontend truyền key. Endpoint provider do adapter xác định, không nhận URL bất kỳ từ request.
+Runtime hỗ trợ `EMAIL_PROVIDER=sendgrid`, `EMAIL_FROM_ADDRESS`, `EMAIL_ACTION_BASE_URL`, `SENDGRID_API_KEY` hoặc `SENDGRID_API_KEY_FILE`, `EMAIL_PAYLOAD_KEY` hoặc `EMAIL_PAYLOAD_KEY_FILE`. EMAIL_FROM_NAME chưa hỗ trợ. Không đưa placeholder secret vào image hoặc yêu cầu frontend truyền key. Endpoint provider do adapter xác định, không nhận URL bất kỳ từ request.
 
 HTTP 202 từ SendGrid chỉ là provider nhận yêu cầu, không chứng minh thư đã tới inbox. Không dùng kết quả gửi để đặt email_verified_at; chỉ token/challenge được xác minh mới đổi trạng thái tài khoản. Delivery/bounce/suppression cần trạng thái riêng khi triển khai; nếu nhận event webhook phải xác minh chữ ký và chống xử lý trùng.
 
