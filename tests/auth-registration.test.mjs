@@ -68,3 +68,14 @@ test('registration rejects client roles and refuses to pretend email is configur
   assert.equal((await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload })).statusCode, 503);
   assert.throws(() => loadConfig({ EMAIL_PROVIDER: 'sendgrid', SENDGRID_API_KEY: 'private' }));
 });
+
+test('password reset refuses unavailable email and rejects client-controlled account fields', async t => {
+  const app = buildApp({ config: loadConfig({ APP_ENV: 'test' }), logger: false,
+    database: { close: async () => {} }, rateStore: { consume: async () => ({ allowed: true }) } });
+  t.after(() => app.close());
+  const request = payload => app.inject({ method: 'POST', url: '/api/v1/auth/password-reset-requests', payload });
+  assert.equal((await request({ email: 'user@example.com' })).statusCode, 503);
+  assert.equal((await request({ email: 'user@example.com', user_id: 'other-user' })).statusCode, 400);
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/auth/password-resets',
+    payload: { token: 'A'.repeat(43), password: 'short' } })).statusCode, 400);
+});
