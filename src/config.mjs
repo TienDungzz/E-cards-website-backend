@@ -1,5 +1,6 @@
 import { secretValue } from './infrastructure/secrets.mjs';
 import { emailSettings } from './email/config.mjs';
+import { sessionSettings } from './modules/auth/session-config.mjs';
 
 function integer(value, fallback, name, max = 65535) {
   const result = value === undefined || value === '' ? fallback : Number(value);
@@ -60,6 +61,7 @@ export function loadConfig(env = process.env, { requireRedis = true } = {}) {
     databaseIdleTransactionTimeoutMs: integer(env.DATABASE_IDLE_TRANSACTION_TIMEOUT_MS, 5000, 'DATABASE_IDLE_TRANSACTION_TIMEOUT_MS', 30000),
     bodyLimit: integer(env.BODY_LIMIT_BYTES, 262144, 'BODY_LIMIT_BYTES', 1048576),
     email: emailSettings(env, environment),
+    auth: sessionSettings(env, environment),
     ...redisSettings(env, environment, requireRedis)
   });
 }

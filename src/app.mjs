@@ -8,6 +8,8 @@ import { createRedis } from './infrastructure/redis.mjs';
 import { installRateLimit, redisRateStore } from './security/rate-limit.mjs';
 import { registerCatalogRoutes } from './modules/catalog/routes.mjs';
 import { registerAuthRoutes } from './modules/auth/routes.mjs';
+import { registerSessionRoutes } from './modules/auth/session-routes.mjs';
+import { installAuthCors } from './modules/auth/session-http.mjs';
 
 export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
   const app = Fastify({
@@ -25,6 +27,7 @@ export function buildApp({ config = loadConfig(), database, redis, rateStore, lo
   const cache = redis ?? createRedis(config);
   if (cache?.status === 'wait') cache.connect().catch(() => {});
   installErrorHandling(app);
+  installAuthCors(app, config.auth);
   installRateLimit(app, config, rateStore ?? redisRateStore(cache));
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('X-Request-Id', request.id);
@@ -36,6 +39,7 @@ export function buildApp({ config = loadConfig(), database, redis, rateStore, lo
   registerHealthRoutes(app, db, cache);
   registerCatalogRoutes(app, db);
   registerAuthRoutes(app, db, config);
+  registerSessionRoutes(app, db, config);
   app.addHook('onClose', async () => {
     cache?.disconnect();
     if (db) await db.close();

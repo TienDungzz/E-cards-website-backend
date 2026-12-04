@@ -1,8 +1,13 @@
+import { SessionError } from '../modules/auth/session-errors.mjs';
+
 export function installErrorHandling(app) {
   app.setNotFoundHandler((request, reply) => {
     reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found', request_id: request.id } });
   });
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof SessionError) {
+      return reply.code(error.authStatus).send({ error: { code: error.authCode, message: 'Authentication rejected', request_id: request.id } });
+    }
     if (error.code === 'AUTH_TOKEN_INVALID') {
       return reply.code(400).send({ error: { code: 'AUTH_TOKEN_INVALID', message: 'Invalid or expired token', request_id: request.id } });
     }

@@ -4,13 +4,14 @@ x-runtime: &runtime
     context: .
     target: runtime
   init: true
+  user: "${DOCKER_RUNTIME_UID:-1000}:${DOCKER_RUNTIME_GID:-1000}"
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
   volumes:
     - local-trust:/trust:ro
-  secrets: [database_url, rate_limit_key]
+  secrets: [database_url, rate_limit_key, jwt_private, jwt_public]
   environment: &environment
     APP_ENV: local
     HOST: 0.0.0.0
@@ -21,6 +22,10 @@ x-runtime: &runtime
     REDIS_CA_CERT_PATH: /trust/ca.pem
     RATE_LIMIT_KEY_SECRET_FILE: /run/secrets/rate_limit_key
     QUEUE_PREFIX: ecards-docker-local
+    AUTH_ENABLED: 'true'
+    AUTH_PRIVATE_KEY_FILE: /run/secrets/jwt_private
+    AUTH_PUBLIC_KEY_FILE: /run/secrets/jwt_public
+    AUTH_ALLOWED_ORIGINS: "${AUTH_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
   depends_on:
     migrate:
       condition: service_completed_successfully
@@ -93,6 +98,10 @@ services:
   worker:
     <<: *runtime
     command: [node, src/worker.mjs]
+    secrets: [database_url, rate_limit_key]
+    environment:
+      <<: *environment
+      AUTH_ENABLED: 'false'
     stop_grace_period: 35s
   test:
     profiles: [verify]
@@ -116,6 +125,10 @@ services:
         condition: service_healthy
 
 secrets:
+  jwt_private:
+    file: ./.docker-local/jwt-private.pem
+  jwt_public:
+    file: ./.docker-local/jwt-public.pem
   database_password:
     file: ./.docker-local/postgres-password
   database_url:
