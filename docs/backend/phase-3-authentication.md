@@ -1,6 +1,6 @@
 # Giai đoạn 3 Đăng ký và xác minh email
 
-Nhánh `phase/03-authentication-and-security`, bắt đầu sau khi push/merge giai đoạn 2 vào main remote ngày 2026-12-03. Task 3.1 có register/verify-email; ngày 2026-12-04 đã sửa lease recovery email và bổ sung task 3.2–3.3 theo [JWT/session runtime](jwt-sessions.md). MFA/reset/reauth và quản trị chưa hoàn thành.
+Nhánh `phase/03-authentication-and-security`, bắt đầu sau khi push/merge giai đoạn 2 vào main remote ngày 2026-12-03. Task 3.1 có register/verify-email; ngày 2026-12-04 đã sửa lease recovery email và bổ sung task 3.2–3.3 theo [JWT/session runtime](jwt-sessions.md). MFA/reauth và quản trị chưa hoàn thành.
 
 ## Runtime đã có
 
@@ -39,4 +39,6 @@ Mặc định EMAIL_PROVIDER=disabled; register trả 503 khi thiếu email ho�
 
 Mốc task 3.1 ban đầu có 31 unit tests và 14 integration test/subtest. Sau bản sửa lease và task 3.2–3.3, kết quả mới là 35 unit/26 integration theo [JWT/session](jwt-sessions.md). Có kiểm tra password, AEAD, gateway, duplicate registration, verify đồng thời/replay/hết hạn, rollback, backoff, BullMQ và lease recovery. Gateway vẫn fake có kiểm soát, không gọi SendGrid thật.
 
-Chạy bộ kiểm tra theo [Docker](docker.md). Task 3.2–3.3 đã có theo [JWT/session](jwt-sessions.md); tiếp theo reset password, authorization, MFA và reauth. Customer có thể login khi đủ điều kiện; admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
+Chạy bộ kiểm tra theo [Docker](docker.md). Task 3.2–3.3 đã có theo [JWT/session](jwt-sessions.md); tiếp theo authorization, MFA và reauth. Customer có thể login khi đủ điều kiện; admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
+
+Task 3.4 đã có [reset mật khẩu](password-reset.md); MFA vẫn bắt buộc theo policy.

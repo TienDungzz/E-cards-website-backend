@@ -40,4 +40,4 @@ Kết quả ngày 2026-12-04: 35 unit tests và 26 integration test/subtest đ�
 
 Unit: key/config/origin, signature/alg/issuer/audience/TTL/type/kid/ID, CSRF/preflight và DB outage. Integration: login, cookie privacy, tài khoản chưa verify/MFA bị chặn, rotation/replay/refresh đồng thời, logout/logout-all, session hết hạn và trigger revoke khi role/status/password/MFA đổi rồi đổi lại. Tất cả user/session fixture chỉ trong database test riêng, không tạo tài khoản mẫu trên ecards_local.
 
-Chưa có UI login/refresh, password reset, resend verification, role admin/staff runtime, WebAuthn, reauth grant, session list hoặc audit/thông báo bảo mật đầy đủ. Các chức năng đó tiếp tục theo [kế hoạch](../product/implementation-plan.md); chưa sẵn sàng production.
+Đã bổ sung [password reset](password-reset.md). Chưa có UI login/refresh, resend verification, role admin/staff runtime, WebAuthn, reauth grant, session list hoặc audit/thông báo bảo mật đầy đủ. Các chức năng đó tiếp tục theo [kế hoạch](../product/implementation-plan.md); chưa sẵn sàng production.

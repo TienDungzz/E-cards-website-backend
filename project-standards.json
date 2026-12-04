@@ -65,7 +65,8 @@
       "docs/product/retention-backup-recovery.md",
       "docs/backend/phase-2-verification.md",
       "docs/backend/phase-3-authentication.md",
-      "docs/backend/jwt-sessions.md"
+      "docs/backend/jwt-sessions.md",
+      "docs/backend/password-reset.md"
     ],
     "scan": [
       "README.md",

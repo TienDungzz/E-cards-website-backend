@@ -279,7 +279,8 @@
       ],
       "rules": [
         "purpose: verify_email/reset_password; expires_at > created_at; token dùng một lần.",
-        "UNIQUE(id,user_id,purpose,expires_at) làm nguồn composite FK của email_delivery_intents; chỉ lưu token_hash, không lưu token thô."
+        "UNIQUE(id,user_id,purpose,expires_at) làm nguồn composite FK của email_delivery_intents; chỉ lưu token_hash, không lưu token thô.",
+        "Password reset consumes all outstanding auth tokens and revokes sessions without changing role or MFA; identity changes invalidate pending email proofs."
       ]
     },
     {
@@ -3614,7 +3615,7 @@
       ],
       "rules": [
         "Composite FK(auth_token_id,user_id,purpose,expires_at) tham chiếu auth_tokens(id,user_id,purpose,expires_at).",
-        "purpose=verify_email; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.",
+        "purpose=verify_email/reset_password; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.",
         "unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh.",
         "Sending lease is independent from dispatcher outbox lock; status=sending requires lease_until, other states clear it."
       ]

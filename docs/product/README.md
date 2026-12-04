@@ -1,6 +1,6 @@
 # Sản phẩm E-cards
 
-Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có PostgreSQL/Redis/worker, danh mục, đăng ký/xác minh email và [JWT/login/session/refresh/logout cho customer](../backend/jwt-sessions.md). Đã có migration và integration test trên database Docker cô lập; SendGrid vẫn fake trong test. MFA/quản trị, reset password và các module thương mại chưa hoàn thành.
+Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có PostgreSQL/Redis/worker, danh mục, đăng ký/xác minh email và [JWT/login/session/refresh/logout cho customer](../backend/jwt-sessions.md). Đã có migration và integration test trên database Docker cô lập; SendGrid vẫn fake trong test. MFA/quản trị, và các module thương mại chưa hoàn thành.
 
 ## Quy tắc đã xác nhận
 
@@ -45,3 +45,5 @@ Giỏ hỗn hợp Plus+mẫu và gia hạn quyền từng thiệp là cách tri�
 Bắt đầu từ [quy ước](../conventions.md), [cài đặt](../getting-started.md) và [kiến trúc](../backend/README.md).
 
 Redis limiter, SQL migration và worker foundation hiện có theo [hướng dẫn vận hành](../backend/foundation-operations.md). Service integration và handler nghiệp vụ vẫn chưa hoàn thành.
+
+Task 3.4 đã có [reset mật khẩu](../backend/password-reset.md); MFA vẫn bắt buộc theo policy.
