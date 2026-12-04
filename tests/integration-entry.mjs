@@ -5,3 +5,4 @@ await import('./integration/postgres.test.mjs');
 await import('./integration/registration.test.mjs');
 await import('./integration/sessions.test.mjs');
 await import('./integration/password-reset.test.mjs');
+await import('./integration/authorization.test.mjs');
