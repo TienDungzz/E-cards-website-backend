@@ -149,6 +149,25 @@ async function queuedDelivery(database, app, settings, config) {
   }
 }
 
+async function recoveredSending(database, app, settings, active) {
+  const email = active ? 'active-lease@example.com' : 'crashed@example.com';
+  await register(app, email);
+  const id = await emailJob(database, email);
+  await database.query(`UPDATE public.email_delivery_intents SET status='sending',attempt_id=$2,
+    lease_until=clock_timestamp()+make_interval(secs => $3::int) WHERE id=(SELECT aggregate_id FROM public.outbox_jobs WHERE id=$1)`,
+  [id, randomUUID(), active ? 60 : -60]);
+  await database.query('UPDATE public.outbox_jobs SET status=\'running\',locked_until=clock_timestamp()-interval \'1 minute\' WHERE id=$1', [id]);
+  await dispatchOutbox(database, { getJob: async () => undefined, add: async () => {} }, { 'email.send': true });
+  let calls = 0;
+  await deliverEmail(database, id, settings, { send: async () => { calls++; return { status: 'accepted' }; } });
+  const row = (await database.query(`SELECT i.status,i.payload_ciphertext,i.lease_until
+    FROM public.email_delivery_intents i JOIN public.outbox_jobs o ON o.aggregate_id=i.id WHERE o.id=$1`, [id])).rows[0];
+  assert.equal(calls, 0);
+  assert.equal(row.status, active ? 'sending' : 'unknown');
+  assert.equal(row.payload_ciphertext === null, !active);
+  assert.equal(row.lease_until === null, !active);
+}
+
 test('registration and email verification are durable private and single-use', { timeout: 45000 }, async t => {
   const { config, database } = await fixture(t);
   await migrate(database, readMigrations(new URL('../../migrations', import.meta.url)));
@@ -163,4 +182,6 @@ test('registration and email verification are durable private and single-use', {
   await t.test('429 retry preserves payload but respects durable backoff', () => safeRetry(database, app, settings));
   await t.test('failed intent insert rolls back user token and outbox', () => registrationRollback(database));
   await t.test('BullMQ dispatches email through external gateway processor', () => queuedDelivery(database, app, settings, config));
+  await t.test('dispatcher cannot hide an expired email sending lease', () => recoveredSending(database, app, settings, false));
+  await t.test('dispatcher cannot steal an active email sending lease', () => recoveredSending(database, app, settings, true));
 });

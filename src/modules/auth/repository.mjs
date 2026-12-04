@@ -24,7 +24,7 @@ export function authRepository(database) {
           WHERE id=$1 AND used_at IS NULL AND expires_at>clock_timestamp() RETURNING id`, [rows[0].id]);
         if (!consumed.rows.length) return false;
         await client.query('UPDATE public.users SET email_verified_at=COALESCE(email_verified_at,clock_timestamp()),updated_at=clock_timestamp() WHERE id=$1', [rows[0].user_id]);
-        await client.query(`UPDATE public.email_delivery_intents SET payload_ciphertext=NULL,status='expired',updated_at=clock_timestamp()
+        await client.query(`UPDATE public.email_delivery_intents SET payload_ciphertext=NULL,status='expired',lease_until=NULL,updated_at=clock_timestamp()
           WHERE auth_token_id=$1 AND status IN ('pending','sending')`, [rows[0].id]);
         return true;
       });
