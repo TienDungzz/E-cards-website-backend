@@ -15,7 +15,10 @@ export function authRepository(database) {
       });
     },
     async verifyEmail(hash) {
+      const target = (await database.query("SELECT user_id FROM public.auth_tokens WHERE token_hash=$1 AND purpose='verify_email'", [hash])).rows[0];
+      if (!target) return false;
       return database.transaction(async client => {
+        await client.query('SELECT id FROM public.users WHERE id=$1 FOR UPDATE', [target.user_id]);
         const { rows } = await client.query(`SELECT t.id,t.user_id FROM public.auth_tokens t JOIN public.users u ON u.id=t.user_id
           WHERE t.token_hash=$1 AND t.purpose='verify_email' AND t.used_at IS NULL
           AND t.expires_at>clock_timestamp() AND u.status='active' FOR UPDATE OF t,u`, [hash]);

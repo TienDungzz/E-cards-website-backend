@@ -1,8 +1,10 @@
 import { authRepository } from './repository.mjs';
 import { authService } from './service.mjs';
 import { registrationSchema, verificationSchema } from './schemas.mjs';
+import { registerPasswordResetRoutes } from './password-reset.mjs';
 
 export function registerAuthRoutes(app, database, config) {
+  registerPasswordResetRoutes(app, database, config);
   const service = authService(authRepository(database), config.email);
   const available = async () => {
     if (!database) throw Object.assign(new Error('Database unavailable.'), { code: 'DEPENDENCY_UNAVAILABLE' });
