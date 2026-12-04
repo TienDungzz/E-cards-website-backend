@@ -1043,10 +1043,12 @@ Payload email mã hóa ngắn hạn và trạng thái gửi qua provider
 | `provider_message_id` | `text` | Có | — |
 | `created_at` | `timestamptz` | Không | — |
 | `updated_at` | `timestamptz` | Không | — |
+| `lease_until` | `timestamptz` | Có | — |
 
 - Composite FK(auth_token_id,user_id,purpose,expires_at) tham chiếu auth_tokens(id,user_id,purpose,expires_at).
 - purpose=verify_email; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.
 - unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh.
+- Sending lease is independent from dispatcher outbox lock; status=sending requires lease_until, other states clear it.
 
 ## Tài liệu liên quan
 
