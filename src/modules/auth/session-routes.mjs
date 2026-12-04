@@ -2,6 +2,7 @@ import { sessionRepository } from './session-repository.mjs';
 import { sessionService } from './session-service.mjs';
 import { requireBrowserProof, setRefreshCookie } from './session-http.mjs';
 import { loginSchema } from './session-schemas.mjs';
+import { registerRefreshRoutes } from './refresh-routes.mjs';
 
 export function registerSessionRoutes(app, database, config) {
   const settings = config.auth;
@@ -18,4 +19,5 @@ export function registerSessionRoutes(app, database, config) {
   app.decorateRequest('identity', null);
   app.post('/api/v1/auth/login', { schema: loginSchema, preHandler: browser }, async (request, reply) => sendTokens(reply, await service.login(request.body)));
   app.get('/api/v1/auth/me', { preHandler: bearer }, async request => ({ data: request.identity.user }));
+  registerRefreshRoutes(app, database, config, service);
 }

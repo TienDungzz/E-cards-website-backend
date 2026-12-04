@@ -3,3 +3,4 @@ if (!process.env.REDIS_TEST_URL) throw new Error('Integration Redis URL is requi
 await import('./integration/redis.test.mjs');
 await import('./integration/postgres.test.mjs');
 await import('./integration/registration.test.mjs');
+await import('./integration/sessions.test.mjs');
