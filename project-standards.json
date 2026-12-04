@@ -66,7 +66,8 @@
       "docs/backend/phase-2-verification.md",
       "docs/backend/phase-3-authentication.md",
       "docs/backend/jwt-sessions.md",
-      "docs/backend/password-reset.md"
+      "docs/backend/password-reset.md",
+      "docs/backend/authorization.md"
     ],
     "scan": [
       "README.md",
@@ -225,6 +226,13 @@
             "modules/auth/session-routes.mjs",
             "modules/auth/refresh-repository.mjs",
             "modules/auth/refresh-routes.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "authorization",
+          "paths": [
+            "security/authorization.mjs"
           ],
           "required": true
         }
