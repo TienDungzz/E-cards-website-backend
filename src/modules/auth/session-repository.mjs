@@ -17,7 +17,7 @@ async function createSession(database, input) {
 }
 
 async function activeSession(database, sub, sid) {
-  return (await database.query(`SELECT u.id,u.email,u.display_name,u.role,u.email_verified_at FROM public.sessions s
+  return (await database.query(`SELECT u.id,u.email,u.display_name,u.role,u.email_verified_at,s.mfa_verified_at FROM public.sessions s
     JOIN public.users u ON u.id=s.user_id WHERE s.id=$1 AND u.id=$2 AND s.revoked_at IS NULL
     AND s.expires_at>clock_timestamp() AND u.status='active' AND u.email_verified_at IS NOT NULL
     AND u.role='customer' AND s.auth_role=u.role AND u.mfa_enabled=false`, [sid, sub])).rows[0];

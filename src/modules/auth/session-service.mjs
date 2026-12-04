@@ -37,7 +37,7 @@ export function sessionService(repository, settings) {
       const claims = await codec.verify(header.slice(7));
       const user = await repository.active(claims.sub, claims.sid);
       if (!user) throw new SessionError();
-      return { sub: claims.sub, sid: claims.sid, user: projectUser(user) };
+      return { sub: claims.sub, sid: claims.sid, user: projectUser(user), assurance: { mfa: Boolean(user.mfa_verified_at) } };
     }
   };
 }

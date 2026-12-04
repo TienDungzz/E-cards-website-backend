@@ -11,13 +11,12 @@ export function registerSessionRoutes(app, database, config) {
     if (!settings.enabled || !database) throw Object.assign(new Error('Auth unavailable.'), { code: 'DEPENDENCY_UNAVAILABLE' });
   };
   const browser = async request => { await available(); requireBrowserProof(request, settings); };
-  const bearer = async request => { await available(); request.identity = await service.authenticate(request.headers.authorization); };
+  const bearer = app.authorization.authenticated;
   const sendTokens = (reply, result) => {
     setRefreshCookie(reply, settings, result.refreshToken, result.expiresAt);
     return reply.send({ data: result.data });
   };
-  app.decorateRequest('identity', null);
   app.post('/api/v1/auth/login', { schema: loginSchema, preHandler: browser }, async (request, reply) => sendTokens(reply, await service.login(request.body)));
   app.get('/api/v1/auth/me', { preHandler: bearer }, async request => ({ data: request.identity.user }));
-  registerRefreshRoutes(app, database, config, service);
+  registerRefreshRoutes(app, database, config);
 }

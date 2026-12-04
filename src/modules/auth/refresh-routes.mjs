@@ -4,14 +4,14 @@ import { SessionError } from './session-errors.mjs';
 import { requireBrowserProof, refreshCookie, setRefreshCookie } from './session-http.mjs';
 import { emptySessionBody } from './session-schemas.mjs';
 
-export function registerRefreshRoutes(app, database, config, sessions) {
+export function registerRefreshRoutes(app, database, config) {
   const settings = config.auth;
   const service = refreshService(refreshRepository(database), settings);
   const available = async () => {
     if (!settings.enabled || !database) throw Object.assign(new Error('Auth unavailable.'), { code: 'DEPENDENCY_UNAVAILABLE' });
   };
   const browser = async request => { await available(); requireBrowserProof(request, settings); };
-  const bearer = async request => { await available(); request.identity = await sessions.authenticate(request.headers.authorization); };
+  const bearer = app.authorization.authenticated;
   app.post('/api/v1/auth/refresh', { schema: emptySessionBody, preHandler: browser }, async (request, reply) => {
     try {
       const result = await service.refresh(refreshCookie(request, settings));

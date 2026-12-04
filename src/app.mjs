@@ -10,6 +10,7 @@ import { registerCatalogRoutes } from './modules/catalog/routes.mjs';
 import { registerAuthRoutes } from './modules/auth/routes.mjs';
 import { registerSessionRoutes } from './modules/auth/session-routes.mjs';
 import { installAuthCors } from './modules/auth/session-http.mjs';
+import { installAuthorization } from './security/authorization.mjs';
 
 export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
   const app = Fastify({
@@ -29,6 +30,7 @@ export function buildApp({ config = loadConfig(), database, redis, rateStore, lo
   installErrorHandling(app);
   installAuthCors(app, config.auth);
   installRateLimit(app, config, rateStore ?? redisRateStore(cache));
+  installAuthorization(app, db, config);
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('X-Request-Id', request.id);
     reply.header('X-Content-Type-Options', 'nosniff');
