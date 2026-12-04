@@ -1,13 +1,13 @@
 # Giai đoạn 3 Đăng ký và xác minh email
 
-Nhánh `phase/03-authentication-and-security`, bắt đầu sau khi push/merge giai đoạn 2 vào main remote ngày 2026-12-03. Đợt này triển khai task 3.1; các task JWT/login/refresh/MFA/reset/reauth vẫn chưa hoàn thành.
+Nhánh `phase/03-authentication-and-security`, bắt đầu sau khi push/merge giai đoạn 2 vào main remote ngày 2026-12-03. Task 3.1 có register/verify-email; ngày 2026-12-04 đã sửa lease recovery email và bổ sung task 3.2–3.3 theo [JWT/session runtime](jwt-sessions.md). MFA/reset/reauth và quản trị chưa hoàn thành.
 
 ## Runtime đã có
 
 - POST `/api/v1/auth/register`: email/password/display_name, từ chối role/status/field lạ. Server tạo customer, mật khẩu tối thiểu 15/tối đa 128 ký tự, không cắt ngắn. Response 201 chung `data.status=verification_pending`, kể cả email đã tồn tại; không trả user ID, token hoặc hash.
 - POST `/api/v1/auth/verify-email`: token 256 bit ngẫu nhiên, dùng một lần trong 30 phút; thành công 204, sai/hết hạn/đã dùng 400 AUTH_TOKEN_INVALID. Hai request đồng thời chỉ một thành công; user suspended không được xác minh.
-- Migration 002 tạo users, auth_tokens và email_delivery_intents. Các bảng auth/session còn lại và free_template_id/FK tới template bổ sung cùng module tương ứng; không coi 53 bảng thiết kế đều đã tạo.
-- Register ghi user, hash token, ciphertext email và outbox cùng transaction; failure rollback toàn bộ. Chưa có login/JWT, resend xác minh qua JWT hoặc UI xác minh frontend. Đường dẫn `/auth/verify-email#token=...` là contract frontend cần tích hợp, không phải trang đã có.
+- Migration 002 tạo users/auth_tokens/email intents; 003 tách sending lease; 004 thêm sessions/refresh và trigger revoke. Các bảng auth khác và free_template_id/FK tới template bổ sung cùng module; không coi 53 bảng thiết kế đều đã tạo.
+- Register ghi user, hash token, ciphertext email và outbox cùng transaction; failure rollback toàn bộ. Chưa có resend xác minh hoặc UI frontend; login/JWT hiện có cho customer verified. Đường dẫn `/auth/verify-email#token=...` là contract frontend cần tích hợp.
 
 ## Mật khẩu và email
 
@@ -37,6 +37,6 @@ Mặc định EMAIL_PROVIDER=disabled; register trả 503 khi thiếu email ho�
 
 ## Kiểm thử và phạm vi tiếp theo
 
-31 unit tests kiểm tra password, AEAD context, gateway accepted/rejected/retry/unknown, field injection và provider disabled. Bộ PostgreSQL/Redis integration có 14 test/subtest đạt: duplicate registration, token hash/ciphertext, verify đồng thời/replay/hết hạn, rollback, cleanup, backoff và BullMQ external processor cùng kiểm thử nền tảng. Gateway được fake có kiểm soát, không gọi SendGrid thật.
+Mốc task 3.1 ban đầu có 31 unit tests và 14 integration test/subtest. Sau bản sửa lease và task 3.2–3.3, kết quả mới là 35 unit/26 integration theo [JWT/session](jwt-sessions.md). Có kiểm tra password, AEAD, gateway, duplicate registration, verify đồng thời/replay/hết hạn, rollback, backoff, BullMQ và lease recovery. Gateway vẫn fake có kiểm soát, không gọi SendGrid thật.
 
-Chạy bộ kiểm tra theo [Docker](docker.md). Bước kế tiếp task 3.2–3.3: JWT RS256, session metadata, refresh rotation/replay và logout; admin/staff không được cấp token đặc quyền trước MFA ở task 3.6–3.8. Luồng đang có chưa đủ để mở đăng nhập hoặc phục vụ người dùng thật.
+Chạy bộ kiểm tra theo [Docker](docker.md). Task 3.2–3.3 đã có theo [JWT/session](jwt-sessions.md); tiếp theo reset password, authorization, MFA và reauth. Customer có thể login khi đủ điều kiện; admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.

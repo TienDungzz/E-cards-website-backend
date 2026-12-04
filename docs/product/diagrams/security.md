@@ -26,6 +26,7 @@ erDiagram
         timestamptz password_verified_at
         timestamptz mfa_verified_at
         text user_agent_label
+        text auth_role
     }
     webauthn_credentials {
         uuid id PK

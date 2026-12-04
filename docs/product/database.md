@@ -110,9 +110,11 @@ Metadata phiên dùng làm sid trong JWT
 | `password_verified_at` | `timestamptz` | Không | — |
 | `mfa_verified_at` | `timestamptz` | Có | — |
 | `user_agent_label` | `text` | Có | — |
+| `auth_role` | `text` | Không | — |
 
 - UNIQUE(id,user_id); expires_at > created_at; không lưu access token thô.
 - Chỉ tạo phiên business sau đủ yếu tố; role đặc quyền yêu cầu mfa_verified_at và credential policy. Refresh không tự nâng mức MFA hoặc làm mới thời điểm xác thực lại.
+- auth_role snapshots the login role; identity changes revoke sessions and refresh tokens using a database trigger.
 
 ### refresh_tokens
 
@@ -132,6 +134,7 @@ Refresh token opaque có rotation
 - UNIQUE(id,session_id); FK(parent_token_id,session_id) cùng session.
 - Partial UNIQUE(session_id) WHERE used_at IS NULL AND revoked_at IS NULL; token hết hạn phải đổi trạng thái trước khi thay.
 - Hạn token không vượt sessions.expires_at; replay thu hồi session; giữ lịch sử hash theo retention.
+- Runtime FK(session_id,expires_at) references sessions(id,expires_at), binding refresh expiry to the absolute session deadline.
 
 ### auth_tokens
 

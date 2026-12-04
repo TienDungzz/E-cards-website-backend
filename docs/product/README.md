@@ -1,6 +1,6 @@
 # Sản phẩm E-cards
 
-Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify, health/readiness, PostgreSQL/Redis/worker, API danh mục và đăng ký/xác minh email qua gateway. Đã có migration và integration test thật trên database Docker cô lập; SendGrid vẫn fake trong test. JWT/login/MFA và các module thương mại chưa hoàn thành. Xem [trạng thái auth](../backend/phase-3-authentication.md).
+Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có PostgreSQL/Redis/worker, danh mục, đăng ký/xác minh email và [JWT/login/session/refresh/logout cho customer](../backend/jwt-sessions.md). Đã có migration và integration test trên database Docker cô lập; SendGrid vẫn fake trong test. MFA/quản trị, reset password và các module thương mại chưa hoàn thành.
 
 ## Quy tắc đã xác nhận
 

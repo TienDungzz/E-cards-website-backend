@@ -4,7 +4,7 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Hiện trạng
 
-Đã có Fastify, health/readiness, API danh mục PostgreSQL và register/verify-email. Auth có scrypt, token một lần, email intent mã hóa và worker SendGrid gateway; email mặc định disabled, chưa gửi thư thật. JWT/login/MFA, Cloudinary, thanh toán và analytics chưa có runtime nghiệp vụ. Xem [bằng chứng nền tảng](docs/backend/phase-2-verification.md) và [auth đang triển khai](docs/backend/phase-3-authentication.md).
+Đã có Fastify, health/readiness, API danh mục, register/verify-email và JWT/login/refresh/logout cho customer verified. Email mặc định disabled, chưa gửi thư thật. Admin/staff bị chặn chờ MFA; WebAuthn, reset password, reauth, Cloudinary, thanh toán và analytics còn triển khai. Xem [nền tảng](docs/backend/phase-2-verification.md), [đăng ký](docs/backend/phase-3-authentication.md) và [JWT/session](docs/backend/jwt-sessions.md).
 
 | Thành phần đã chọn | Trách nhiệm |
 | --- | --- |

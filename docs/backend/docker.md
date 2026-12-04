@@ -36,4 +36,6 @@ Image runtime chỉ chứa dependency production và mã chạy cần thiết, c
 
 PostgreSQL và Redis dùng chứng chỉ local được tạo trong volume; client xác thực CA và hostname. CA private key bị xóa sau khi ký. Chứng chỉ local có hạn 365 ngày; cần cấp lại đồng bộ các volume certificate khi hết hạn, giữ nguyên volume dữ liệu. Cấu hình này không phải triển khai production: tài khoản PostgreSQL bootstrap có quyền cao và Redis không bật ACL; chúng chỉ dùng trong mạng local Docker không publish cổng. PostgreSQL Docker production cần backup ngoài máy chủ, Redis có auth/TLS và tài khoản database runtime/migration riêng.
 
-Cloudinary, JWT và thanh toán chưa được cấu hình hoặc triển khai bởi stack này. Worker chỉ có handler `system.probe`. Không chạy Supervisor trong container; API và worker là hai container riêng để Docker quản lý process.
+API local bật JWT/login/refresh/logout cho customer verified bằng key pair sinh bởi script khởi tạo; xem [JWT/session](jwt-sessions.md). Worker không mount signing key, xử lý system.probe và email khi có cấu hình provider. Cloudinary/thanh toán chưa tích hợp. Không chạy Supervisor trong container; API và worker là hai container riêng để Docker quản lý process.
+
+Frontend dev mặc định allowlist localhost/127.0.0.1 cổng 5173; đổi AUTH_ALLOWED_ORIGINS theo origin thực tế. Linux dùng DOCKER_RUNTIME_UID/DOCKER_RUNTIME_GID khớp chủ sở hữu credential khi khác 1000; không sửa secret thành world-readable. Các giá trị này không thay thế tài khoản/runtime policy production.

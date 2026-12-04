@@ -16,7 +16,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | --- | --- | --- | --- |
 | [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 7/7 | Hoàn thành | — |
 | [2. Nền tảng backend và môi trường](#giai-doan-2) | 9/9 | Hoàn thành (dev local) | GĐ 1 |
-| [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 1/10 | Đang làm | GĐ 2 |
+| [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 3/10 | Đang làm | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
 | [5. Thiệp media và chia sẻ](#giai-doan-5) | 0/10 | Chưa bắt đầu | GĐ 4 |
 | [6. Giá giỏ hàng discount và quote](#giai-doan-6) | 0/9 | Chưa bắt đầu | GĐ 4, worker GĐ 2 |
@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **17/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 đã có register/verify và email gateway/outbox theo [bằng chứng auth](../backend/phase-3-authentication.md); JWT/login/MFA và các phần còn lại chưa triển khai. Chưa gửi email thật, chưa xác nhận CI remote xanh; staging/production chưa nghiệm thu.
+Tiến độ: **19/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 có register/verify và [JWT/login/session/refresh/logout cho customer](../backend/jwt-sessions.md). MFA, reset password, authorization quản trị/ownership, reauth và session management/audit đầy đủ còn tiếp tục. Chưa gửi email thật, chưa xác nhận CI remote xanh; staging/production chưa nghiệm thu.
 
 <a id="giai-doan-1"></a>
 
@@ -67,8 +67,8 @@ Tiến độ: **17/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạ
 **Phụ thuộc:** Sau giai đoạn 2; email cần provider từ giai đoạn 1.
 
 - [x] **3.1** Đăng ký customer, scrypt, SendGrid gateway qua outbox và xác minh email một lần; có test contract và integration fake provider, chưa gửi email thật.
-- [ ] **3.2** Triển khai login, JWT verification và session metadata.
-- [ ] **3.3** Triển khai refresh rotation/replay detection, logout và logout-all.
+- [x] **3.2** Login customer verified, JWT RS256 và session metadata; admin/staff/MFA-enabled bị chặn chờ task 3.6.
+- [x] **3.3** Refresh rotation/replay detection, logout/logout-all, CSRF/CORS và thu hồi session theo trạng thái DB.
 - [ ] **3.4** Triển khai reset password và thu hồi session/challenge/grant liên quan.
 - [ ] **3.5** Xây dựng authorization admin/staff/customer và ownership dùng chung.
 - [ ] **3.6** Triển khai WebAuthn/passkey MFA, bắt buộc với admin/staff.
@@ -213,7 +213,10 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 2.8 | Hoàn thành | Codex | — | npm test, test:integration, CI workflow | PostgreSQL/Redis/worker integration đạt; workflow cấu hình, chưa chạy remote |
 | 2.9 | Hoàn thành | Codex | — | GET /ready, GET /health | Redis stop: ready=503/health=200; restart ready=200; lỗi kết nối DB test đạt |
 | 3.1 | Hoàn thành (dev) | Codex | — | [Auth runtime](../backend/phase-3-authentication.md) | Register/verify, encrypted intent, worker external gateway, token replay/expiry và backoff; SendGrid thật chờ cấu hình |
-| 3.2–3.10 | Chưa hoàn thành | Codex | — | [JWT](authentication.md), [security](security-controls.md) | Tiếp tục session/JWT/refresh, password reset, authorization, MFA/reauth và kiểm thử tương ứng |
+| 3.2 | Hoàn thành (customer/dev) | Codex | — | [JWT runtime](../backend/jwt-sessions.md) | RS256, /login, /me, DB session; tài khoản cần MFA chưa được cấp business token |
+| 3.3 | Hoàn thành (dev) | Codex | — | [JWT runtime](../backend/jwt-sessions.md) | Refresh strict replay, cookie/CSRF, logout owner; trigger identity revoke |
+| 3.4–3.9 | Chưa hoàn thành | Codex | — | [JWT](authentication.md), [security](security-controls.md) | Reset password, authorization, MFA/reauth và session management đầy đủ |
+| 3.10 | Đang làm | Codex | — | Auth/session tests | JWT/refresh/CSRF/role-change đã có test; MFA/challenge/recovery chưa triển khai |
 
 ## Tài liệu thực hiện
 
