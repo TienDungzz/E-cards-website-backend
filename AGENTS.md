@@ -5,3 +5,5 @@
 - If a required check fails, fix it and rerun the affected checks before completion. Report any check that could not run; do not report it as passed.
 - For changes affecting authentication, database transactions, email delivery or queue/worker behavior, also run the isolated Docker integration suite described in docs/backend/docker.md. Do not run integration tests against user or production data.
 - After the checks pass, repeat them only if subsequent changes or unresolved failures warrant it. Include the check results in the final report.
+
+- Keep shared architecture, documentation and development-tooling work on a separate chore branch based on main. Merge that branch into main, then merge main into the active phase branch; keep phase functionality on its phase branch.

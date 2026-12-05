@@ -23,7 +23,7 @@ Backend cung cấp API cho frontend. PostgreSQL trong Docker lưu dữ liệu ng
 
 | Phạm vi / thành phần | Có dùng? | Đường dẫn thực tế | Trách nhiệm / lý do không áp dụng |
 | --- | --- | --- | --- |
-| Backend routes / controllers | Điền | apps/api/src/modules/<feature> | HTTP boundary |
+| Backend routes / controllers | Điền | src/routes và src/controllers | HTTP boundary |
 | Validation / middlewares | Điền | Điền | Dữ liệu ngoài, auth, lỗi |
 | Services / repositories | Điền | Điền | Use case / persistence |
 | Gateways / adapters | Điền | Điền | Tích hợp dịch vụ ngoài |

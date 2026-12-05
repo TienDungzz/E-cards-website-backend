@@ -4,17 +4,19 @@ Cần Node.js nhánh 22 từ 22.13 hoặc 24+. Chạy npm ci tại thư mục ba
 
 | Môi trường | Lệnh | File cấu hình | NODE_ENV |
 | --- | --- | --- | --- |
-| Local | npm run dev hoặc npm run start:local | .env | development |
+| Local, Docker tự reload | npm run dev | .env.dev cho Compose | development |
+| Local, API Node trực tiếp/watch | npm run dev:api | .env | development |
+| Local, API Node trực tiếp/không watch | npm run start:local | .env | development |
 | Staging | npm run start:staging | .env.staging | production |
 | Production | npm start hoặc npm run start:production | .env.production | production |
 
-Local dùng trực tiếp Node.js và file .env: npm run dev tự khởi động lại khi mã thay đổi, npm run start:local chạy không watch. Staging và production chạy không watch. Server mặc định APP_ENV=local và NODE_ENV=development nếu chưa được cấu hình; launcher staging/production đặt APP_ENV theo môi trường và NODE_ENV=production. Không cần cài cross-env hoặc nodemon.
+Local mặc định dùng npm run dev để chạy toàn bộ Docker stack và Compose Watch. Cần Docker Desktop/Linux containers hỗ trợ Watch action restart; nếu chưa có .env.dev thì sao chép .env.example. Lưu src/ tự restart API/worker; package.json/package-lock.json tự rebuild. Ctrl+C hoặc npm run dev:stop dừng stack. Node trực tiếp dùng npm run dev:api và .env, cần DB/Redis/CA truy cập được từ host; Compose hiện không publish cổng DB/Redis.
 
 Sao chép [.env.example](../.env.example) thành file tương ứng và điền cấu hình riêng từng môi trường. File env không bắt buộc nếu hạ tầng đã inject biến môi trường; biến process có ưu tiên cao hơn file. Local không qua launcher. Staging/production chỉ nạp file riêng, không nạp .env của local.
 
 HOST mặc định 127.0.0.1, PORT mặc định 3000. Khi chạy container/hạ tầng cần truy cập qua network, đặt HOST=0.0.0.0 theo cấu hình triển khai. Các file env thật đã được Git bỏ qua.
 
-Fastify server có GET /health trả 200 liveness. GET /ready thực hiện SELECT 1 PostgreSQL và PING Redis, trả 200/503; chưa kiểm tra Cloudinary/provider. Các API nghiệp vụ khác trả 404. Chưa triển khai auth, API thiệp, kết nối PostgreSQL hoặc upload media. DATABASE_URL/CA/POOL_SIZE/TIMEOUT hiện được DB adapter sử dụng; Cloudinary vẫn chưa triển khai.
+Main có health/readiness, catalog đọc PostgreSQL, Redis và worker nền tảng. Auth/JWT/MFA/email đang ở nhánh phase 3 riêng; Cloudinary/card/billing/analytics chưa triển khai trên main. DATABASE_URL/CA/POOL_SIZE/TIMEOUT được DB adapter sử dụng.
 
 ## Kiểm tra
 

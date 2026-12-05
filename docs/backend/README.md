@@ -4,20 +4,38 @@
 
 Đã có Fastify app factory/HTTP entrypoint, config validator, GET /health và GET /ready kiểm tra DB+Redis, migration nền tảng và worker. PostgreSQL/Redis đã kiểm chứng trong Docker local; API nghiệp vụ, Cloudinary và auth chưa triển khai. Backend cung cấp API cho frontend, lưu dữ liệu nghiệp vụ trong PostgreSQL Docker và hình ảnh/âm thanh trên Cloudinary. Xem [API đề xuất](api.md) và [Docker](docker.md).
 
-Frontend có trình sửa thông tin, lời chúc, ảnh, âm thanh, video và kiểu hiển thị. Store edit-card giữ forms trong bộ nhớ, submit chỉ ghi console. Không dùng trạng thái field valid/touched/error làm schema lưu trữ hoặc bằng chứng validation server.
+## Cấu trúc nền tảng hiện tại
 
-## Phân chia trách nhiệm dự kiến
+Main dùng cấu trúc theo lớp theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Auth/JWT/MFA/email đang được triển khai riêng trên phase 3, chưa được merge vào main.
+
+```text
+src/
+├── app.mjs
+├── server.mjs
+├── worker.mjs
+├── routes/          # index, health, catalog
+├── controllers/     # index ghép dependency, health, catalog
+├── validation/      # catalog JSON Schema
+├── services/        # catalog use case
+├── repositories/    # catalog SQL
+├── middlewares/     # error handler, rate limit, security headers
+├── config/          # index.mjs tổng hợp env
+└── infrastructure/  # PostgreSQL/Redis, outbox, queue, migrations, secrets
+```
+
+## Trách nhiệm
 
 | Thành phần | Trách nhiệm |
 | --- | --- |
-| routes/controllers | Nhận HTTP request, gọi service, trả response |
+| routes | Khai báo method/path, schema, middleware và controller |
+| controllers | Nhận HTTP request, gọi service, trả response |
 | validation | Kiểm tra payload, query, params và kích thước |
 | services | Nghiệp vụ thiệp, quyền sở hữu và chia sẻ |
 | repositories | Truy cập dữ liệu và transaction |
 | gateways | Tích hợp storage và dịch vụ ngoài |
 | middlewares | Xác thực, request ID, xử lý lỗi và giới hạn request |
 
-Đây là thiết kế, chưa phải cây thư mục hiện có. Chỉ tạo module khi có triển khai. Chỉ thêm dependency khi có mã sử dụng thực tế.
+Gateway provider sẽ thêm khi có tích hợp thực tế; chưa tạo folder rỗng hoặc đưa auth/email của phase 3 vào main. Lint kiểm tra ranh giới, structure checker kiểm tra phần đã có. Bằng chứng kiểm tra tại [shared refactor verification](shared-refactor-verification.md).
 
 ## Dữ liệu
 
@@ -29,6 +47,6 @@ Trước phát hành cần migration PostgreSQL, test API/quyền truy cập, gi
 
 ## Nguồn thiết kế
 
-[Product](../product/README.md) giữ quy tắc E-cards; [schema.json](../product/schema.json) sinh database/sơ đồ, [API](../product/api.md) là danh sách endpoint chính. JWT đã chốt; rate limit/Redis worker/Supervisor đã nằm trong phạm vi thiết kế, chưa chạy trong runtime.
+[Product](../product/README.md) giữ quy tắc E-cards; [schema.json](../product/schema.json) sinh database/sơ đồ, [API](../product/api.md) là danh sách endpoint thiết kế. Rate limit và Redis worker đã có runtime local; JWT/email/MFA thuộc phase 3 riêng. Supervisor có cấu hình example.
 
 Stack kỹ thuật theo [ADR 0001](../decisions/0001-backend-stack.md); các đầu vào sản phẩm/provider/domain theo [giai đoạn 1](../product/phase-1-decisions.md).

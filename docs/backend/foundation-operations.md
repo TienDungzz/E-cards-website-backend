@@ -18,7 +18,7 @@ Runner giữ advisory lock và áp dụng toàn bộ file SQL pending trong mộ
 
 ## API và worker
 
-- API: npm run dev hoặc start:local, start:staging, start:production.
+- Stack Docker dev có auto reload: npm run dev. API Node trực tiếp: npm run dev:api hoặc start:local, start:staging, start:production.
 - Worker: npm run worker:local, worker:staging hoặc worker:production.
 - /health là liveness. /ready cần cả SELECT 1 PostgreSQL và PING Redis, timeout hữu hạn; không kiểm tra provider thanh toán/Cloudinary.
 - Không ghi outbox completed chỉ vì queue.add thành công. Business transaction dùng enqueueOutbox với client đang transaction, không pool.query rời rạc.
