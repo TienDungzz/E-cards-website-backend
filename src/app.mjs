@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import Fastify, { LogController } from 'fastify';
-import { loadConfig } from './config.mjs';
+import { loadConfig } from './config/index.mjs';
 import { createDatabase } from './infrastructure/database.mjs';
-import { installErrorHandling } from './http/errors.mjs';
-import { registerHealthRoutes } from './http/health.mjs';
+import { installErrorHandling } from './middlewares/error-handler.mjs';
 import { createRedis } from './infrastructure/redis.mjs';
-import { installRateLimit, redisRateStore } from './security/rate-limit.mjs';
-import { registerCatalogRoutes } from './modules/catalog/routes.mjs';
+import { installRateLimit, redisRateStore } from './middlewares/rate-limit.mjs';
+import { createControllers } from './controllers/index.mjs';
+import { registerRoutes } from './routes/index.mjs';
+import { installSecurityHeaders } from './middlewares/security-headers.mjs';
 
 export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
   const app = Fastify({
@@ -25,15 +26,8 @@ export function buildApp({ config = loadConfig(), database, redis, rateStore, lo
   if (cache?.status === 'wait') cache.connect().catch(() => {});
   installErrorHandling(app);
   installRateLimit(app, config, rateStore ?? redisRateStore(cache));
-  app.addHook('onSend', async (request, reply, payload) => {
-    reply.header('X-Request-Id', request.id);
-    reply.header('X-Content-Type-Options', 'nosniff');
-    reply.header('Referrer-Policy', 'no-referrer');
-    reply.header('Cache-Control', 'no-store');
-    return payload;
-  });
-  registerHealthRoutes(app, db, cache);
-  registerCatalogRoutes(app, db);
+  installSecurityHeaders(app);
+  registerRoutes(app, createControllers(db, cache));
   app.addHook('onClose', async () => {
     cache?.disconnect();
     if (db) await db.close();

@@ -63,11 +63,15 @@
       "docs/product/local-development.md",
       "docs/product/email-gateway.md",
       "docs/product/retention-backup-recovery.md",
-      "docs/backend/phase-2-verification.md"
+      "docs/backend/phase-2-verification.md",
+      "AGENTS.md",
+      "docs/decisions/0005-layered-backend-structure.md",
+      "docs/backend/shared-refactor-verification.md"
     ],
     "scan": [
       "README.md",
-      "docs"
+      "docs",
+      "AGENTS.md"
     ]
   },
   "structure": [
@@ -157,14 +161,7 @@
           "name": "app-and-config",
           "paths": [
             "app.mjs",
-            "config.mjs"
-          ],
-          "required": true
-        },
-        {
-          "name": "http",
-          "paths": [
-            "http"
+            "config/index.mjs"
           ],
           "required": true
         },
@@ -178,14 +175,14 @@
         {
           "name": "redis-limiter",
           "paths": [
-            "security/rate-limit.mjs"
+            "middlewares/rate-limit.mjs"
           ],
           "required": true
         },
         {
           "name": "queue-worker",
           "paths": [
-            "queue.mjs",
+            "infrastructure/queue.mjs",
             "worker.mjs"
           ],
           "required": true
@@ -193,10 +190,58 @@
         {
           "name": "catalog-module",
           "paths": [
-            "modules/catalog/routes.mjs",
-            "modules/catalog/schemas.mjs",
-            "modules/catalog/service.mjs",
-            "modules/catalog/repository.mjs"
+            "routes/catalog.mjs",
+            "validation/catalog.mjs",
+            "services/catalog.mjs",
+            "repositories/catalog.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "route-layer",
+          "paths": [
+            "routes/index.mjs",
+            "routes/health.mjs",
+            "routes/catalog.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "controller-layer",
+          "paths": [
+            "controllers/index.mjs",
+            "controllers/health.mjs",
+            "controllers/catalog.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "validation-layer",
+          "paths": [
+            "validation/catalog.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "service-layer",
+          "paths": [
+            "services/catalog.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "repository-layer",
+          "paths": [
+            "repositories/catalog.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "middleware-layer",
+          "paths": [
+            "middlewares/error-handler.mjs",
+            "middlewares/rate-limit.mjs",
+            "middlewares/security-headers.mjs"
           ],
           "required": true
         }
@@ -218,6 +263,24 @@
           "name": "limiter-migrations-outbox",
           "paths": [
             "infrastructure.test.mjs"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "docker-development",
+      "enabled": true,
+      "root": ".",
+      "components": [
+        {
+          "name": "compose-and-runtime",
+          "paths": [
+            "compose.yaml",
+            "compose.dev.yaml",
+            "Dockerfile",
+            ".dockerignore",
+            "scripts/docker-local.mjs"
           ],
           "required": true
         }

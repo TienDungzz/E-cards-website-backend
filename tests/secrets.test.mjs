@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { loadConfig } from '../src/config.mjs';
+import { loadConfig } from '../src/config/index.mjs';
 import { secretValue } from '../src/infrastructure/secrets.mjs';
 
 test('mounted secrets load without accepting ambiguous or missing credentials', t => {
