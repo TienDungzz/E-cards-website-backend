@@ -39,7 +39,7 @@ async function verifyProof(client, challenge, response, settings) {
 }
 
 async function completeMfa(database, settings, input, origin, material) {
-  const target = (await database.query('SELECT user_id FROM public.mfa_challenges WHERE id=$1 AND capability_hash=$2', [input.challenge_id, hashToken(input.login_token)])).rows[0];
+  const target = (await database.query("SELECT user_id FROM public.mfa_challenges WHERE id=$1 AND capability_hash=$2 AND purpose='login'", [input.challenge_id, hashToken(input.login_token)])).rows[0];
   if (!target) return { error: 'MFA_VERIFICATION_FAILED' };
   return database.transaction(async client => {
     const user = (await client.query('SELECT * FROM public.users WHERE id=$1 FOR UPDATE', [target.user_id])).rows[0];

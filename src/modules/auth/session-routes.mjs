@@ -5,6 +5,7 @@ import { loginSchema } from './session-schemas.mjs';
 import { registerRefreshRoutes } from './refresh-routes.mjs';
 import { beginMfa, finishMfa } from './mfa-login.mjs';
 import { mfaLoginSchema } from './mfa-schemas.mjs';
+import { registerEnrollmentRoutes } from './enrollment-routes.mjs';
 
 export function registerSessionRoutes(app, database, config) {
   const settings = config.auth;
@@ -25,4 +26,5 @@ export function registerSessionRoutes(app, database, config) {
   });
   app.get('/api/v1/auth/me', { preHandler: bearer }, async request => ({ data: request.identity.user }));
   registerRefreshRoutes(app, database, config);
+  registerEnrollmentRoutes(app, database, config);
 }
