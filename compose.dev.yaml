@@ -1,0 +1,25 @@
+# Local development only. Combine explicitly with compose.yaml.
+# Host-side Watch restarts avoid relying on Linux filesystem events from Windows.
+x-development: &development
+  image: ecards-backend:dev
+  environment:
+    NODE_ENV: development
+  volumes:
+    - type: bind
+      source: ./src
+      target: /app/src
+      read_only: true
+  develop:
+    watch:
+      - path: ./src
+        action: restart
+      - path: ./package.json
+        action: rebuild
+      - path: ./package-lock.json
+        action: rebuild
+
+services:
+  api:
+    <<: *development
+  worker:
+    <<: *development

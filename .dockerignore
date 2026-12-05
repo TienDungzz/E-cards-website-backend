@@ -22,6 +22,7 @@
 !deploy/
 !deploy/**
 !compose.yaml
+!compose.dev.yaml
 !.github/
 !.github/workflows/
 !.github/workflows/check.yml
