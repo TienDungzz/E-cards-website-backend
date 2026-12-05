@@ -24,7 +24,7 @@ Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /hea
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **22/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 có register/verify, JWT/session, password reset, authorization và [WebAuthn MFA login](../backend/webauthn-login.md). Enrollment/bootstrap/recovery, reauth và session management/audit đầy đủ còn tiếp tục. Chưa gửi email thật, chưa xác nhận CI remote xanh; staging/production chưa nghiệm thu.
+Tiến độ: **22/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 có register/verify, JWT/session, password reset, authorization, [WebAuthn MFA login](../backend/webauthn-login.md) và [enrollment đầu tiên cho customer](../backend/passkey-enrollment.md). Task 3.7 đang làm: còn bootstrap/recovery đặc quyền và thêm thiết bị; reauth và session management/audit đầy đủ còn tiếp tục. Chưa gửi email thật, chưa xác nhận CI remote xanh; staging/production chưa nghiệm thu.
 
 <a id="giai-doan-1"></a>
 
@@ -72,7 +72,7 @@ Tiến độ: **22/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạ
 - [x] **3.4** Reset password một lần qua email; thu hồi sessions/refresh/auth token hiện có. Nối thêm challenge/grant khi tạo các bảng ở task 3.6–3.8.
 - [x] **3.5** Guard/capability/ownership dùng chung, policy staff không release/cấp admin; guard đọc identity từ DB. Login đặc quyền vẫn chờ MFA task 3.6.
 - [x] **3.6** WebAuthn MFA login cho credential đã enroll tin cậy; admin/staff bắt buộc, pending không có JWT. Enrollment/bootstrap ở task 3.7.
-- [ ] **3.7** Triển khai enrollment, recovery qua hỗ trợ/reset admin có capability một lần và bootstrap admin không bypass MFA; UI recovery do trạng thái backend quyết định.
+- [ ] **3.7** Đang làm: đã có enrollment đầu tiên cho customer với JWT + password proof, bật MFA thu hồi phiên cũ. Còn recovery qua hỗ trợ/reset admin có capability một lần và bootstrap admin không bypass MFA; UI recovery do trạng thái backend quyết định; thêm credential cần reauth task 3.8.
 - [ ] **3.8** Triển khai reauth grant một lần gắn đúng thao tác/payload.
 - [ ] **3.9** Triển khai danh sách phiên, thu hồi từng phiên, audit và thông báo bảo mật khi có provider.
 - [ ] **3.10** Kiểm thử JWT sai/hết hạn, MFA challenge/replay, refresh đồng thời, CSRF và thay role.
@@ -218,8 +218,9 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 3.4 | Hoàn thành (dev) | Codex | — | [Password reset](../backend/password-reset.md) | Một lần/30 phút, cooldown, revoke phiên, không bypass MFA; provider thật chưa cấu hình |
 | 3.5 | Hoàn thành (guard/dev) | Codex | — | [Authorization](../backend/authorization.md) | Policy và A/B isolation test; CRUD/admin login chưa mở |
 | 3.6 | Hoàn thành (login/dev) | Codex | — | [WebAuthn login](../backend/webauthn-login.md) | Assertion thực qua library, TTL/attempt/replay/counter, session MFA; chưa có UI/hardware test |
-| 3.7–3.9 | Chưa hoàn thành | Codex | — | [JWT](authentication.md), [security](security-controls.md) | Enrollment/recovery/bootstrap, reauth và session management đầy đủ |
-| 3.10 | Đang làm | Codex | — | Auth/session tests | JWT/refresh/CSRF/role-change đã có test; MFA/challenge/recovery chưa triển khai |
+| 3.7 | Đang làm (2026-12-05) | Codex | — | [Passkey enrollment](../backend/passkey-enrollment.md) | Customer enrollment với JWT/password và thu hồi phiên cũ; bootstrap/recovery đặc quyền và thêm thiết bị còn tiếp tục |
+| 3.8–3.9 | Chưa hoàn thành | Codex | — | [JWT](authentication.md), [security](security-controls.md) | Reauth và session management/audit đầy đủ |
+| 3.10 | Đang làm | Codex | — | Auth/session tests | JWT/refresh/CSRF/role-change, WebAuthn login và customer enrollment có test; recovery/reauth còn thiếu |
 
 ## Tài liệu thực hiện
 

@@ -68,7 +68,8 @@
       "docs/backend/jwt-sessions.md",
       "docs/backend/password-reset.md",
       "docs/backend/authorization.md",
-      "docs/backend/webauthn-login.md"
+      "docs/backend/webauthn-login.md",
+      "docs/backend/passkey-enrollment.md"
     ],
     "scan": [
       "README.md",
@@ -234,6 +235,17 @@
           "name": "authorization",
           "paths": [
             "security/authorization.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "passkey-enrollment",
+          "paths": [
+            "modules/auth/enrollment-routes.mjs",
+            "modules/auth/enrollment-schemas.mjs",
+            "modules/auth/enrollment-options.mjs",
+            "modules/auth/enrollment-verification.mjs",
+            "modules/auth/enrollment-policy.mjs"
           ],
           "required": true
         },

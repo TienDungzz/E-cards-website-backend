@@ -26,6 +26,6 @@ WEBAUTHN_RP_ID là hostname RP, không URL. Khi bỏ trống, MFA login bị ch�
 
 Docker local mặc định WEBAUTHN_RP_ID=localhost, nên frontend WebAuthn cần dùng http://localhost:5173 (hoặc origin localhost thực tế đã allowlist). 127.0.0.1 là hostname khác, không tự được coi là localhost. Domain staging/production, secure context và khả năng WebAuthn của trình duyệt phải kiểm tra trước phát hành.
 
-Chưa seed credential/user admin vào database dev. Test dùng database riêng, khóa P-256 sinh trong memory và authenticator mô phỏng ký assertion thật; verifier thư viện thật kiểm tra chữ ký, không fake kết quả verified=true. Chưa nghiệm thu trình duyệt/hardware passkey hay xây UI frontend. Enrollment và bootstrap phải triển khai an toàn ở task kế tiếp trước khi sử dụng MFA với account thật.
+Chưa seed credential/user admin vào database dev. Test dùng database riêng, khóa P-256 sinh trong memory và authenticator mô phỏng ký assertion thật; verifier thư viện thật kiểm tra chữ ký, không fake kết quả verified=true. Chưa nghiệm thu trình duyệt/hardware passkey hay xây UI frontend. Ngày 2026-12-05 bổ sung [enrollment đầu tiên cho customer](passkey-enrollment.md); bootstrap/recovery đặc quyền vẫn chưa mở.
 
 Nghiệm thu task 3.6: 39 unit tests và 44 integration test/subtest đạt; API/worker local healthy với 6 migration. Credential userHandle nếu có dùng UUID user dạng UTF-8, encode base64url; registration phải dùng cùng user ID server này.

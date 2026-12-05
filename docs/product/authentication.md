@@ -4,7 +4,7 @@
 
 Recovery MFA theo [policy đã chốt](retention-backup-recovery.md): staff xác minh hỗ trợ, reset trong admin cấp capability đăng ký lại MFA; UI chỉ hiển thị khi backend cho phép. Reset không tạo phiên business hoặc bỏ qua MFA.
 
-JWT cấp access token sau password và MFA khi policy yêu cầu. Runtime có [JWT/session](../backend/jwt-sessions.md) và [WebAuthn MFA login](../backend/webauthn-login.md) cho credential đã enroll tin cậy. Pending MFA không có token; thiếu cấu hình/enrollment thì vẫn bị chặn. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
+JWT cấp access token sau password và MFA khi policy yêu cầu. Runtime có [JWT/session](../backend/jwt-sessions.md), [WebAuthn MFA login](../backend/webauthn-login.md) và [enrollment đầu tiên cho customer](../backend/passkey-enrollment.md) đã verified có JWT + xác thực lại password. Bật MFA thu hồi phiên cũ, phải login lại. Pending MFA không có token; thiếu cấu hình/enrollment thì vẫn bị chặn. Bootstrap/recovery admin/staff và thêm thiết bị qua reauth chưa mở. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
 
 JWT là định dạng token có chữ ký, không tự an toàn hơn server session. Cookie là phương tiện lưu/gửi token, không phải đối thủ của JWT. JWT ký thông thường không mã hóa payload. Không đưa email người nhận, nội dung thiệp, mật khẩu hoặc thông tin thanh toán vào token.
 
@@ -55,7 +55,7 @@ Login sai trả 401 AUTHENTICATION_FAILED chung; MFA pending trả 202, xác min
 
 ## Bằng chứng cần có
 
-Integration test cho token sửa chữ ký/alg=none, sai iss/aud/typ, hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay, hai tab refresh song song, rollback khi tạo token mới lỗi, logout bằng access hết hạn, cookie flags và CORS/CSRF từ origin lạ. Chưa có các test này; docs checker không kiểm tra bảo mật JWT.
+Integration test đã có cho JWT sai/hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay/đồng thời, logout không phụ thuộc access, cookie/CORS/CSRF và WebAuthn login/enrollment. Bằng chứng theo [JWT runtime](../backend/jwt-sessions.md), [MFA login](../backend/webauthn-login.md) và [enrollment](../backend/passkey-enrollment.md). Task 3.10 chưa hoàn tất vì recovery/reauth còn triển khai; docs checker không thay kiểm thử bảo mật.
 
 Tham chiếu: [OWASP JWT](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html), [RFC 9700 — refresh token protection](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 

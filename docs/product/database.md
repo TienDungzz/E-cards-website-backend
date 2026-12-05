@@ -998,11 +998,14 @@ Challenge WebAuthn theo mục đích và một lần
 | `password_verified_at` | `timestamptz` | Không | — |
 | `expected_origin` | `text` | Không | — |
 | `rp_id` | `text` | Không | — |
+| `credential_label` | `text` | Có | — |
 
 - purpose: login/enroll/reauth/recovery; challenge có entropy cao, TTL và attempt cap; capability chỉ cấp hạn chế, không phải business JWT.
 - Composite FK(session_id,user_id) cùng chủ khi session khác NULL; purpose/action/resource/payload không được client thay.
 - Xác minh library challenge/origin/RP/UV và credential cùng user trước consume; replay không tạo session/grant thêm.
 - Runtime login challenge: five minute deadline, five attempts; capability hash and password/role snapshot; no business JWT before assertion succeeds.
+- Runtime enrollment: verified customer with no credential history; JWT session plus fresh password proof, five minute deadline and five attempts. Enroll requires session and label; login forbids both.
+- Successful enrollment inserts a unique public credential and enables MFA atomically, revoking all old sessions. Privileged bootstrap/recovery and additional devices require a separate trusted flow.
 
 ### mfa_recovery_codes
 

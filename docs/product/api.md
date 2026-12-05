@@ -1,6 +1,6 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email và auth login/me/refresh/logout/logout-all cho customer verified. Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA trả 403 chờ WebAuthn, không có token đặc quyền. Xem [JWT/session](../backend/jwt-sessions.md).
+Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email, password reset, JWT/session, WebAuthn MFA login và enrollment đầu tiên cho customer. Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Bootstrap/recovery/reauth và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [enrollment runtime](../backend/passkey-enrollment.md).
 
 ## Quy ước chung
 
@@ -60,8 +60,8 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/mfa/login-verifications` | Login challenge + CSRF/rate limit | 200 | WebAuthn assertion hợp lệ mới cấp token |
-| POST | `/api/v1/auth/mfa/registration-options` | JWT + reauth hoặc bootstrap/recovery được kiểm soát | 200 | Creation options, purpose enroll, không quyền business mới |
-| POST | `/api/v1/auth/mfa/registration-verifications` | Đúng enrollment challenge | 201 | Xác minh credential, enroll; không tự vượt policy recovery đặc quyền |
+| POST | `/api/v1/auth/mfa/registration-options` | JWT + password + CSRF (runtime: customer chưa có credential) | 200 | Creation options, challenge_id/enrollment_token; bootstrap/recovery/reauth chưa mở |
+| POST | `/api/v1/auth/mfa/registration-verifications` | Cùng JWT session + enrollment challenge + CSRF | 201 | Xác minh credential, bật MFA và thu hồi phiên cũ; reauthentication_required, không token mới |
 | GET | `/api/v1/me/mfa/credentials` | JWT owner | 200 | Metadata credential của mình, không public key/blob assertion |
 | DELETE | `/api/v1/me/mfa/credentials/:id` | JWT owner + reauth | 204 | Revoke, không xóa yếu tố cuối admin/staff |
 | POST | `/api/v1/me/mfa/recovery-codes` | JWT + reauth mạnh | 201 | Rotate code, hiển thị một lần, thu hồi bộ cũ |
