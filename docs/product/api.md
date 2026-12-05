@@ -45,7 +45,7 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; customer do server gán; response chung verification_pending, không trả token/user ID, kể cả email trùng; 503 nếu email chưa cấu hình |
-| POST | `/api/v1/auth/login` | CSRF policy + rate limit | 200 | Customer verified chưa bật MFA; hiện trả 403 MFA_REQUIRED với tài khoản cần MFA. Luồng 202 challenge triển khai ở task 3.6 |
+| POST | `/api/v1/auth/login` | CSRF policy + rate limit | 200/202 | Customer không MFA nhận token; account cần MFA đã enroll nhận challenge 202, không cookie/JWT; chưa cấu hình/enroll trả 403 |
 | POST | `/api/v1/auth/refresh` | Refresh cookie + CSRF | 200 | Rotate refresh, access JWT mới |
 | POST | `/api/v1/auth/logout` | Refresh cookie + CSRF | 204 | Idempotent, thu hồi sid, không cần access còn hạn |
 | POST | `/api/v1/auth/logout-all` | JWT | 204 | Thu hồi mọi session user |

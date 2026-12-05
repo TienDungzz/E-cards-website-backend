@@ -121,6 +121,7 @@ erDiagram
     }
     card_templates o|--o{ users : free_template_id
     users ||--o{ sessions : user_id
+    webauthn_credentials o|--o{ sessions : mfa_credential_id
     sessions ||--o{ refresh_tokens : session_id
     refresh_tokens o|--o| refresh_tokens : parent_token_id
     users ||--o{ auth_tokens : user_id

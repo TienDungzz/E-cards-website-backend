@@ -67,7 +67,8 @@
       "docs/backend/phase-3-authentication.md",
       "docs/backend/jwt-sessions.md",
       "docs/backend/password-reset.md",
-      "docs/backend/authorization.md"
+      "docs/backend/authorization.md",
+      "docs/backend/webauthn-login.md"
     ],
     "scan": [
       "README.md",
@@ -233,6 +234,15 @@
           "name": "authorization",
           "paths": [
             "security/authorization.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "webauthn-login",
+          "paths": [
+            "modules/auth/mfa-login.mjs",
+            "modules/auth/mfa-schemas.mjs",
+            "modules/auth/webauthn-config.mjs"
           ],
           "required": true
         }

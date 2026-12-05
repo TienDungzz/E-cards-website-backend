@@ -4,7 +4,7 @@
 
 Recovery MFA theo [policy đã chốt](retention-backup-recovery.md): staff xác minh hỗ trợ, reset trong admin cấp capability đăng ký lại MFA; UI chỉ hiển thị khi backend cho phép. Reset không tạo phiên business hoặc bỏ qua MFA.
 
-Thiết kế JWT cấp access token sau password và MFA nếu policy tài khoản yêu cầu. Runtime hiện có login/JWT/session/refresh/logout cho customer verified chưa bật MFA theo [JWT runtime](../backend/jwt-sessions.md); admin/staff và customer có MFA bị chặn, không cấp token trước khi task WebAuthn hoàn thành. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
+JWT cấp access token sau password và MFA khi policy yêu cầu. Runtime có [JWT/session](../backend/jwt-sessions.md) và [WebAuthn MFA login](../backend/webauthn-login.md) cho credential đã enroll tin cậy. Pending MFA không có token; thiếu cấu hình/enrollment thì vẫn bị chặn. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
 
 JWT là định dạng token có chữ ký, không tự an toàn hơn server session. Cookie là phương tiện lưu/gửi token, không phải đối thủ của JWT. JWT ký thông thường không mã hóa payload. Không đưa email người nhận, nội dung thiệp, mật khẩu hoặc thông tin thanh toán vào token.
 

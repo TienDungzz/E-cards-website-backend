@@ -90,6 +90,7 @@ erDiagram
         timestamptz locked_until
     }
     users ||--o{ sessions : user_id
+    webauthn_credentials o|--o{ sessions : mfa_credential_id
     users ||--o{ webauthn_credentials : user_id
     users ||--o{ mfa_challenges : user_id
     sessions o|--o{ mfa_challenges : session_id

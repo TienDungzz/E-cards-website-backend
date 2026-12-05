@@ -111,10 +111,12 @@ Metadata phiên dùng làm sid trong JWT
 | `mfa_verified_at` | `timestamptz` | Có | — |
 | `user_agent_label` | `text` | Có | — |
 | `auth_role` | `text` | Không | — |
+| `mfa_credential_id` | `uuid` | Có | FK → webauthn_credentials.id |
 
 - UNIQUE(id,user_id); expires_at > created_at; không lưu access token thô.
 - Chỉ tạo phiên business sau đủ yếu tố; role đặc quyền yêu cầu mfa_verified_at và credential policy. Refresh không tự nâng mức MFA hoặc làm mới thời điểm xác thực lại.
 - auth_role snapshots the login role; identity changes revoke sessions and refresh tokens using a database trigger.
+- MFA login binds mfa_credential_id to user via composite FK; MFA timestamp and credential ID must both be NULL or both present.
 
 ### refresh_tokens
 
@@ -966,6 +968,8 @@ Passkey public credential, không chứa private key
 | `created_at` | `timestamptz` | Không | — |
 | `last_used_at` | `timestamptz` | Có | — |
 | `revoked_at` | `timestamptz` | Có | — |
+| `rp_id` | `text` | Không | — |
+| `device_type` | `text` | Không | — |
 
 - UNIQUE(id,user_id); credential_id base64url canonical; sign_count >= 0, synced passkey không luôn tăng nên dùng policy thư viện.
 - Public key/credential/user mapping bất biến; thêm/xóa cần reauth/audit, không xóa credential cuối admin/staff.
@@ -989,10 +993,16 @@ Challenge WebAuthn theo mục đích và một lần
 | `expires_at` | `timestamptz` | Không | — |
 | `consumed_at` | `timestamptz` | Có | — |
 | `created_at` | `timestamptz` | Không | — |
+| `auth_role` | `text` | Không | — |
+| `password_fingerprint` | `text` | Không | — |
+| `password_verified_at` | `timestamptz` | Không | — |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Không | — |
 
 - purpose: login/enroll/reauth/recovery; challenge có entropy cao, TTL và attempt cap; capability chỉ cấp hạn chế, không phải business JWT.
 - Composite FK(session_id,user_id) cùng chủ khi session khác NULL; purpose/action/resource/payload không được client thay.
 - Xác minh library challenge/origin/RP/UV và credential cùng user trước consume; replay không tạo session/grant thêm.
+- Runtime login challenge: five minute deadline, five attempts; capability hash and password/role snapshot; no business JWT before assertion succeeds.
 
 ### mfa_recovery_codes
 

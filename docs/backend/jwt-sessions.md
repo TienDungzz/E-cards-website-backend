@@ -1,6 +1,6 @@
 # Login JWT và refresh session
 
-Triển khai task 3.2–3.3 ngày 2026-12-04 trên nhánh `phase/03-authentication-and-security`. Register/verify-email của task 3.1 giữ nguyên. Phạm vi hiện tại là customer đã xác minh email và chưa bật MFA; admin/staff hoặc customer đã bật MFA trả 403 MFA_REQUIRED, không có access/refresh token hoặc business session. MFA challenge/enrollment còn ở task 3.6–3.8.
+Triển khai task 3.2–3.3 ngày 2026-12-04 trên nhánh `phase/03-authentication-and-security`. Task 3.6 đã bổ sung [MFA login](webauthn-login.md) cho credential đã enroll tin cậy: chỉ cấp token sau assertion hợp lệ. Chưa cấu hình/enroll thì tài khoản cần MFA vẫn trả 403. Enrollment/bootstrap/recovery còn ở task 3.7.
 
 ## Endpoint hiện có
 

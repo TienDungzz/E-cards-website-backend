@@ -8,7 +8,7 @@ POST `/api/v1/auth/password-resets` nhận token/password, không nhận user_id
 
 Trong một transaction khóa user trước token: consume proof, đổi hash, thu hồi toàn bộ sessions/refresh, vô hiệu mọi auth token đang chờ, xóa ciphertext intent chưa gửi. Hai reset đồng thời chỉ một thành công. Thay email/status/role/password/MFA cũng vô hiệu proof qua trigger migration 005; link gửi tới địa chỉ cũ không tiếp tục reset account sau khi email thay đổi.
 
-Password reset không đổi role, không tắt MFA, không cấp JWT. Admin/staff vẫn phải hoàn thành MFA sau đổi mật khẩu; reset MFA là workflow hỗ trợ riêng. Hiện chưa có bảng MFA challenge/reauth grant; khi triển khai task 3.6–3.8 phải nối việc thu hồi các bảng đó vào cùng transaction/trigger, có regression test trước mở flow. Thông báo bảo mật sau đổi mật khẩu thuộc task 3.9, chưa được gửi trong đợt này.
+Password reset không đổi role, không tắt MFA, không cấp JWT. Admin/staff vẫn phải hoàn thành MFA sau đổi mật khẩu; reset MFA là workflow hỗ trợ riêng. Migration 006 đã nối việc thu hồi MFA login challenge khi identity/password đổi. Reauth grant và recovery còn triển khai ở task 3.7–3.8 và phải nối cùng policy trước mở flow. Thông báo bảo mật sau đổi mật khẩu thuộc task 3.9.
 
 Tài liệu đối chiếu: [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). Test dùng database riêng và gateway fake: cooldown/phản hồi chung, session revoke, token replay/hết hạn/sai purpose, reset đồng thời, email change và giữ nguyên MFA. Không gửi thư thật, không tạo account mẫu trên database dev.
 
