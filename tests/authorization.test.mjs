@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { assertCapability, assertOwnership, assertRoleAssignment } from '../src/security/authorization.mjs';
+import { assertCapability, assertOwnership, assertRoleAssignment } from '../src/middlewares/authorization.mjs';
 
 function identity(role, mfa = false) {
   const id = randomUUID();

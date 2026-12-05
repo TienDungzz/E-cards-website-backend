@@ -22,7 +22,7 @@ Mỗi request Bearer kiểm tra DB: session chưa revoke/chưa hết hạn, user
 
 Migration 004 thêm sessions/refresh_tokens; composite FK ràng buộc parent cùng session và refresh expiry bằng session expiry, partial unique giữ một token chưa used/revoked. Transaction rotation khóa user → session → token, consume parent rồi tạo đúng một successor. Khi phát hiện replay, ghi revoke trong transaction rồi mới trả 401; không throw làm rollback mất việc thu hồi. Refresh đồng thời có thể khiến cả session bị thu hồi theo policy strict; frontend phải single-flight và không retry token cũ sau khi mất response.
 
-Trigger users thu hồi session/refresh khi đổi role, status, password hash, MFA hoặc email; cũng thu hồi khi bỏ xác minh email. Đổi giá trị về như cũ không phục hồi token đã revoke. Endpoint quản trị/reset mật khẩu và audit đầy đủ vẫn chưa triển khai; trigger này là cơ chế toàn vẹn bổ sung, không thay authorization.
+Trigger users thu hồi session/refresh khi đổi role, status, password hash, MFA hoặc email; cũng thu hồi khi bỏ xác minh email. Đổi giá trị về như cũ không phục hồi token đã revoke. [Reset mật khẩu](password-reset.md) đã triển khai; endpoint quản trị và audit đầy đủ còn tiếp tục. Trigger này là cơ chế toàn vẹn bổ sung, không thay authorization.
 
 ## Cấu hình và Docker
 

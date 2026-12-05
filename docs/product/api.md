@@ -140,7 +140,7 @@ Admin/staff phải hoàn thành MFA, không tự enroll bằng password bị đ�
 | PATCH | `/api/v1/admin/discounts/:id/availability` | admin/staff | 200 | Đổi is_active cho checkout mới |
 | GET | `/api/v1/admin/audit-logs` | admin/staff | 200 | Log đã lọc, phân trang |
 
-Staff có quyền quản trị nhưng không có `templates.release`; request release của staff trả 403 dù gọi trực tiếp hay qua worker/import. PATCH draft không được sửa nội dung đang phát hành hoặc cờ phát hành; đổi giá/gói không được tự phát hành template. Không cho tự nâng role để bypass. Guest không có JWT; đăng ký tạo role customer do server gán. Các endpoint trên là thiết kế, chưa có runtime authorization.
+Staff có quyền quản trị nhưng không có `templates.release`; request release của staff phải bị từ chối dù gọi trực tiếp hay qua worker/import. PATCH draft không được sửa nội dung đang phát hành hoặc cờ phát hành; đổi giá/gói không được tự phát hành template. Không cho tự nâng role để bypass. Guest không có JWT; đăng ký tạo role customer do server gán. Guard/capability đã có runtime/test; các endpoint CRUD quản trị trên vẫn là thiết kế, cần áp dụng guard cùng reauth/audit khi triển khai.
 
 ### Analytics
 

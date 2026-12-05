@@ -1,5 +1,5 @@
 import { buildApp } from './app.mjs';
-import { loadConfig } from './config.mjs';
+import { loadConfig } from './config/index.mjs';
 
 let app;
 try {

@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { fixture } from './postgres.test.mjs';
 import { authSettings } from '../helpers/auth-settings.mjs';
 import { virtualPasskey } from '../helpers/virtual-passkey.mjs';
-import { webauthnSettings } from '../../src/modules/auth/webauthn-config.mjs';
+import { webauthnSettings } from '../../src/config/webauthn.mjs';
 import { buildApp } from '../../src/app.mjs';
 import { migrate, readMigrations } from '../../src/infrastructure/migrations.mjs';
-import { hashPassword } from '../../src/modules/auth/passwords.mjs';
+import { hashPassword } from '../../src/utils/auth/passwords.mjs';
 
 const password = 'correct horse battery staple';
 const headers = { origin: 'http://localhost:5173', 'x-csrf-protection': '1' };

@@ -1,6 +1,6 @@
 # Tính toàn vẹn dữ liệu
 
-Nguồn schema duy nhất là [schema.json](schema.json), sinh ra [database](database.md) và sơ đồ. Đây là thiết kế cần triển khai; chưa có SQL migration, constraint thực tế hoặc integration test PostgreSQL.
+Nguồn mô hình sản phẩm là [schema.json](schema.json), sinh ra [database](database.md) và sơ đồ. Runtime lấy SQL trong migrations/ làm nguồn schema thực tế. Catalog/auth/session/MFA/outbox đã có migration, constraint và integration PostgreSQL local; toàn bộ mô hình commerce/card/media/analytics chưa triển khai. Các quy tắc bên dưới cần được nghiệm thu theo từng module trong [kế hoạch](implementation-plan.md), không coi kiểm tra schema tài liệu là kiểm chứng SQL.
 
 ## Quy tắc nền
 

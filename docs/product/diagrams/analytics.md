@@ -2,7 +2,7 @@
 
 Nguồn: [schema.json](../schema.json). File tự sinh; sửa nguồn rồi chạy `npm run docs:generate`.
 
-[Mở ảnh PNG](analytics.png). Sơ đồ chỉ hiển thị cột chính; constraint đầy đủ xem [database](../database.md) và [tính toàn vẹn](../data-integrity.md). Schema chưa triển khai.
+[Mở ảnh PNG](analytics.png). Sơ đồ chỉ hiển thị cột chính; constraint đầy đủ xem [database](../database.md) và [tính toàn vẹn](../data-integrity.md). Mô hình đầy đủ dự kiến; runtime theo SQL migrations và [kế hoạch](../implementation-plan.md).
 
 ```mermaid
 erDiagram

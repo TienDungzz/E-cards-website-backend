@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.mjs';
-import { loadConfig } from '../src/config.mjs';
+import { loadConfig } from '../src/config/index.mjs';
 import { createDatabase, databaseOptions } from '../src/infrastructure/database.mjs';
 
 test('configuration rejects unsafe values without echoing secrets', () => {

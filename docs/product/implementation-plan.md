@@ -67,10 +67,10 @@ Tiến độ: **22/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạ
 **Phụ thuộc:** Sau giai đoạn 2; email cần provider từ giai đoạn 1.
 
 - [x] **3.1** Đăng ký customer, scrypt, SendGrid gateway qua outbox và xác minh email một lần; có test contract và integration fake provider, chưa gửi email thật.
-- [x] **3.2** Login customer verified, JWT RS256 và session metadata; admin/staff/MFA-enabled bị chặn chờ task 3.6.
+- [x] **3.2** Login customer verified, JWT RS256 và session metadata; admin/staff/MFA-enabled chỉ cấp token qua MFA ở task 3.6.
 - [x] **3.3** Refresh rotation/replay detection, logout/logout-all, CSRF/CORS và thu hồi session theo trạng thái DB.
 - [x] **3.4** Reset password một lần qua email; thu hồi sessions/refresh/auth token hiện có. Nối thêm challenge/grant khi tạo các bảng ở task 3.6–3.8.
-- [x] **3.5** Guard/capability/ownership dùng chung, policy staff không release/cấp admin; guard đọc identity từ DB. Login đặc quyền vẫn chờ MFA task 3.6.
+- [x] **3.5** Guard/capability/ownership dùng chung, policy staff không release/cấp admin; guard đọc identity và assurance MFA từ DB, kết hợp login task 3.6.
 - [x] **3.6** WebAuthn MFA login cho credential đã enroll tin cậy; admin/staff bắt buộc, pending không có JWT. Enrollment/bootstrap ở task 3.7.
 - [ ] **3.7** Đang làm: đã có enrollment đầu tiên cho customer với JWT + password proof, bật MFA thu hồi phiên cũ. Còn recovery qua hỗ trợ/reset admin có capability một lần và bootstrap admin không bypass MFA; UI recovery do trạng thái backend quyết định; thêm credential cần reauth task 3.8.
 - [ ] **3.8** Triển khai reauth grant một lần gắn đúng thao tác/payload.
@@ -197,26 +197,26 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | Task | Trạng thái | Phụ trách | Dự kiến | PR hoặc bằng chứng | Vướng mắc hoặc bước tiếp |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | Hoàn thành | Codex | — | [ADR 0001](../decisions/0001-backend-stack.md) | Fastify/pg; migration tool chọn, version cài tại 2.4 |
-| 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; đây là quyết định, chưa có runtime authorization |
+| 1.2 | Hoàn thành | Chủ dự án/Codex | — | [Quyền](access-and-subscriptions.md) | Guest chưa đăng nhập; customer mặc định; staff quản trị trừ templates.release; guard được kiểm chứng ở task 3.5–3.6 |
 | 1.3 | Hoàn thành | Chủ dự án/Codex | — | [Cấu hình sản phẩm](admin-product-configuration.md) | Ngày 2026-12-03 chọn cấu hình trong admin; dữ liệu bán thật để sau; API/admin chưa triển khai |
 | 1.4 | Hoàn thành | Chủ dự án/Codex | — | [Provider](payment-providers.md), [Email gateway](email-gateway.md) | Chốt MoMo test/PayPal, SendGrid gateway, Redis Docker; sender/credential và runtime chưa triển khai |
 | 1.5 | Hoàn thành | Chủ dự án/Codex | — | [Dev local](local-development.md) | Chốt phạm vi dev local; không yêu cầu domain public để tiếp tục; CORS/auth tích hợp ở giai đoạn 3 |
 | 1.6 | Hoàn thành | Chủ dự án/Codex | — | [Retention/backup/recovery](retention-backup-recovery.md) | Policy đã chốt; triển khai và kiểm thử ở giai đoạn 3/5/9; refund một phần giữ tắt |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
-| 2.1 | Hoàn thành | Codex | — | src/modules/catalog, src/http, src/infrastructure | Routes/schema/service/repository thật; hai API danh mục active |
-| 2.2 | Hoàn thành | Codex | — | src/config.mjs, npm test | Validate env, không echo secret |
+| 2.1 | Hoàn thành | Codex | — | src/routes, src/controllers, src/validation, src/services, src/repositories, src/infrastructure | Hai API danh mục active; cấu trúc theo lớp ở ADR 0005 |
+| 2.2 | Hoàn thành | Codex | — | src/config/index.mjs, npm test | Validate env, không echo secret |
 | 2.3 | Hoàn thành | Codex | — | src/infrastructure/database.mjs | TLS/rollback/transaction timeout thật; pool phục hồi; quyền production còn ở release gates |
 | 2.4 | Hoàn thành | Codex | — | migrations/001_foundation.sql, integration test | Database test riêng; migration đồng thời, replay, drift và rollback SQL lỗi đạt |
-| 2.6 | Hoàn thành | Codex | — | src/security/rate-limit.mjs | Redis atomic test và nhóm auth/write/webhook; per-user ở giai đoạn 3 |
-| 2.7 | Hoàn thành | Codex | — | src/queue.mjs, src/worker.mjs | Test mất queue job/replay completed; SIGTERM Docker exit 0; chưa có handler provider |
-| 2.5 | Hoàn thành | Codex | — | src/http/errors.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
+| 2.6 | Hoàn thành | Codex | — | src/middlewares/rate-limit.mjs | Redis atomic test và nhóm auth/write/webhook; per-user ở giai đoạn 3 |
+| 2.7 | Hoàn thành | Codex | — | src/infrastructure/queue.mjs, src/worker.mjs | Test mất queue job/replay completed; SIGTERM Docker exit 0; chưa có handler provider |
+| 2.5 | Hoàn thành | Codex | — | src/middlewares/error-handler.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
 | 2.8 | Hoàn thành | Codex | — | npm test, test:integration, CI workflow | PostgreSQL/Redis/worker integration đạt; workflow cấu hình, chưa chạy remote |
 | 2.9 | Hoàn thành | Codex | — | GET /ready, GET /health | Redis stop: ready=503/health=200; restart ready=200; lỗi kết nối DB test đạt |
 | 3.1 | Hoàn thành (dev) | Codex | — | [Auth runtime](../backend/phase-3-authentication.md) | Register/verify, encrypted intent, worker external gateway, token replay/expiry và backoff; SendGrid thật chờ cấu hình |
 | 3.2 | Hoàn thành (customer/dev) | Codex | — | [JWT runtime](../backend/jwt-sessions.md) | RS256, /login, /me, DB session; tài khoản cần MFA chưa được cấp business token |
 | 3.3 | Hoàn thành (dev) | Codex | — | [JWT runtime](../backend/jwt-sessions.md) | Refresh strict replay, cookie/CSRF, logout owner; trigger identity revoke |
 | 3.4 | Hoàn thành (dev) | Codex | — | [Password reset](../backend/password-reset.md) | Một lần/30 phút, cooldown, revoke phiên, không bypass MFA; provider thật chưa cấu hình |
-| 3.5 | Hoàn thành (guard/dev) | Codex | — | [Authorization](../backend/authorization.md) | Policy và A/B isolation test; CRUD/admin login chưa mở |
+| 3.5 | Hoàn thành (guard/dev) | Codex | — | [Authorization](../backend/authorization.md) | Policy và A/B isolation test; CRUD quản trị chưa mở; login đặc quyền cần credential MFA tin cậy |
 | 3.6 | Hoàn thành (login/dev) | Codex | — | [WebAuthn login](../backend/webauthn-login.md) | Assertion thực qua library, TTL/attempt/replay/counter, session MFA; chưa có UI/hardware test |
 | 3.7 | Đang làm (2026-12-05) | Codex | — | [Passkey enrollment](../backend/passkey-enrollment.md) | Customer enrollment với JWT/password và thu hồi phiên cũ; bootstrap/recovery đặc quyền và thêm thiết bị còn tiếp tục |
 | 3.8–3.9 | Chưa hoàn thành | Codex | — | [JWT](authentication.md), [security](security-controls.md) | Reauth và session management/audit đầy đủ |
@@ -224,7 +224,9 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 
 ## Tài liệu thực hiện
 
-- [Đầu vào giai đoạn 1](phase-1-inputs.md): quyết định đã xác nhận, đề xuất quyền và điều kiện nghiệm thu; chưa có giá/provider/domain chính thức.
+- [Đầu vào giai đoạn 1](phase-1-inputs.md): provider đã chọn, giá trị giá quản lý trong admin và domain public chốt sau; dev chạy local.
+
+- [Cấu trúc backend](../backend/README.md) và [ADR 0005](../decisions/0005-layered-backend-structure.md): tách routes/controllers/validation/services/repositories/gateways/middlewares theo yêu cầu chủ dự án, giữ nguyên tiến độ task và contract API. Trước khi hoàn thành chỉnh sửa phải chạy check theo [conventions](../conventions.md).
 
 - [Phạm vi sản phẩm](README.md), [API](api.md), [schema](schema.json) và [database](database.md).
 - [Quyền](access-and-subscriptions.md), [JWT](authentication.md), [security controls](security-controls.md) và [toàn vẹn dữ liệu](data-integrity.md).

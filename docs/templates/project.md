@@ -15,7 +15,7 @@ Sao chép file này thành `docs/project.md` ở dự án đích và thay toàn 
 
 ## Kiến trúc đã chốt cho E-cards
 
-Backend cung cấp API cho frontend. PostgreSQL trong Docker lưu dữ liệu nghiệp vụ; Cloudinary lưu hình ảnh và âm thanh. Đã chọn Fastify/pg và SQL migration runner; Redis/BullMQ có worker nền tảng, Supervisor có cấu hình mẫu. JWT access/refresh thuộc thiết kế, chưa có runtime auth. Xem [thiết kế lưu trữ](../backend/storage.md) và [đầu vào giai đoạn 1](../product/phase-1-inputs.md).
+Backend cung cấp API cho frontend. PostgreSQL trong Docker lưu dữ liệu nghiệp vụ; Cloudinary dự kiến lưu hình ảnh và âm thanh. Đã có Fastify/pg, SQL migration runner, Redis/BullMQ, auth/JWT/session/MFA và email handler; Supervisor có cấu hình mẫu. Xem [cấu trúc hiện tại](../backend/README.md), [thiết kế lưu trữ](../backend/storage.md) và [kế hoạch](../product/implementation-plan.md).
 
 ## Ánh xạ các thành phần
 
@@ -23,7 +23,7 @@ Backend cung cấp API cho frontend. PostgreSQL trong Docker lưu dữ liệu ng
 
 | Phạm vi / thành phần | Có dùng? | Đường dẫn thực tế | Trách nhiệm / lý do không áp dụng |
 | --- | --- | --- | --- |
-| Backend routes / controllers | Điền | apps/api/src/modules/<feature> | HTTP boundary |
+| Backend routes / controllers | Điền | src/routes và src/controllers | HTTP boundary |
 | Validation / middlewares | Điền | Điền | Dữ liệu ngoài, auth, lỗi |
 | Services / repositories | Điền | Điền | Use case / persistence |
 | Gateways / adapters | Điền | Điền | Tích hợp dịch vụ ngoài |

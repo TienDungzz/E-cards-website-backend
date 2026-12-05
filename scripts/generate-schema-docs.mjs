@@ -52,7 +52,7 @@ function tableMarkdown(table) {
 function databaseMarkdown() {
   const intro = `# Database E-cards
 
-Thiết kế PostgreSQL trong Docker; **migration nền tảng đã kiểm chứng local, toàn bộ schema nghiệp vụ bên dưới chưa được triển khai**.
+Mô hình PostgreSQL đầy đủ dự kiến; **runtime chỉ có các bảng đã được áp dụng qua SQL trong migrations/**. Catalog/auth/session/MFA/outbox đã có migration và kiểm thử local; các phần còn lại theo [kế hoạch](implementation-plan.md).
 File này được sinh từ [schema.json](schema.json); sửa nguồn rồi chạy \`npm run docs:generate\`.
 
 ## Quy ước chung
@@ -100,7 +100,7 @@ function diagramMarkdown(name, selected) {
     const single = column.keys.includes('UK') || column.keys.includes('PK') && names.get(child).columns.filter(field => field.keys.includes('PK')).length === 1;
     return [`    ${parent} ${column.nullable ? 'o|' : '||'}--${single ? 'o|' : 'o{'} ${child} : ${column.name}`];
   }));
-  return `# Sơ đồ ${name}\n\nNguồn: [schema.json](../schema.json). File tự sinh; sửa nguồn rồi chạy \`npm run docs:generate\`.\n\n[Mở ảnh PNG](${name}.png). Sơ đồ chỉ hiển thị cột chính; constraint đầy đủ xem [database](../database.md) và [tính toàn vẹn](../data-integrity.md). Schema chưa triển khai.\n\n\`\`\`mermaid\nerDiagram\n${blocks.join('\n')}\n${links.join('\n')}\n\`\`\`\n\nPK: khóa chính; UK: khóa duy nhất; FK: khóa ngoại. Khóa ghép/partial index và số dòng tối thiểu cần đọc cùng quy tắc nghiệp vụ. [Tất cả sơ đồ](README.md).\n`;
+  return `# Sơ đồ ${name}\n\nNguồn: [schema.json](../schema.json). File tự sinh; sửa nguồn rồi chạy \`npm run docs:generate\`.\n\n[Mở ảnh PNG](${name}.png). Sơ đồ chỉ hiển thị cột chính; constraint đầy đủ xem [database](../database.md) và [tính toàn vẹn](../data-integrity.md). Mô hình đầy đủ dự kiến; runtime theo SQL migrations và [kế hoạch](../implementation-plan.md).\n\n\`\`\`mermaid\nerDiagram\n${blocks.join('\n')}\n${links.join('\n')}\n\`\`\`\n\nPK: khóa chính; UK: khóa duy nhất; FK: khóa ngoại. Khóa ghép/partial index và số dòng tối thiểu cần đọc cùng quy tắc nghiệp vụ. [Tất cả sơ đồ](README.md).\n`;
 }
 
 validateSchema();

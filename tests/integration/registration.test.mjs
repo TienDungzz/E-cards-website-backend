@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { fixture } from './postgres.test.mjs';
 import { migrate, readMigrations } from '../../src/infrastructure/migrations.mjs';
 import { buildApp } from '../../src/app.mjs';
-import { deliverEmail, expireEmailPayloads } from '../../src/email/delivery.mjs';
-import { sealPayload } from '../../src/email/payload.mjs';
+import { deliverEmail, expireEmailPayloads } from '../../src/services/email.mjs';
+import { sealPayload } from '../../src/utils/email-payload.mjs';
 import { enqueueOutbox } from '../../src/infrastructure/outbox.mjs';
-import { authRepository } from '../../src/modules/auth/repository.mjs';
-import { createQueue, createWorker, dispatchOutbox } from '../../src/queue.mjs';
+import { authRepository } from '../../src/repositories/auth/registration.mjs';
+import { createQueue, createWorker, dispatchOutbox } from '../../src/infrastructure/queue.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 
 async function register(app, email) {

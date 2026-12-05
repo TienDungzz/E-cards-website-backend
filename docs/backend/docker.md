@@ -4,14 +4,21 @@ Stack này dành cho local: API, worker, PostgreSQL 17 và Redis 7.4. PostgreSQL
 
 ## Khởi động
 
-Tại thư mục gốc dự án:
+Tại thư mục gốc dự án, dùng `.env.dev` hiện có; nếu chưa có thì sao chép `.env.example` thành `.env.dev`. Sau đó:
 
 ```sh
-node scripts/docker-local.mjs
-docker compose --env-file .env.example up -d --build --wait
+npm run dev
 ```
 
-Script tạo credential ngẫu nhiên trong `.docker-local/`, được gitignore. Chạy lại giữ nguyên credential để phù hợp volume database. Không xóa thư mục này khi còn sử dụng volume PostgreSQL cũ. Không chia sẻ các file credential.
+Npm tự chạy `predev` để khởi tạo credential bằng `node scripts/docker-local.mjs`, rồi chạy `docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml up --build --watch --menu=false`. Script tạo credential ngẫu nhiên trong `.docker-local/`, được gitignore. Chạy lại giữ nguyên credential để phù hợp volume database. Không xóa thư mục này khi còn sử dụng volume PostgreSQL cũ. Không chia sẻ các file credential.
+
+`npm run dev` giữ terminal mở để xem log và theo dõi code. Lưu file trong `src/` sẽ restart API/worker tự động; thay `package.json` hoặc `package-lock.json` sẽ rebuild image và recreate hai service. Ctrl+C dừng stack; `npm run dev:stop` có thể dùng ở terminal khác. Trong lúc restart có thể có một khoảng ngắn API chưa sẵn sàng; kiểm tra `/ready` trước khi gửi request tiếp.
+
+[compose.dev.yaml](../../compose.dev.yaml) chỉ mount `src/` read-only vào API/worker, dùng host-side [Compose Watch](https://docs.docker.com/compose/how-tos/file-watch/) action restart. Không dựa vào fs.watch của Linux khi sửa file từ Windows, không mount cả repo hoặc node_modules. Dùng Compose có hỗ trợ action restart; đã kiểm chứng Docker Compose 5.1.4. Root filesystem vẫn read-only, runtime non-root, worker vẫn không có JWT signing key.
+
+API/worker tiếp tục dùng PostgreSQL/Redis trong mạng Docker, cùng queue prefix; restart code không recreate DB/Redis. `compose.yaml` riêng vẫn chạy image thông thường, không watch/mount source, dùng cho kiểm thử CI hiện tại. Thay migration, Compose, Dockerfile hoặc `.env.dev` thì dừng và chạy lại `npm run dev`; migration phải qua runner, không tự áp dụng chỉ vì lưu file. `npm run dev:api` giữ cách chạy API trực tiếp/watch với `.env`, cần DB/Redis truy cập được từ host.
+
+`.env.dev` là file nội suy Compose, không tự inject mọi field vào container. Hiện origin và runtime UID/GID được nội suy; DB/Redis/JWT lấy từ environment/secrets trong compose.yaml. Email/Cloudinary cần nối cấu hình riêng trước khi bật.
 
 Docker Desktop cần đang chạy Linux containers. Nếu PowerShell chưa nhận `docker`, mở terminal mới hoặc dùng `C:\Program Files\Docker\Docker\resources\bin\docker.exe`.
 
@@ -20,15 +27,18 @@ Mở `http://127.0.0.1:3000/health` và `http://127.0.0.1:3000/ready`. Đây là
 ## Kiểm tra và quản lý
 
 ```sh
-docker compose --env-file .env.example ps -a
-docker compose --env-file .env.example logs --tail 50 api worker migrate
-docker compose --env-file .env.example --profile verify build test
-docker compose --env-file .env.example --profile verify run --rm test
-docker compose --env-file .env.example stop
-docker compose --env-file .env.example start
+docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml ps -a
+npm run dev:logs
+docker compose --env-file .env.dev logs --tail 50 migrate
+docker compose --env-file .env.dev --profile verify build test
+docker compose --env-file .env.dev --profile verify run --rm test
+npm run dev:stop
+docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml start
 ```
 
 Build target `test` chạy kiểm tra config, docs, lint, schema và unit tests. Container `test` chạy PostgreSQL/Redis/worker integration: tạo database test riêng rồi dọn và kiểm thử Redis thật với 100 request đồng thời. Migration là container chạy một lần trước API/worker; chỉ áp dụng SQL nền tảng hiện có lên database `ecards_local`. Chạy lại migration không áp dụng trùng file đã lưu checksum. Xem [bằng chứng giai đoạn 2](phase-2-verification.md).
+
+Lệnh `start` chỉ bật lại container, không mở watcher; dùng `npm run dev` khi cần tự reload. Nếu muốn toàn bộ stack chạy nền không watch, dùng `docker compose --env-file .env.dev up -d --build --wait` với compose.yaml riêng.
 
 ## Bảo mật và phạm vi
 

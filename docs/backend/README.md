@@ -4,20 +4,67 @@
 
 Đã có Fastify app factory/HTTP entrypoint, config validator, health/readiness DB+Redis, danh mục, migration/worker, register/verify-email, JWT/session, password reset, authorization, [WebAuthn login](webauthn-login.md) và [customer enrollment](passkey-enrollment.md). PostgreSQL/Redis đã kiểm chứng trong Docker local; bootstrap/recovery/reauth, API nghiệp vụ và Cloudinary còn triển khai. Backend cung cấp API cho frontend, lưu dữ liệu nghiệp vụ trong PostgreSQL Docker và hình ảnh/âm thanh trên Cloudinary. Xem [API](api.md) và [Docker](docker.md).
 
-Frontend có trình sửa thông tin, lời chúc, ảnh, âm thanh, video và kiểu hiển thị. Store edit-card giữ forms trong bộ nhớ, submit chỉ ghi console. Không dùng trạng thái field valid/touched/error làm schema lưu trữ hoặc bằng chứng validation server.
+## Cấu trúc đang sử dụng
 
-## Phân chia trách nhiệm dự kiến
+Đây là cấu trúc theo lớp đã được chủ dự án chọn, theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Routes, controllers, validation, services, repositories, gateways và middlewares là các thư mục riêng; trong mỗi lớp chia auth/catalog/email khi cần.
+
+```text
+src/
+├── app.mjs                      # Ghép dependency, middleware và routes
+├── server.mjs                   # Khởi động/dừng HTTP process
+├── worker.mjs                   # Khởi động/dừng worker process
+├── routes/                      # Method/path, schema, middleware, controller
+│   ├── index.mjs                # Đăng ký routes toàn ứng dụng
+│   ├── health.mjs
+│   ├── catalog.mjs
+│   └── auth/                    # Registration, sessions, refresh, reset, MFA
+├── controllers/                 # Nhận request, gọi service, trả response
+│   ├── index.mjs                # Tạo dependency và ghép controller
+│   ├── health.mjs
+│   ├── catalog.mjs
+│   └── auth/
+├── validation/                  # JSON Schema request
+│   ├── catalog.mjs
+│   └── auth/
+├── services/                    # Nghiệp vụ và điều phối use case
+│   ├── catalog.mjs
+│   ├── email.mjs
+│   └── auth/                    # Có mfa/ cho proof/options/verification
+├── repositories/                # SQL, transaction, lock và persistence
+│   ├── catalog.mjs
+│   ├── email.mjs
+│   └── auth/
+├── gateways/
+│   └── email.mjs                # Contract gửi email, adapter SendGrid
+├── middlewares/                 # Auth, authorization, CSRF/CORS, rate limit,
+│                                # error handler và security headers
+├── config/                      # Tổng hợp/validate env, email, JWT, WebAuthn
+├── infrastructure/              # pg/Redis connection, migrations, outbox,
+│                                # BullMQ adapter và secret loader
+└── utils/                       # Crypto/helper thuần, auth tokens/errors
+```
+
+Ngoài `src/`: `migrations/` giữ SQL đã áp dụng bất biến; `tests/` giữ unit tests, `tests/integration/` dùng database Docker riêng, `tests/helpers/` giữ fixture; `scripts/` là công cụ check/generate/launch; `deploy/` chứa Docker certificate init và Supervisor example. `compose.yaml` là stack local cơ bản, `compose.dev.yaml` thêm Watch cho dev; `docs/product/` giữ thiết kế sản phẩm, không phải schema runtime.
+
+## Trách nhiệm và phụ thuộc
 
 | Thành phần | Trách nhiệm |
 | --- | --- |
-| routes/controllers | Nhận HTTP request, gọi service, trả response |
-| validation | Kiểm tra payload, query, params và kích thước |
-| services | Nghiệp vụ thiệp, quyền sở hữu và chia sẻ |
-| repositories | Truy cập dữ liệu và transaction |
-| gateways | Tích hợp storage và dịch vụ ngoài |
-| middlewares | Xác thực, request ID, xử lý lỗi và giới hạn request |
+| routes | Khai báo method/path, gắn validation/middleware và controller; không xử lý nghiệp vụ |
+| controllers | Nhận HTTP request, gọi service, trả status/cookie/envelope |
+| validation | Kiểm tra payload, query, params và kích thước bằng JSON Schema |
+| services | Nghiệp vụ, quyền sử dụng và điều phối password/token/proof/provider |
+| repositories | Truy cập dữ liệu, SQL có tham số, transaction và lock |
+| gateways | Tích hợp dịch vụ ngoài qua contract nội bộ |
+| middlewares | Xác thực, phân quyền, CORS/CSRF, request ID/headers, lỗi và giới hạn request |
 
-Đây là thiết kế, chưa phải cây thư mục hiện có. Chỉ tạo module khi có triển khai. Chỉ thêm dependency khi có mã sử dụng thực tế.
+Các lớp hỗ trợ gồm config (đọc/validate env), infrastructure (kết nối/queue/outbox/migration/secrets) và utils (crypto/helper thuần). app.mjs và controllers/index.mjs ghép dependency; controller handler nhận use case, không query SQL hoặc tự tạo database client.
+
+Luồng HTTP: server → app → routes gắn middleware/validation → controllers → services → repositories/gateways. Luồng nền: worker → queue adapter → email service → repository/gateway. Email gọi provider ngoài transaction giữ row lock; trạng thái/lease được claim và finalize riêng.
+
+MFA repository giữ user/session/challenge/credential lock và gọi callback xác minh thuần trong cùng transaction; callback chỉ chạy crypto/library, không I/O provider. Cách tách file không làm mất tính nguyên tử của attempt cap, replay, counter hoặc session issuance. Access JWT chỉ tạo sau commit.
+
+Controller handler đã tách khỏi routes và chịu trách nhiệm HTTP thực tế. Lint chặn SQL trong route/controller/service, chặn routes gọi persistence/use case trực tiếp và chặn repository/adapter import ngược lớp HTTP. `project-standards.json` yêu cầu từng lớp có code thực; quy trình check trước khi hoàn thành ở [conventions](../conventions.md).
 
 ## Dữ liệu
 

@@ -8,12 +8,12 @@ SendGrid, Cloudinary và sandbox MoMo/PayPal vẫn là dịch vụ bên ngoài; 
 
 - API Docker hiện publish `http://127.0.0.1:3000`; PostgreSQL/Redis chỉ trong mạng Docker.
 - Frontend Vue/Vite chạy từ repository `../E-cards-website`. Cấu hình Vite hiện không cố định port; lấy origin từ terminal khi khởi động, không mặc định cổng 5173 luôn đúng.
-- Chạy Node trực tiếp dùng `.env` như hiện tại. Docker dùng credential local riêng theo [hướng dẫn Docker](../backend/docker.md); không tự chuyển dữ liệu/credential giữa hai cách chạy.
+- `npm run dev` chạy stack Docker với `.env.dev` và Compose Watch; lưu src/ tự restart API/worker. Node trực tiếp dùng `npm run dev:api` và `.env`. Docker dùng credential local riêng theo [hướng dẫn Docker](../backend/docker.md); không tự chuyển dữ liệu/credential giữa hai cách chạy.
 - Dùng nhất quán hostname giữa frontend và API khi thử auth. `localhost` và `127.0.0.1` là các hostname khác nhau; chuyển hostname cần cập nhật origin và đăng nhập lại.
 
 ## Contract cần triển khai cùng auth
 
-Allowlist CORS theo origin đầy đủ gồm scheme, hostname và port frontend thực tế. Không dùng wildcard với credentials, không tự phản chiếu Origin bất kỳ và không suy frontend origin từ cổng API. Hiện chưa triển khai CORS/auth; truy cập health thành công không chứng minh frontend đã gọi được API có cookie.
+Allowlist CORS theo origin đầy đủ gồm scheme, hostname và port frontend thực tế. Không dùng wildcard với credentials, không tự phản chiếu Origin bất kỳ và không suy frontend origin từ cổng API. CORS/auth đã triển khai và có integration test; truy cập health thành công vẫn không chứng minh frontend đã gọi được API có cookie từ origin thực tế.
 
 Local HTTP dùng refresh cookie `ecards_refresh`, HttpOnly, Path=/, không Domain; Secure=false chỉ cho local. Cần kiểm tra SameSite theo hostname đã thống nhất, giữ CSRF/Origin checks cho endpoint cookie. Staging/production dùng HTTPS và cookie Secure theo [thiết kế auth](authentication.md), không kế thừa ngoại lệ local.
 

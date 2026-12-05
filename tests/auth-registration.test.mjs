@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { hashPassword, verifyPassword } from '../src/modules/auth/passwords.mjs';
-import { sealPayload, openPayload } from '../src/email/payload.mjs';
-import { createEmailGateway } from '../src/email/gateway.mjs';
-import { loadConfig } from '../src/config.mjs';
+import { hashPassword, verifyPassword } from '../src/utils/auth/passwords.mjs';
+import { sealPayload, openPayload } from '../src/utils/email-payload.mjs';
+import { createEmailGateway } from '../src/gateways/email.mjs';
+import { loadConfig } from '../src/config/index.mjs';
 import { buildApp } from '../src/app.mjs';
 
 test('password hashes use salted bounded scrypt and verify without plaintext persistence', async () => {

@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import Fastify, { LogController } from 'fastify';
-import { loadConfig } from './config.mjs';
+import { loadConfig } from './config/index.mjs';
 import { createDatabase } from './infrastructure/database.mjs';
-import { installErrorHandling } from './http/errors.mjs';
-import { registerHealthRoutes } from './http/health.mjs';
+import { installErrorHandling } from './middlewares/error-handler.mjs';
 import { createRedis } from './infrastructure/redis.mjs';
-import { installRateLimit, redisRateStore } from './security/rate-limit.mjs';
-import { registerCatalogRoutes } from './modules/catalog/routes.mjs';
-import { registerAuthRoutes } from './modules/auth/routes.mjs';
-import { registerSessionRoutes } from './modules/auth/session-routes.mjs';
-import { installAuthCors } from './modules/auth/session-http.mjs';
-import { installAuthorization } from './security/authorization.mjs';
+import { installRateLimit, redisRateStore } from './middlewares/rate-limit.mjs';
+import { createControllers } from './controllers/index.mjs';
+import { registerRoutes } from './routes/index.mjs';
+import { createAuthGuards } from './middlewares/auth-guards.mjs';
+import { installSecurityHeaders } from './middlewares/security-headers.mjs';
+import { installAuthCors } from './middlewares/auth-http.mjs';
+import { installAuthorization } from './middlewares/authorization.mjs';
 
 export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
   const app = Fastify({
@@ -31,17 +31,8 @@ export function buildApp({ config = loadConfig(), database, redis, rateStore, lo
   installAuthCors(app, config.auth);
   installRateLimit(app, config, rateStore ?? redisRateStore(cache));
   installAuthorization(app, db, config);
-  app.addHook('onSend', async (request, reply, payload) => {
-    reply.header('X-Request-Id', request.id);
-    reply.header('X-Content-Type-Options', 'nosniff');
-    reply.header('Referrer-Policy', 'no-referrer');
-    reply.header('Cache-Control', 'no-store');
-    return payload;
-  });
-  registerHealthRoutes(app, db, cache);
-  registerCatalogRoutes(app, db);
-  registerAuthRoutes(app, db, config);
-  registerSessionRoutes(app, db, config);
+  installSecurityHeaders(app);
+  registerRoutes(app, createControllers(db, cache, config), createAuthGuards(db, config.auth));
   app.addHook('onClose', async () => {
     cache?.disconnect();
     if (db) await db.close();

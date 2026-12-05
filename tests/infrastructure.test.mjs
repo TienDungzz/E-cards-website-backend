@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.mjs';
-import { loadConfig } from '../src/config.mjs';
-import { memoryRateStore, redisRateStore } from '../src/security/rate-limit.mjs';
+import { loadConfig } from '../src/config/index.mjs';
+import { memoryRateStore, redisRateStore } from '../src/middlewares/rate-limit.mjs';
 import { migrate, readMigrations } from '../src/infrastructure/migrations.mjs';
 import { enqueueOutbox, processOutbox } from '../src/infrastructure/outbox.mjs';
-import { dispatchOutbox } from '../src/queue.mjs';
+import { dispatchOutbox } from '../src/infrastructure/queue.mjs';
 
 test('local rate fallback expires and refuses new identities at capacity', async () => {
   let now = 0;

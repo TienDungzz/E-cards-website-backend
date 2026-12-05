@@ -125,4 +125,4 @@ Xem thêm [kiến trúc backend](../backend/README.md), [quy chuẩn chịu tả
 
 ## Áp dụng cho E-cards
 
-Yêu cầu cụ thể và điều kiện phát hành nằm tại [product/security-controls.md](../product/security-controls.md): MFA admin/staff, reauth request nhạy cảm, authorization A/B, thanh toán/quota, upload/Editor.js, tách quyền DB/secret, backup restore, audit và security gates. Đây là thiết kế chưa triển khai; không đánh dấu đạt từ kết quả docs/schema/lint.
+Yêu cầu cụ thể và điều kiện phát hành nằm tại [product/security-controls.md](../product/security-controls.md): MFA admin/staff, reauth request nhạy cảm, authorization A/B, thanh toán/quota, upload/Editor.js, tách quyền DB/secret, backup restore, audit và security gates. JWT/authorization/MFA login và customer enrollment đã có runtime/test; các phần còn lại theo [kế hoạch](../product/implementation-plan.md). Không đánh dấu toàn bộ đạt từ kết quả docs/schema/lint.

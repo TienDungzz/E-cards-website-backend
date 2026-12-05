@@ -7,7 +7,11 @@
     "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --watch src/server.mjs",
+    "predev": "node scripts/docker-local.mjs",
+    "dev": "docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml up --build --watch --menu=false",
+    "dev:api": "node --env-file-if-exists=.env --watch src/server.mjs",
+    "dev:logs": "docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml logs -f api worker",
+    "dev:stop": "docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml stop",
     "start:local": "node --env-file-if-exists=.env src/server.mjs",
     "start:staging": "node scripts/start.mjs staging",
     "start:production": "node scripts/start.mjs production",

@@ -4,17 +4,21 @@ Cần Node.js nhánh 22 từ 22.13 hoặc 24+. Chạy npm ci tại thư mục ba
 
 | Môi trường | Lệnh | File cấu hình | NODE_ENV |
 | --- | --- | --- | --- |
-| Local | npm run dev hoặc npm run start:local | .env | development |
+| Local, Docker tự reload | npm run dev | .env.dev cho Compose; compose.yaml + compose.dev.yaml | development |
+| Local, API Node trực tiếp/watch | npm run dev:api | .env | development |
+| Local, API Node trực tiếp/không watch | npm run start:local | .env | development |
 | Staging | npm run start:staging | .env.staging | production |
 | Production | npm start hoặc npm run start:production | .env.production | production |
 
-Local dùng trực tiếp Node.js và file .env: npm run dev tự khởi động lại khi mã thay đổi, npm run start:local chạy không watch. Staging và production chạy không watch. Server mặc định APP_ENV=local và NODE_ENV=development nếu chưa được cấu hình; launcher staging/production đặt APP_ENV theo môi trường và NODE_ENV=production. Không cần cài cross-env hoặc nodemon.
+Local mặc định chạy toàn bộ stack Docker bằng npm run dev: predev khởi tạo credential nếu chưa có, Compose build/chạy PostgreSQL, Redis, migration, API và worker rồi giữ terminal với Watch. Cần Docker Desktop/Linux containers hỗ trợ Watch action restart và file .env.dev; nếu chưa có thì sao chép .env.example thành .env.dev. Lưu code trong src/ tự restart API/worker; thay package.json/package-lock.json tự rebuild. Ctrl+C dừng stack; cũng có thể dùng npm run dev:stop ở terminal khác. Xem log bằng npm run dev:logs. Chi tiết tại [Docker local](backend/docker.md).
 
-Sao chép [.env.example](../.env.example) thành file tương ứng và điền cấu hình riêng từng môi trường. File env không bắt buộc nếu hạ tầng đã inject biến môi trường; biến process có ưu tiên cao hơn file. Local không qua launcher. Staging/production chỉ nạp file riêng, không nạp .env của local.
+Nếu chạy Node trực tiếp, npm run dev:api đọc .env và tự khởi động lại khi mã thay đổi; npm run start:local chạy không watch. Cần DB/Redis và CA truy cập được từ máy host; PostgreSQL/Redis của Compose hiện không publish cổng. Staging và production chạy không watch. Server mặc định APP_ENV=local và NODE_ENV=development nếu chưa được cấu hình; launcher staging/production đặt APP_ENV theo môi trường và NODE_ENV=production. Không cần cài cross-env hoặc nodemon.
+
+Sao chép [.env.example](../.env.example) thành file tương ứng và điền cấu hình riêng từng môi trường. Với Node trực tiếp, file env không bắt buộc nếu hạ tầng đã inject biến môi trường; biến process có ưu tiên cao hơn file. Local không qua launcher. Staging/production chỉ nạp file riêng, không nạp .env của local. Với Docker, --env-file .env.dev cung cấp biến nội suy cho Compose, không tự chuyển mọi field vào container; environment/secrets trong compose.yaml quyết định runtime. Email/Cloudinary cần nối cấu hình riêng trước khi dùng.
 
 HOST mặc định 127.0.0.1, PORT mặc định 3000. Khi chạy container/hạ tầng cần truy cập qua network, đặt HOST=0.0.0.0 theo cấu hình triển khai. Các file env thật đã được Git bỏ qua.
 
-Fastify server có GET /health trả 200 liveness. GET /ready thực hiện SELECT 1 PostgreSQL và PING Redis, trả 200/503; chưa kiểm tra Cloudinary/provider. Các API nghiệp vụ khác trả 404. Chưa triển khai auth, API thiệp, kết nối PostgreSQL hoặc upload media. DATABASE_URL/CA/POOL_SIZE/TIMEOUT hiện được DB adapter sử dụng; Cloudinary vẫn chưa triển khai.
+Fastify server có GET /health trả 200 liveness. GET /ready thực hiện SELECT 1 PostgreSQL và PING Redis, trả 200/503; chưa kiểm tra Cloudinary/provider. Đã có danh mục, register/verify-email, JWT/session, password reset, authorization và WebAuthn login/customer enrollment; API thiệp và upload media chưa triển khai. Email mặc định disabled, chưa dùng được đăng ký/gửi email nếu chưa cấu hình provider. DATABASE_URL/CA/POOL_SIZE/TIMEOUT được DB adapter sử dụng; Cloudinary vẫn chưa triển khai.
 
 ## Kiểm tra
 

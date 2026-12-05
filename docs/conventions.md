@@ -37,4 +37,22 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 
 ## Phân biệt trạng thái
 
-Đã triển khai: HTTP/config/DB adapter, migration nền tảng, limiter và worker bootstrap cùng tests; chưa kiểm chứng PostgreSQL/Redis thật. Đã chọn về sản phẩm: role, free cố định, Plus theo kỳ, mua lẻ vĩnh viễn, cart/discount/analytics, Redis worker và Supervisor. Thư viện, ngưỡng và policy ghi “đề xuất” phải được chốt/kiểm thử trước phát hành. Không ghi check docs thành công là đã chứng minh an toàn thanh toán/JWT/database.
+Đã triển khai: HTTP/config, PostgreSQL/Redis Docker đã kiểm chứng, migration/outbox/worker, register/verify-email, JWT/session, password reset, authorization, WebAuthn login và enrollment đầu tiên cho customer. Email thật chưa bật; bootstrap/recovery/reauth, card/media/billing/analytics còn theo [kế hoạch](product/implementation-plan.md). Không ghi check docs thành công là đã chứng minh an toàn thanh toán/JWT/database.
+
+## Cấu trúc code
+
+[Backend README](backend/README.md) là nguồn duy nhất cho cây thư mục hiện tại; [ADR 0005](decisions/0005-layered-backend-structure.md) ghi quyết định của chủ dự án. Routes, controllers, validation, services, repositories, gateways và middlewares là các thư mục riêng dưới src/. Trong mỗi lớp chia auth/catalog/email khi cần; không tạo lại cấu trúc src/modules/ song song.
+
+Routes chỉ gắn schema/middleware/controller, không chứa HTTP handler hoặc gọi service/repository trực tiếp. Controller xử lý request/response và gọi service; service xử lý nghiệp vụ; repository giữ SQL/transaction. Gateway gọi provider, middleware giữ các HTTP/security hooks. Config ở src/config, adapter kết nối/queue ở src/infrastructure, crypto/helper thuần ở src/utils. controllers/index.mjs ghép dependency rồi truyền use case vào controller handler.
+
+Crypto/policy proof MFA được gọi qua callback thuần bên trong transaction có lock; repository không import ngược service, gateway I/O không chạy trong row-lock transaction. Lint kiểm tra các ranh giới đã nêu và structure checker kiểm tra đường dẫn bắt buộc. Thêm hoặc di chuyển file phải cập nhật imports, tests, checker config, Docker/entrypoint và tài liệu liên quan.
+
+## Nhánh làm việc
+
+Thay đổi cấu trúc, tài liệu và dev tooling dùng chung được làm trên nhánh chore riêng từ main; merge vào main trước rồi merge main vào nhánh phase đang làm. Chức năng từng phase giữ trong nhánh phase đến khi nghiệm thu. Khi tích hợp main vào phase, chỉ điều chỉnh phần kết nối với chức năng của phase và xử lý conflict cần thiết.
+
+## Check trước khi hoàn thành chỉnh sửa
+
+Trước khi báo hoàn thành thay đổi code, cấu hình hoặc tài liệu, bắt buộc chạy `npm run check:config` và `npm run check` tại thư mục gốc; PowerShell dùng `npm.cmd` nếu cần. Check lỗi thì sửa và chạy lại phần bị ảnh hưởng. Check chưa chạy được phải ghi rõ lý do, không báo đạt.
+
+Thay đổi ảnh hưởng auth, transaction database, email delivery hoặc queue/worker phải chạy thêm integration suite trong Docker với database test riêng theo [hướng dẫn](backend/docker.md). Sau khi check đạt, chỉ chạy lại khi có thay đổi tiếp hoặc vấn đề chưa giải quyết. Quy định cho agent được lưu ở [AGENTS.md](../AGENTS.md); báo cáo hoàn thành phải nêu kết quả kiểm tra.

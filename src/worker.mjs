@@ -1,8 +1,8 @@
-import { loadConfig } from './config.mjs';
+import { loadConfig } from './config/index.mjs';
 import { createDatabase } from './infrastructure/database.mjs';
-import { createQueue, createWorker, dispatchOutbox, foundationHandlers } from './queue.mjs';
-import { createEmailGateway } from './email/gateway.mjs';
-import { deliverEmail, expireEmailPayloads } from './email/delivery.mjs';
+import { createQueue, createWorker, dispatchOutbox, foundationHandlers } from './infrastructure/queue.mjs';
+import { createEmailGateway } from './gateways/email.mjs';
+import { deliverEmail, expireEmailPayloads } from './services/email.mjs';
 
 let database;
 let producer;

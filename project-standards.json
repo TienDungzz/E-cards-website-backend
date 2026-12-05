@@ -69,11 +69,15 @@
       "docs/backend/password-reset.md",
       "docs/backend/authorization.md",
       "docs/backend/webauthn-login.md",
-      "docs/backend/passkey-enrollment.md"
+      "docs/backend/passkey-enrollment.md",
+      "docs/decisions/0005-layered-backend-structure.md",
+      "AGENTS.md",
+      "docs/backend/shared-refactor-verification.md"
     ],
     "scan": [
       "README.md",
-      "docs"
+      "docs",
+      "AGENTS.md"
     ]
   },
   "structure": [
@@ -163,14 +167,10 @@
           "name": "app-and-config",
           "paths": [
             "app.mjs",
-            "config.mjs"
-          ],
-          "required": true
-        },
-        {
-          "name": "http",
-          "paths": [
-            "http"
+            "config/index.mjs",
+            "config/auth.mjs",
+            "config/email.mjs",
+            "config/webauthn.mjs"
           ],
           "required": true
         },
@@ -184,14 +184,14 @@
         {
           "name": "redis-limiter",
           "paths": [
-            "security/rate-limit.mjs"
+            "middlewares/rate-limit.mjs"
           ],
           "required": true
         },
         {
           "name": "queue-worker",
           "paths": [
-            "queue.mjs",
+            "infrastructure/queue.mjs",
             "worker.mjs"
           ],
           "required": true
@@ -199,62 +199,162 @@
         {
           "name": "catalog-module",
           "paths": [
-            "modules/catalog/routes.mjs",
-            "modules/catalog/schemas.mjs",
-            "modules/catalog/service.mjs",
-            "modules/catalog/repository.mjs"
+            "routes/catalog.mjs",
+            "validation/catalog.mjs",
+            "services/catalog.mjs",
+            "repositories/catalog.mjs"
           ],
           "required": true
         },
         {
           "name": "registration-and-email",
           "paths": [
-            "modules/auth/routes.mjs",
-            "modules/auth/schemas.mjs",
-            "modules/auth/service.mjs",
-            "modules/auth/repository.mjs",
-            "modules/auth/passwords.mjs",
-            "email/gateway.mjs",
-            "email/delivery.mjs"
+            "routes/auth/registration.mjs",
+            "validation/auth/registration.mjs",
+            "services/auth/registration.mjs",
+            "repositories/auth/registration.mjs",
+            "utils/auth/passwords.mjs",
+            "gateways/email.mjs",
+            "services/email.mjs",
+            "repositories/email.mjs",
+            "utils/auth/tokens.mjs"
           ],
           "required": true
         },
         {
           "name": "jwt-session-auth",
           "paths": [
-            "modules/auth/jwt.mjs",
-            "modules/auth/session-config.mjs",
-            "modules/auth/session-repository.mjs",
-            "modules/auth/session-routes.mjs",
-            "modules/auth/refresh-repository.mjs",
-            "modules/auth/refresh-routes.mjs"
+            "utils/auth/jwt.mjs",
+            "config/auth.mjs",
+            "repositories/auth/sessions.mjs",
+            "routes/auth/sessions.mjs",
+            "repositories/auth/refresh.mjs",
+            "routes/auth/refresh.mjs"
           ],
           "required": true
         },
         {
           "name": "authorization",
           "paths": [
-            "security/authorization.mjs"
+            "middlewares/authorization.mjs"
           ],
           "required": true
         },
         {
           "name": "passkey-enrollment",
           "paths": [
-            "modules/auth/enrollment-routes.mjs",
-            "modules/auth/enrollment-schemas.mjs",
-            "modules/auth/enrollment-options.mjs",
-            "modules/auth/enrollment-verification.mjs",
-            "modules/auth/enrollment-policy.mjs"
+            "routes/auth/enrollment.mjs",
+            "validation/auth/enrollment.mjs",
+            "services/auth/mfa/enrollment-options.mjs",
+            "services/auth/mfa/enrollment-verification.mjs",
+            "services/auth/mfa/enrollment-policy.mjs",
+            "repositories/auth/enrollment.mjs"
           ],
           "required": true
         },
         {
           "name": "webauthn-login",
           "paths": [
-            "modules/auth/mfa-login.mjs",
-            "modules/auth/mfa-schemas.mjs",
-            "modules/auth/webauthn-config.mjs"
+            "services/auth/mfa/login.mjs",
+            "validation/auth/mfa.mjs",
+            "config/webauthn.mjs",
+            "routes/auth/mfa.mjs",
+            "repositories/auth/mfa.mjs",
+            "services/auth/mfa/proof.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "auth-composition-and-password-reset",
+          "paths": [
+            "routes/auth/index.mjs",
+            "routes/auth/password-reset.mjs",
+            "validation/auth/password-reset.mjs",
+            "services/auth/password-reset.mjs",
+            "repositories/auth/password-reset.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "route-layer",
+          "paths": [
+            "routes/index.mjs",
+            "routes/health.mjs",
+            "routes/catalog.mjs",
+            "routes/auth/index.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "controller-layer",
+          "paths": [
+            "controllers/index.mjs",
+            "controllers/health.mjs",
+            "controllers/catalog.mjs",
+            "controllers/auth/registration.mjs",
+            "controllers/auth/sessions.mjs",
+            "controllers/auth/refresh.mjs",
+            "controllers/auth/password-reset.mjs",
+            "controllers/auth/mfa.mjs",
+            "controllers/auth/enrollment.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "validation-layer",
+          "paths": [
+            "validation/catalog.mjs",
+            "validation/auth/registration.mjs",
+            "validation/auth/sessions.mjs",
+            "validation/auth/password-reset.mjs",
+            "validation/auth/mfa.mjs",
+            "validation/auth/enrollment.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "service-layer",
+          "paths": [
+            "services/catalog.mjs",
+            "services/email.mjs",
+            "services/auth/registration.mjs",
+            "services/auth/sessions.mjs",
+            "services/auth/refresh.mjs",
+            "services/auth/password-reset.mjs",
+            "services/auth/mfa/login.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "repository-layer",
+          "paths": [
+            "repositories/catalog.mjs",
+            "repositories/email.mjs",
+            "repositories/auth/registration.mjs",
+            "repositories/auth/sessions.mjs",
+            "repositories/auth/refresh.mjs",
+            "repositories/auth/password-reset.mjs",
+            "repositories/auth/mfa.mjs",
+            "repositories/auth/enrollment.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "gateway-layer",
+          "paths": [
+            "gateways/email.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "middleware-layer",
+          "paths": [
+            "middlewares/auth-guards.mjs",
+            "middlewares/auth-http.mjs",
+            "middlewares/authorization.mjs",
+            "middlewares/error-handler.mjs",
+            "middlewares/rate-limit.mjs",
+            "middlewares/security-headers.mjs"
           ],
           "required": true
         }
@@ -276,6 +376,24 @@
           "name": "limiter-migrations-outbox",
           "paths": [
             "infrastructure.test.mjs"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "docker-development",
+      "enabled": true,
+      "root": ".",
+      "components": [
+        {
+          "name": "compose-and-runtime",
+          "paths": [
+            "compose.yaml",
+            "compose.dev.yaml",
+            "Dockerfile",
+            ".dockerignore",
+            "scripts/docker-local.mjs"
           ],
           "required": true
         }

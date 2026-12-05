@@ -2,9 +2,11 @@
 
 Ngày 2026-12-03, merge giai đoạn 1 vào main local và triển khai trên nhánh `phase/02-backend-foundation`. Phạm vi nghiệm thu là dev local theo quyết định task 1.5; staging/production chưa triển khai, cần domain/credential, quyền database và kiểm tra riêng trước phát hành.
 
+Đây là bằng chứng tại mốc giai đoạn 2; các mô tả auth/email chưa có bên dưới thuộc thời điểm đó. Runtime hiện tại theo [backend README](README.md), tiến độ auth/MFA ở [kế hoạch](../product/implementation-plan.md).
+
 ## Kiến trúc module
 
-Catalog nền tảng ở `src/modules/catalog`: routes chỉ HTTP, schemas validation/serialization, service chọn projection công khai, repository dùng SQL cố định cho occasions/styles. Infrastructure chứa pool/TLS/transaction, Redis, migration và outbox; module tiếp theo theo cùng cấu trúc, không tạo handler trả thành công giả.
+Catalog hiện nằm tại `src/routes/catalog.mjs`, `src/controllers/catalog.mjs`, `src/validation/catalog.mjs`, `src/services/catalog.mjs` và `src/repositories/catalog.mjs` theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Routes gắn schema/middleware/controller, controller gọi service chọn projection công khai, repository dùng SQL cố định cho occasions/styles. Infrastructure chứa pool/TLS/transaction, Redis, migration và outbox.
 
 GET `/api/v1/occasions` và `/api/v1/card-styles` đọc danh mục active đã seed, chỉ trả id/code/label_vi/label_en; query không hỗ trợ bị từ chối. Thiếu/lỗi DB trả 503 an toàn. Đây chưa phải API quản lý template, auth hoặc thương mại.
 

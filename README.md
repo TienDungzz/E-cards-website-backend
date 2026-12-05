@@ -17,19 +17,20 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Cài đặt và chạy
 
-Cần Node.js nhánh 22 từ 22.13 hoặc Node.js 24+.
+Cần Node.js nhánh 22 từ 22.13 hoặc Node.js 24+, Docker Desktop đang chạy Linux containers. Nếu chưa có `.env.dev`, sao chép `.env.example` thành `.env.dev` trước khi chạy.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Sao chép `.env.example` thành file cấu hình môi trường; không commit secret. PowerShell chặn npm.ps1 thì dùng `npm.cmd`.
+`npm run dev` khởi tạo credential local nếu chưa có, build/chạy PostgreSQL/Redis/migration/API/worker và giữ terminal để Compose Watch theo dõi code. Lưu file trong `src/` sẽ tự restart API/worker; sửa `package.json` hoặc `package-lock.json` sẽ tự rebuild. Dùng Docker Compose hỗ trợ Watch action restart (đã kiểm chứng với 5.1.4). Dừng bằng Ctrl+C hoặc `npm run dev:stop` ở terminal khác. Không commit secret. PowerShell chặn npm.ps1 thì dùng `npm.cmd`.
 
 | Môi trường | Lệnh | File env |
 | --- | --- | --- |
-| Local, watch | `npm run dev` | `.env` |
-| Local, không watch | `npm run start:local` | `.env` |
+| Local, Docker tự reload | `npm run dev` | `.env.dev` cho Compose; compose.yaml + compose.dev.yaml |
+| Local, API Node trực tiếp/watch | `npm run dev:api` | `.env` |
+| Local, API Node trực tiếp/không watch | `npm run start:local` | `.env` |
 | Staging | `npm run start:staging` | `.env.staging` |
 | Production | `npm start` hoặc `npm run start:production` | `.env.production` |
 
@@ -45,7 +46,7 @@ npm run check:config
 npm run check
 ```
 
-`check` kiểm tra docs/cấu trúc/lint và độ đồng bộ schema tự sinh, chưa kiểm thử database/API nghiệp vụ. Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. Không cần build cho JavaScript chạy trực tiếp; có foundation tests bằng npm test, chưa có suite test nghiệp vụ.
+`check` chạy docs/cấu trúc/lint, độ đồng bộ schema tự sinh và unit tests. Integration PostgreSQL/Redis/auth/worker chạy riêng trong Docker theo [hướng dẫn kiểm tra](docs/quality/README.md). Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. JavaScript chạy trực tiếp; Docker build cài dependency và đóng gói runtime. [Cấu trúc code](docs/backend/README.md) dùng các thư mục routes/controllers/validation/services/repositories/gateways/middlewares riêng theo yêu cầu chủ dự án.
 
 Tiến độ hiện tại: [quyết định giai đoạn 1](docs/product/phase-1-decisions.md), [ADR stack](docs/decisions/0001-backend-stack.md). Chưa bật checkout khi giá/provider chưa chốt.
 
