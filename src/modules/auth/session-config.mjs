@@ -1,5 +1,6 @@
 import { createPrivateKey, createPublicKey } from 'node:crypto';
 import { secretValue } from '../../infrastructure/secrets.mjs';
+import { webauthnSettings } from './webauthn-config.mjs';
 
 export function sessionSettings(env, environment) {
   if (!['true', 'false', undefined, ''].includes(env.AUTH_ENABLED)) throw new Error('AUTH_ENABLED is invalid.');
@@ -28,5 +29,5 @@ export function sessionSettings(env, environment) {
   const audience = env.AUTH_AUDIENCE || 'ecards-frontend';
   if (!/^[a-zA-Z0-9_-]{1,64}$/.test(kid) || issuer.length > 200 || audience.length > 200) throw new Error('Auth key ID/issuer/audience is invalid.');
   return Object.freeze({ enabled: true, privateKey, publicKey, origins, kid, issuer, audience, secureCookie: !local,
-    cookieName: local ? 'ecards_refresh' : '__Host-ecards_refresh' });
+    cookieName: local ? 'ecards_refresh' : '__Host-ecards_refresh', webauthn: webauthnSettings(env, origins) });
 }

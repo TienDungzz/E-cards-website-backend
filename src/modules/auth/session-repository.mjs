@@ -4,6 +4,12 @@ export function customerAllowed(user) {
   return user?.status === 'active' && user.role === 'customer' && !user.mfa_enabled && Boolean(user.email_verified_at);
 }
 
+export function sessionAllowed(user, session) {
+  if (!user || !session || user.status !== 'active' || !user.email_verified_at || session.auth_role !== user.role) return false;
+  if (customerAllowed(user)) return session.mfa_verified_at == null;
+  return user.mfa_enabled && Boolean(session.mfa_verified_at) && session.passkey_active === true;
+}
+
 async function createSession(database, input) {
   return database.transaction(async client => {
     const user = (await client.query('SELECT * FROM public.users WHERE id=$1 FOR UPDATE', [input.userId])).rows[0];
@@ -20,7 +26,9 @@ async function activeSession(database, sub, sid) {
   return (await database.query(`SELECT u.id,u.email,u.display_name,u.role,u.email_verified_at,s.mfa_verified_at FROM public.sessions s
     JOIN public.users u ON u.id=s.user_id WHERE s.id=$1 AND u.id=$2 AND s.revoked_at IS NULL
     AND s.expires_at>clock_timestamp() AND u.status='active' AND u.email_verified_at IS NOT NULL
-    AND u.role='customer' AND s.auth_role=u.role AND u.mfa_enabled=false`, [sid, sub])).rows[0];
+    AND s.auth_role=u.role AND ((u.role='customer' AND u.mfa_enabled=false AND s.mfa_verified_at IS NULL)
+      OR (u.mfa_enabled=true AND s.mfa_verified_at<=clock_timestamp() AND EXISTS
+        (SELECT 1 FROM public.webauthn_credentials c WHERE c.id=s.mfa_credential_id AND c.user_id=u.id AND c.revoked_at IS NULL)))`, [sid, sub])).rows[0];
 }
 
 export function safe(database, operation) {

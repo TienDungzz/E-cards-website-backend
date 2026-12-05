@@ -1,5 +1,5 @@
 import { SessionError } from './session-errors.mjs';
-import { customerAllowed, safe } from './session-repository.mjs';
+import { sessionAllowed, safe } from './session-repository.mjs';
 
 async function revoke(client, sid) {
   await client.query('UPDATE public.sessions SET revoked_at=COALESCE(revoked_at,clock_timestamp()) WHERE id=$1', [sid]);
@@ -8,7 +8,8 @@ async function revoke(client, sid) {
 
 async function lockState(client, userId, sid) {
   const user = (await client.query('SELECT * FROM public.users WHERE id=$1 FOR UPDATE', [userId])).rows[0];
-  const session = (await client.query(`SELECT *,expires_at>clock_timestamp() AS live FROM public.sessions
+  const session = (await client.query(`SELECT s.*,expires_at>clock_timestamp() AS live,
+    EXISTS(SELECT 1 FROM public.webauthn_credentials c WHERE c.id=s.mfa_credential_id AND c.user_id=s.user_id AND c.revoked_at IS NULL) AS passkey_active FROM public.sessions s
     WHERE id=$1 AND user_id=$2 FOR UPDATE`, [sid, userId])).rows[0];
   return { user, session };
 }
@@ -28,7 +29,7 @@ async function rotateSession(database, input) {
       await revoke(client, session.id);
       return { error: 'REFRESH_REPLAY' };
     }
-    if (!session.live || session.revoked_at || !customerAllowed(user) || session.auth_role !== user.role) {
+    if (!session.live || session.revoked_at || !sessionAllowed(user, session)) {
       await revoke(client, session.id);
       return { error: 'INVALID_SESSION' };
     }
@@ -55,7 +56,7 @@ async function logoutSession(database, hash) {
 async function logoutAll(database, sub, sid) {
   await database.transaction(async client => {
     const { user, session } = await lockState(client, sub, sid);
-    if (!customerAllowed(user) || !session?.live || session.revoked_at || session.auth_role !== user.role) throw new SessionError();
+    if (!session?.live || session.revoked_at || !sessionAllowed(user, session)) throw new SessionError();
     await client.query('UPDATE public.sessions SET revoked_at=COALESCE(revoked_at,clock_timestamp()) WHERE user_id=$1', [sub]);
     await client.query(`UPDATE public.refresh_tokens SET revoked_at=COALESCE(revoked_at,clock_timestamp())
       WHERE session_id IN (SELECT id FROM public.sessions WHERE user_id=$1)`, [sub]);

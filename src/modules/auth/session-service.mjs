@@ -19,15 +19,18 @@ export async function tokenResponse(codec, state, material) {
     refreshToken: material.raw, expiresAt: state.expiresAt };
 }
 
-export function sessionService(repository, settings) {
+export function sessionService(repository, settings, beginMfa) {
   const codec = settings.enabled ? jwtCodec(settings) : undefined;
   return {
-    async login({ email, password }) {
+    async login({ email, password }, origin) {
       const user = await repository.findUser(email.trim().toLowerCase());
       const matches = await verifyPassword(password, user?.password_hash || dummyHash);
       if (!user || !matches || user.status !== 'active') throw new SessionError('INVALID_CREDENTIALS');
-      if (user.role !== 'customer' || user.mfa_enabled) throw new SessionError('MFA_REQUIRED', 403);
       if (!user.email_verified_at) throw new SessionError('EMAIL_VERIFICATION_REQUIRED', 403);
+      if (user.role !== 'customer' || user.mfa_enabled) {
+        if (beginMfa) return beginMfa(user, origin);
+        throw new SessionError('MFA_REQUIRED', 403);
+      }
       const material = refreshMaterial();
       const state = await repository.create({ ...material, userId: user.id, sessionId: randomUUID(), passwordHash: user.password_hash });
       return tokenResponse(codec, state, material);

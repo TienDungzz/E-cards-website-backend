@@ -23,6 +23,7 @@ x-runtime: &runtime
     RATE_LIMIT_KEY_SECRET_FILE: /run/secrets/rate_limit_key
     QUEUE_PREFIX: ecards-docker-local
     AUTH_ENABLED: 'true'
+    WEBAUTHN_RP_ID: localhost
     AUTH_PRIVATE_KEY_FILE: /run/secrets/jwt_private
     AUTH_PUBLIC_KEY_FILE: /run/secrets/jwt_public
     AUTH_ALLOWED_ORIGINS: "${AUTH_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
