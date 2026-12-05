@@ -6,6 +6,7 @@
 !eslint.config.mjs
 !project-standards.json
 !README.md
+!AGENTS.md
 !.editorconfig
 !.gitattributes
 !.gitignore
