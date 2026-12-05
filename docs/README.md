@@ -1,6 +1,6 @@
 # Tài liệu E-cards Website Backend
 
-Runtime hiện có HTTP server tối thiểu, chưa có API nghiệp vụ. Tài liệu phân biệt yêu cầu sản phẩm, thiết kế đề xuất và bằng chứng triển khai.
+Main có health/readiness, catalog PostgreSQL và Redis/outbox/worker nền tảng. Cấu trúc theo lớp, Docker dev và workflow dùng chung được kiểm chứng riêng; auth/JWT/MFA/email tiếp tục trên phase 3. Tài liệu phân biệt yêu cầu sản phẩm, thiết kế và bằng chứng triển khai.
 
 | Phần | Vai trò |
 | --- | --- |

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
-import { loadConfig } from '../../src/config.mjs';
+import { loadConfig } from '../../src/config/index.mjs';
 import { createDatabase } from '../../src/infrastructure/database.mjs';
 import { migrate, readMigrations } from '../../src/infrastructure/migrations.mjs';
 import { enqueueOutbox, processOutbox } from '../../src/infrastructure/outbox.mjs';
-import { createQueue, createWorker, dispatchOutbox } from '../../src/queue.mjs';
+import { createQueue, createWorker, dispatchOutbox } from '../../src/infrastructure/queue.mjs';
 import { createRedis } from '../../src/infrastructure/redis.mjs';
 import { buildApp } from '../../src/app.mjs';
 

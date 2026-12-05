@@ -20,7 +20,15 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 - Tên file docs dùng kebab-case; bảng/cột và JSON API dùng snake_case. Code provider/GA giữ tên riêng tại adapter, không lan sang contract nội bộ.
 - Path API bắt đầu /api/v1; /health là liveness hiện có ngoài prefix. Tên path là hợp đồng, không đổi chỉ để khớp bảng DB.
 
-## Thuật ngữ
+## Cấu trúc và nhánh làm việc
+
+[Backend README](backend/README.md) mô tả cấu trúc theo lớp hiện tại, theo [ADR 0005](decisions/0005-layered-backend-structure.md). Routes chỉ gắn schema/middleware/controller; controller gọi service và xử lý HTTP; service điều phối nghiệp vụ; repository giữ SQL; gateway tích hợp provider; middleware giữ hooks dùng chung.
+
+Code/tài liệu/dev tooling dùng chung phải có nhánh chore riêng từ main. Merge vào main trước rồi merge main vào nhánh phase đang làm. Chức năng từng phase giữ trong nhánh phase cho tới khi được nghiệm thu; không merge sớm chỉ để kéo refactor.
+
+Trước khi báo hoàn thành chỉnh sửa, bắt buộc chạy npm run check:config và npm run check. Thay đổi auth/database/email/queue cần thêm Docker integration suite với database riêng. Check lỗi thì sửa/chạy lại phần bị ảnh hưởng; chưa chạy được phải báo rõ. Quy định được lưu tại [AGENTS.md](../AGENTS.md).
+
+## Thuật ngữ sản phẩm
 
 | Thuật ngữ | Nghĩa |
 | --- | --- |
@@ -37,4 +45,4 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 
 ## Phân biệt trạng thái
 
-Đã triển khai: HTTP/config/DB adapter, migration nền tảng, limiter và worker bootstrap cùng tests; chưa kiểm chứng PostgreSQL/Redis thật. Đã chọn về sản phẩm: role, free cố định, Plus theo kỳ, mua lẻ vĩnh viễn, cart/discount/analytics, Redis worker và Supervisor. Thư viện, ngưỡng và policy ghi “đề xuất” phải được chốt/kiểm thử trước phát hành. Không ghi check docs thành công là đã chứng minh an toàn thanh toán/JWT/database.
+Main có HTTP/config/catalog, PostgreSQL/Redis Docker, migration/outbox/worker và kiểm thử service thật. Auth/JWT/MFA/email thuộc nhánh phase 3 riêng; thiết kế sản phẩm khác tiếp tục theo kế hoạch. Không coi refactor hoặc check docs thành công là bằng chứng tính năng auth/thanh toán đã được merge hay nghiệm thu trên main.

@@ -4,14 +4,17 @@ Stack này dành cho local: API, worker, PostgreSQL 17 và Redis 7.4. PostgreSQL
 
 ## Khởi động
 
-Tại thư mục gốc dự án:
+Tại thư mục gốc dự án, dùng `.env.dev` hiện có hoặc sao chép `.env.example` thành `.env.dev` nếu chưa có:
 
 ```sh
-node scripts/docker-local.mjs
-docker compose --env-file .env.example up -d --build --wait
+npm run dev
 ```
 
 Script tạo credential ngẫu nhiên trong `.docker-local/`, được gitignore. Chạy lại giữ nguyên credential để phù hợp volume database. Không xóa thư mục này khi còn sử dụng volume PostgreSQL cũ. Không chia sẻ các file credential.
+
+Npm chạy predev để khởi tạo credential rồi ghép compose.yaml với compose.dev.yaml và mở Watch. Terminal giữ mở: src/ được mount read-only, thay source restart API/worker; thay package.json/package-lock.json rebuild. Ctrl+C hoặc npm run dev:stop dừng stack; npm run dev:logs xem log. Compose cần hỗ trợ Watch action restart, đã kiểm chứng bản 5.1.4.
+
+`.env.dev` chỉ cung cấp biến nội suy Compose; runtime do environment/secrets trong compose.yaml quyết định. Trên Linux đặt DOCKER_RUNTIME_UID/GID khớp owner credential; CI lấy id -u/id -g. Không đổi quyền secret thành world-readable.
 
 Docker Desktop cần đang chạy Linux containers. Nếu PowerShell chưa nhận `docker`, mở terminal mới hoặc dùng `C:\Program Files\Docker\Docker\resources\bin\docker.exe`.
 

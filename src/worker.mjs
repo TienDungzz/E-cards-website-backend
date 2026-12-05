@@ -1,6 +1,6 @@
-import { loadConfig } from './config.mjs';
+import { loadConfig } from './config/index.mjs';
 import { createDatabase } from './infrastructure/database.mjs';
-import { createQueue, createWorker, dispatchOutbox } from './queue.mjs';
+import { createQueue, createWorker, dispatchOutbox } from './infrastructure/queue.mjs';
 
 let database;
 let producer;

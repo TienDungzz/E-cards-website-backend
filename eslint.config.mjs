@@ -40,5 +40,63 @@ export default [
       'eol-last': ['error', 'always'],
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }]
     }
+  },
+  {
+    files: ['src/config/**/*.mjs', 'src/infrastructure/**/*.mjs', 'src/gateways/**/*.mjs', 'src/utils/**/*.mjs'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{
+      group: ['**/routes/**', '**/controllers/**', '**/services/**', '**/repositories/**', '**/middlewares/**'],
+      message: 'Configuration, adapters and utilities must not import application layers.'
+    }] }] }
+  },
+  {
+    files: ['src/routes/**/*.mjs', 'src/controllers/**/*.mjs', 'src/services/**/*.mjs'],
+    rules: { 'no-restricted-syntax': ['error', {
+      selector: 'CallExpression[callee.type="MemberExpression"][callee.property.name=/^(query|transaction)$/]',
+      message: 'Keep SQL and transaction ownership in repositories; route/service code delegates to them.'
+    }] }
+  },
+  {
+    files: ['src/routes/**/*.mjs'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{
+        group: ['**/services/**', '**/repositories/**', '**/gateways/**', '**/infrastructure/**'],
+        message: 'Routes register validation, middleware and controllers; they do not construct persistence or use cases.'
+      }] }],
+      'no-restricted-syntax': ['error', {
+        selector: 'CallExpression[callee.type="MemberExpression"][callee.property.name=/^(query|transaction)$/]',
+        message: 'Routes must not access SQL or transactions.'
+      }, {
+        selector: 'CallExpression[callee.property.name=/^(get|post|put|patch|delete|head|options)$/] > :matches(ArrowFunctionExpression, FunctionExpression)',
+        message: 'HTTP handlers belong in controllers; routes attach named controller methods.'
+      }]
+    }
+  },
+  {
+    files: ['src/controllers/**/*.mjs'], ignores: ['src/controllers/index.mjs'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{
+      group: ['**/repositories/**', '**/infrastructure/**'],
+      message: 'Controllers receive use cases; dependency construction belongs to controllers/index.mjs.'
+    }] }] }
+  },
+  {
+    files: ['src/services/**/*.mjs', 'src/repositories/**/*.mjs', 'src/validation/**/*.mjs'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{
+      group: ['**/routes/**', '**/controllers/**', '**/middlewares/**'],
+      message: 'Business, persistence and validation layers must not depend on the HTTP boundary.'
+    }] }] }
+  },
+  {
+    files: ['src/repositories/**/*.mjs'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{
+      group: ['**/services/**', '**/routes/**', '**/controllers/**', '**/middlewares/**', '**/gateways/**'],
+      message: 'Repositories own SQL; accept pure policy/proof callbacks rather than importing services or providers.'
+    }] }] }
+  },
+  {
+    files: ['src/validation/**/*.mjs'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{
+      group: ['**/services/**', '**/repositories/**', '**/gateways/**', '**/infrastructure/**', '**/controllers/**', '**/middlewares/**', '**/routes/**'],
+      message: 'Validation defines schemas; it must not depend on use cases, persistence or HTTP handlers.'
+    }] }] }
   }
 ];

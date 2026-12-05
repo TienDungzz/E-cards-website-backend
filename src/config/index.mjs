@@ -1,4 +1,4 @@
-import { secretValue } from './infrastructure/secrets.mjs';
+import { secretValue } from '../infrastructure/secrets.mjs';
 
 function integer(value, fallback, name, max = 65535) {
   const result = value === undefined || value === '' ? fallback : Number(value);

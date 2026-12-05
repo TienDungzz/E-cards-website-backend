@@ -4,6 +4,7 @@ x-runtime: &runtime
     context: .
     target: runtime
   init: true
+  user: "${DOCKER_RUNTIME_UID:-1000}:${DOCKER_RUNTIME_GID:-1000}"
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]

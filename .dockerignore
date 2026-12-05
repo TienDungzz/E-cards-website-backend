@@ -6,6 +6,7 @@
 !eslint.config.mjs
 !project-standards.json
 !README.md
+!AGENTS.md
 !.editorconfig
 !.gitattributes
 !.gitignore
@@ -22,6 +23,7 @@
 !deploy/
 !deploy/**
 !compose.yaml
+!compose.dev.yaml
 !.github/
 !.github/workflows/
 !.github/workflows/check.yml

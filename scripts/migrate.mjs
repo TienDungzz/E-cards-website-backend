@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { loadConfig } from '../src/config.mjs';
+import { loadConfig } from '../src/config/index.mjs';
 import { createDatabase } from '../src/infrastructure/database.mjs';
 import { secretValue } from '../src/infrastructure/secrets.mjs';
 import { migrate, readMigrations } from '../src/infrastructure/migrations.mjs';

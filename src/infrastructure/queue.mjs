@@ -1,6 +1,6 @@
 import { Queue, Worker, UnrecoverableError } from 'bullmq';
-import { createRedis } from './infrastructure/redis.mjs';
-import { pendingJobs, processOutbox } from './infrastructure/outbox.mjs';
+import { createRedis } from './redis.mjs';
+import { pendingJobs, processOutbox } from './outbox.mjs';
 
 export const foundationHandlers = {
   async 'system.probe'(client, payload) {

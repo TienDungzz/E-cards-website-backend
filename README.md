@@ -17,18 +17,19 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Cài đặt và chạy
 
-Cần Node.js nhánh 22 từ 22.13 hoặc Node.js 24+.
+Cần Node.js nhánh 22 từ 22.13 hoặc Node.js 24+, Docker Desktop đang chạy Linux containers. Nếu chưa có `.env.dev`, sao chép `.env.example` thành `.env.dev`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Sao chép `.env.example` thành file cấu hình môi trường; không commit secret. PowerShell chặn npm.ps1 thì dùng `npm.cmd`.
+`npm run dev` khởi tạo credential nếu chưa có, build/chạy stack và giữ terminal với Compose Watch. Lưu src/ tự restart API/worker; thay package.json/package-lock.json tự rebuild. Ctrl+C hoặc npm run dev:stop dừng stack; npm run dev:logs xem log. Không commit secret. PowerShell chặn npm.ps1 thì dùng `npm.cmd`.
 
 | Môi trường | Lệnh | File env |
 | --- | --- | --- |
-| Local, watch | `npm run dev` | `.env` |
+| Local, Docker tự reload | `npm run dev` | `.env.dev` cho Compose |
+| Local, API Node trực tiếp/watch | `npm run dev:api` | `.env` |
 | Local, không watch | `npm run start:local` | `.env` |
 | Staging | `npm run start:staging` | `.env.staging` |
 | Production | `npm start` hoặc `npm run start:production` | `.env.production` |
@@ -45,7 +46,7 @@ npm run check:config
 npm run check
 ```
 
-`check` kiểm tra docs/cấu trúc/lint và độ đồng bộ schema tự sinh, chưa kiểm thử database/API nghiệp vụ. Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. Không cần build cho JavaScript chạy trực tiếp; có foundation tests bằng npm test, chưa có suite test nghiệp vụ.
+`check` chạy docs/cấu trúc/lint/schema và unit tests. Integration PostgreSQL/Redis/worker chạy riêng theo [Docker](docs/backend/docker.md). Cấu trúc theo lớp tại [backend README](docs/backend/README.md); [AGENTS.md](AGENTS.md) yêu cầu check trước khi báo hoàn thành. Thay đổi nền tảng dùng chung được merge vào main rồi tích hợp vào phase đang làm; auth phase 3 vẫn ở nhánh riêng.
 
 Tiến độ hiện tại: [quyết định giai đoạn 1](docs/product/phase-1-decisions.md), [ADR stack](docs/decisions/0001-backend-stack.md). Chưa bật checkout khi giá/provider chưa chốt.
 

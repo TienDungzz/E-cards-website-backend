@@ -2,13 +2,15 @@
 
 Chạy npm ci trước khi kiểm tra. Node.js nhánh 22 từ 22.13 hoặc 24+; dùng npm.cmd nếu PowerShell chặn npm.ps1.
 
+Trước khi báo hoàn thành chỉnh sửa, phải chạy check:config và check theo [AGENTS.md](../../AGENTS.md). Thay đổi database/queue cần thêm Docker integration suite. Phạm vi main hiện là nền tảng sau giai đoạn 2; bộ auth/MFA/email thuộc nhánh phase 3 riêng.
+
 | Lệnh | Phạm vi |
 | --- | --- |
 | npm run check:config | Schema cấu hình project-standards.json |
 | npm run check:docs | File bắt buộc và liên kết nội bộ |
 | npm run check:structure | Tooling và HTTP server đã có |
 | npm run check:schema | Kiểu FK đơn/cột/PK trong schema thiết kế và artifact tự sinh không lệch nguồn |
-| npm test | 21 foundation/infrastructure tests: HTTP inject/config và fake DB, không dùng .env thật |
+| npm test | Foundation/infrastructure/catalog tests: HTTP inject/config và fake DB, không dùng .env thật |
 | npm run audit:deps | Advisory scan qua npm registry, cần mạng; không thay security tests |
 | npm run lint | JavaScript ESM, format cơ bản và tối đa 60 dòng/hàm |
 | npm run check:quality | Chạy lint, schema và foundation tests |
@@ -23,7 +25,7 @@ Quy ước format nằm tại [.editorconfig](../../.editorconfig), [.gitattribu
 
 Các checker nhận --root, --config, --json; quality hỗ trợ --gate và structure hỗ trợ --scope. Bộ điều phối thực thi quality command khi có --run; npm run check đã bao gồm cờ này. Exit code 0 là không có lỗi trong phần đã chạy, 1 là lỗi kiểm tra, 2 là lỗi CLI/cấu hình.
 
-CI cần npm run check:config và npm run check. Hiện có 21 foundation/infrastructure tests, chưa có test nghiệp vụ/migration/PG-Redis integration/JWT/payment runtime; không khai báo lệnh test/build giả. JavaScript server chạy trực tiếp, không cần build. Khi có triển khai phải thêm test API/DB/security/provider và bằng chứng phù hợp trước phát hành.
+CI Docker build chạy check:config/check rồi integration PostgreSQL/Redis/outbox/worker và smoke/outage API. Chưa xác nhận CI remote xanh. JavaScript chạy trực tiếp; Docker build cài dependency và đóng gói runtime. Kết quả nền tảng dùng chung tại [shared refactor verification](../backend/shared-refactor-verification.md); auth/JWT/MFA/payment không được coi là hoàn thành trên main.
 
 ## Security gates chưa triển khai
 
