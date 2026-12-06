@@ -14,6 +14,8 @@ Cập nhật .env riêng: DATABASE_URL, CA path, REDIS_URL, RATE_LIMIT_KEY_SECRE
 
 Điền MIGRATION_DATABASE_URL bằng tài khoản migration riêng rồi chạy npm run db:migrate (local), db:migrate:staging hoặc db:migrate:production. Lệnh đọc env tương ứng; APP_ENV nên đặt đúng trong file env. Không tự chạy command này trên database production từ test hoặc server boot.
 
+Mã runtime dùng TypeScript theo [ADR 0006](../decisions/0006-typescript-runtime.md). Local db:migrate tự build; staging/production phải chạy npm run build trong CI/deploy trước khi gọi migration, API hoặc worker. Docker build tự compile vào dist/. Dev API/worker chạy tsx; Supervisor chạy artifact dist/.
+
 Runner giữ advisory lock và áp dụng toàn bộ file SQL pending trong một transaction. SHA-256/history ngăn sửa migration đã áp dụng. Có conflict với bảng đã tồn tại nhưng không có history thì dừng, không tự ghi đè/baseline. Review backup và SQL trước chạy; không có down tự động.
 
 ## API và worker

@@ -4,7 +4,7 @@ Ngày 2026-12-03, merge giai đoạn 1 vào main local và triển khai trên nh
 
 ## Kiến trúc module
 
-Catalog được chuyển sang `src/routes/catalog.mjs`, `src/controllers/catalog.mjs`, `src/validation/catalog.mjs`, `src/services/catalog.mjs` và `src/repositories/catalog.mjs` theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Repository vẫn dùng SQL cố định cho occasions/styles; kết quả và contract foundation không thay đổi. Kiểm chứng thay đổi dùng chung tại [shared refactor verification](shared-refactor-verification.md).
+Catalog được chuyển sang `src/routes/catalog.ts`, `src/controllers/catalog.ts`, `src/validation/catalog.ts`, `src/services/catalog.ts` và `src/repositories/catalog.ts` theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Repository vẫn dùng SQL cố định cho occasions/styles; kết quả và contract foundation không thay đổi. Kiểm chứng thay đổi dùng chung tại [shared refactor verification](shared-refactor-verification.md).
 
 GET `/api/v1/occasions` và `/api/v1/card-styles` đọc danh mục active đã seed, chỉ trả id/code/label_vi/label_en; query không hỗ trợ bị từ chối. Thiếu/lỗi DB trả 503 an toàn. Đây chưa phải API quản lý template, auth hoặc thương mại.
 

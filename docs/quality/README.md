@@ -10,11 +10,13 @@ Trước khi báo hoàn thành chỉnh sửa, phải chạy check:config và che
 | npm run check:docs | File bắt buộc và liên kết nội bộ |
 | npm run check:structure | Tooling và HTTP server đã có |
 | npm run check:schema | Kiểu FK đơn/cột/PK trong schema thiết kế và artifact tự sinh không lệch nguồn |
-| npm test | Foundation/infrastructure/catalog tests: HTTP inject/config và fake DB, không dùng .env thật |
+| npm test | Build rồi chạy foundation/infrastructure/catalog tests trên dist/: HTTP inject/config và fake DB, không dùng .env thật |
+| npm run typecheck | TypeScript strict cho toàn bộ src/, không sinh artifact |
+| npm run build | Compile src/ sang dist/, xóa output cũ và dừng khi có lỗi kiểu |
 | npm run audit:deps | Advisory scan qua npm registry, cần mạng; không thay security tests |
-| npm run lint | JavaScript ESM, format cơ bản và tối đa 60 dòng/hàm |
-| npm run check:quality | Chạy lint, schema và foundation tests |
-| npm run check | Docs, cấu trúc và lint/schema/test |
+| npm run lint | TypeScript/JavaScript ESM, ranh giới lớp, format và tối đa 60 dòng/hàm |
+| npm run check:quality | Chạy typecheck, lint, schema và foundation tests |
+| npm run check | Docs, cấu trúc và typecheck/lint/schema/build/test |
 | npm run check:static | Kiểm tra tĩnh, quality gate chưa thực thi |
 | npm run docs:generate | Sinh database.md, Mermaid và layouts.json từ schema.json |
 | npm run docs:images | Xuất PNG trên Windows bằng System.Drawing |
@@ -25,7 +27,7 @@ Quy ước format nằm tại [.editorconfig](../../.editorconfig), [.gitattribu
 
 Các checker nhận --root, --config, --json; quality hỗ trợ --gate và structure hỗ trợ --scope. Bộ điều phối thực thi quality command khi có --run; npm run check đã bao gồm cờ này. Exit code 0 là không có lỗi trong phần đã chạy, 1 là lỗi kiểm tra, 2 là lỗi CLI/cấu hình.
 
-CI Docker build chạy check:config/check rồi integration PostgreSQL/Redis/outbox/worker và smoke/outage API. Chưa xác nhận CI remote xanh. JavaScript chạy trực tiếp; Docker build cài dependency và đóng gói runtime. Kết quả nền tảng dùng chung tại [shared refactor verification](../backend/shared-refactor-verification.md); auth/JWT/MFA/payment không được coi là hoàn thành trên main.
+CI Docker build chạy check:config/check rồi integration PostgreSQL/Redis/outbox/worker và smoke/outage API. Chưa xác nhận CI remote xanh. Docker build compile TypeScript; runtime chỉ chứa dist/ và dependency production. scripts/ và test harness .mjs không thuộc phạm vi typecheck; test import artifact đã build. Kết quả chuyển đổi tại [TypeScript migration](../backend/typescript-migration.md); auth/JWT/MFA/payment không được coi là hoàn thành trên main.
 
 ## Security gates chưa triển khai
 
