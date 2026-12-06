@@ -3,8 +3,8 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { loadConfig } from '../src/config/index.mjs';
-import { secretValue } from '../src/infrastructure/secrets.mjs';
+import { loadConfig } from '../dist/config/index.js';
+import { secretValue } from '../dist/infrastructure/secrets.js';
 
 test('mounted secrets load without accepting ambiguous or missing credentials', t => {
   const directory = mkdtempSync(join(tmpdir(), 'ecards-secrets-'));

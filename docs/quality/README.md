@@ -10,12 +10,14 @@ Trước khi hoàn thành chỉnh sửa, bắt buộc chạy npm run check:confi
 | npm run check:docs | File bắt buộc và liên kết nội bộ |
 | npm run check:structure | Routes/controllers/validation/services/repositories/gateways/middlewares, config/infrastructure, tooling và Docker dev |
 | npm run check:schema | Kiểu FK đơn/cột/PK trong schema thiết kế và artifact tự sinh không lệch nguồn |
-| npm test | Unit/core/auth tests: HTTP inject/config, JWT/guards/crypto và fake DB, không dùng .env thật |
+| npm test | Build rồi chạy unit/core/auth tests trên dist/: HTTP inject/config, JWT/guards/crypto và fake DB, không dùng .env thật |
+| npm run typecheck | TypeScript strict cho toàn bộ src/, không sinh artifact |
+| npm run build | Xóa riêng dist/ cũ rồi compile; lỗi kiểu chặn sinh artifact |
 | npm run test:integration | PostgreSQL/Redis/auth/MFA/email/worker thật trong môi trường Docker test riêng |
 | npm run audit:deps | Advisory scan qua npm registry, cần mạng; không thay security tests |
-| npm run lint | JavaScript ESM, format, tối đa 60 dòng/hàm; chặn SQL trong route/controller/service và import sai ranh giới giữa các lớp |
-| npm run check:quality | Chạy lint, schema và foundation tests |
-| npm run check | Docs, cấu trúc và lint/schema/test |
+| npm run lint | TypeScript/JavaScript ESM, format, tối đa 60 dòng/hàm; chặn SQL trong route/controller/service và import sai ranh giới giữa các lớp |
+| npm run check:quality | Chạy typecheck, lint, schema và unit tests |
+| npm run check | Docs, cấu trúc và typecheck/lint/schema/build/test |
 | npm run check:static | Kiểm tra tĩnh, quality gate chưa thực thi |
 | npm run docs:generate | Sinh database.md, Mermaid và layouts.json từ schema.json |
 | npm run docs:images | Xuất PNG trên Windows bằng System.Drawing |

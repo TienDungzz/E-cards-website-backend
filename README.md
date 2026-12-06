@@ -46,7 +46,9 @@ npm run check:config
 npm run check
 ```
 
-`check` chạy docs/cấu trúc/lint, độ đồng bộ schema tự sinh và unit tests. Integration PostgreSQL/Redis/auth/worker chạy riêng trong Docker theo [hướng dẫn kiểm tra](docs/quality/README.md). Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. JavaScript chạy trực tiếp; Docker build cài dependency và đóng gói runtime. [Cấu trúc code](docs/backend/README.md) dùng các thư mục routes/controllers/validation/services/repositories/gateways/middlewares riêng theo yêu cầu chủ dự án.
+`check` chạy docs/cấu trúc/typecheck/lint, độ đồng bộ schema, build và unit tests trên dist/. Integration PostgreSQL/Redis/auth/worker chạy riêng trong Docker theo [hướng dẫn kiểm tra](docs/quality/README.md). Sửa `docs/product/schema.json` rồi chạy `npm run docs:generate`; Windows xuất lại PNG bằng `npm run docs:images`. Mã ứng dụng dùng TypeScript strict; dev chạy tsx, production chạy dist/ sau npm run build. [Cấu trúc code](docs/backend/README.md) dùng các thư mục routes/controllers/validation/services/repositories/gateways/middlewares riêng theo yêu cầu chủ dự án.
+
+Chạy npm run build trước các script staging/production, gồm cả worker và migration. npm run start:local tự build; npm run dev vẫn chạy toàn bộ Docker với tự reload. Chi tiết tại [chuyển đổi TypeScript](docs/backend/typescript-migration.md).
 
 Tiến độ hiện tại: [quyết định giai đoạn 1](docs/product/phase-1-decisions.md), [ADR stack](docs/decisions/0001-backend-stack.md). Chưa bật checkout khi giá/provider chưa chốt.
 

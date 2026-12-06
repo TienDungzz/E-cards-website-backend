@@ -6,7 +6,7 @@ Ngày 2026-12-03, merge giai đoạn 1 vào main local và triển khai trên nh
 
 ## Kiến trúc module
 
-Catalog hiện nằm tại `src/routes/catalog.mjs`, `src/controllers/catalog.mjs`, `src/validation/catalog.mjs`, `src/services/catalog.mjs` và `src/repositories/catalog.mjs` theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Routes gắn schema/middleware/controller, controller gọi service chọn projection công khai, repository dùng SQL cố định cho occasions/styles. Infrastructure chứa pool/TLS/transaction, Redis, migration và outbox.
+Catalog hiện nằm tại `src/routes/catalog.ts`, `src/controllers/catalog.ts`, `src/validation/catalog.ts`, `src/services/catalog.ts` và `src/repositories/catalog.ts` theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Routes gắn schema/middleware/controller, controller gọi service chọn projection công khai, repository dùng SQL cố định cho occasions/styles. Infrastructure chứa pool/TLS/transaction, Redis, migration và outbox.
 
 GET `/api/v1/occasions` và `/api/v1/card-styles` đọc danh mục active đã seed, chỉ trả id/code/label_vi/label_en; query không hỗ trợ bị từ chối. Thiếu/lỗi DB trả 503 an toàn. Đây chưa phải API quản lý template, auth hoặc thương mại.
 

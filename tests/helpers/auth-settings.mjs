@@ -1,5 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { sessionSettings } from '../../src/config/auth.mjs';
+import { sessionSettings } from '../../dist/config/auth.js';
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048,
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });

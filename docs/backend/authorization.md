@@ -1,6 +1,6 @@
 # Authorization và ownership — task 3.5
 
-Ngày 2026-12-04 bổ sung src/middlewares/authorization.mjs. Đây là guard/policy dùng chung; không phải API CRUD quản trị, thiệp hoặc media đã triển khai. Runtime đã có [WebAuthn login](webauthn-login.md) cho staff/admin có credential tin cậy; bootstrap/recovery đặc quyền chưa mở. Cấu trúc session/auth theo [backend README](README.md).
+Ngày 2026-12-04 bổ sung src/middlewares/authorization.ts. Đây là guard/policy dùng chung; không phải API CRUD quản trị, thiệp hoặc media đã triển khai. Runtime đã có [WebAuthn login](webauthn-login.md) cho staff/admin có credential tin cậy; bootstrap/recovery đặc quyền chưa mở. Cấu trúc session/auth theo [backend README](README.md).
 
 ## Guard cho routes
 

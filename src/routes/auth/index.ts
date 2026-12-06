@@ -1,0 +1,18 @@
+import type { FastifyInstance } from 'fastify';
+import type { createControllers } from '../../controllers/index.js';
+import type { createAuthGuards } from '../../middlewares/auth-guards.js';
+import { registerRegistrationRoutes } from './registration.js';
+import { registerPasswordResetRoutes } from './password-reset.js';
+import { registerSessionRoutes } from './sessions.js';
+import { registerRefreshRoutes } from './refresh.js';
+import { registerMfaLoginRoutes } from './mfa.js';
+import { registerEnrollmentRoutes } from './enrollment.js';
+
+export function registerAuthRoutes(app: FastifyInstance, controllers: ReturnType<typeof createControllers>, guards: ReturnType<typeof createAuthGuards>) {
+  registerRegistrationRoutes(app, controllers.registration, guards);
+  registerPasswordResetRoutes(app, controllers.passwordReset, guards);
+  registerSessionRoutes(app, controllers.sessions, guards);
+  registerRefreshRoutes(app, controllers.refresh, guards);
+  registerMfaLoginRoutes(app, controllers.mfa, guards);
+  registerEnrollmentRoutes(app, controllers.enrollment, guards);
+}

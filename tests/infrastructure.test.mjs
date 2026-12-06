@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildApp } from '../src/app.mjs';
-import { loadConfig } from '../src/config/index.mjs';
-import { memoryRateStore, redisRateStore } from '../src/middlewares/rate-limit.mjs';
-import { migrate, readMigrations } from '../src/infrastructure/migrations.mjs';
-import { enqueueOutbox, processOutbox } from '../src/infrastructure/outbox.mjs';
-import { dispatchOutbox } from '../src/infrastructure/queue.mjs';
+import { buildApp } from '../dist/app.js';
+import { loadConfig } from '../dist/config/index.js';
+import { memoryRateStore, redisRateStore } from '../dist/middlewares/rate-limit.js';
+import { migrate, readMigrations } from '../dist/infrastructure/migrations.js';
+import { enqueueOutbox, processOutbox } from '../dist/infrastructure/outbox.js';
+import { dispatchOutbox } from '../dist/infrastructure/queue.js';
 
 test('local rate fallback expires and refuses new identities at capacity', async () => {
   let now = 0;
@@ -58,6 +58,10 @@ test('Redis calls use a single Lua operation and reject offline connections', as
   assert.deepEqual(await store.consume('key', 10, 1000), { allowed: false, retryAfter: 1 });
   assert.equal(count, 1);
   await assert.rejects(redisRateStore({ status: 'reconnecting' }).consume('key', 1, 1));
+  for (const invalid of [null, 'invalid', [1], [1, 1, 'bad'], [1, 1, Infinity]]) {
+    const broken = redisRateStore({ status: 'ready', eval: async () => invalid });
+    await assert.rejects(broken.consume('key', 1, 1000), /Invalid Redis limiter response/);
+  }
 });
 
 test('Redis configuration rejects plaintext remote URLs and short secrets', () => {

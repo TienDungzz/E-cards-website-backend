@@ -15,7 +15,8 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 ## Định dạng và tên
 
 - UTF-8, LF, kết thúc file bằng một newline; không có trailing whitespace. Không format hoặc đọc file .env thật để xử lý tài liệu.
-- JavaScript ESM, hai dấu cách, single quote, semicolon; function tối đa 60 dòng theo lint.
+- Mã ứng dụng src/ dùng TypeScript strict, ESM/NodeNext; import tương đối ghi đuôi .js. Tooling/test harness dùng JavaScript ESM .mjs. Hai dấu cách, single quote, semicolon; function tối đa 60 dòng theo lint.
+- Không dùng any hoặc bỏ qua lỗi compiler để vượt typecheck. Dùng unknown và kiểm tra runtime cho dữ liệu bên ngoài; JSON Schema và kiểm tra quyền vẫn bắt buộc. dist/ là output build, không sửa tay hoặc commit.
 - JSON hai dấu cách. Markdown có một H1, heading theo nội dung; có dòng trống quanh bảng/list/code fence.
 - Tên file docs dùng kebab-case; bảng/cột và JSON API dùng snake_case. Code provider/GA giữ tên riêng tại adapter, không lan sang contract nội bộ.
 - Path API bắt đầu /api/v1; /health là liveness hiện có ngoài prefix. Tên path là hợp đồng, không đổi chỉ để khớp bảng DB.
@@ -43,7 +44,7 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 
 [Backend README](backend/README.md) là nguồn duy nhất cho cây thư mục hiện tại; [ADR 0005](decisions/0005-layered-backend-structure.md) ghi quyết định của chủ dự án. Routes, controllers, validation, services, repositories, gateways và middlewares là các thư mục riêng dưới src/. Trong mỗi lớp chia auth/catalog/email khi cần; không tạo lại cấu trúc src/modules/ song song.
 
-Routes chỉ gắn schema/middleware/controller, không chứa HTTP handler hoặc gọi service/repository trực tiếp. Controller xử lý request/response và gọi service; service xử lý nghiệp vụ; repository giữ SQL/transaction. Gateway gọi provider, middleware giữ các HTTP/security hooks. Config ở src/config, adapter kết nối/queue ở src/infrastructure, crypto/helper thuần ở src/utils. controllers/index.mjs ghép dependency rồi truyền use case vào controller handler.
+Routes chỉ gắn schema/middleware/controller, không chứa HTTP handler hoặc gọi service/repository trực tiếp. Controller xử lý request/response và gọi service; service xử lý nghiệp vụ; repository giữ SQL/transaction. Gateway gọi provider, middleware giữ các HTTP/security hooks. Config ở src/config, adapter kết nối/queue ở src/infrastructure, crypto/helper thuần ở src/utils. controllers/index.ts ghép dependency rồi truyền use case vào controller handler.
 
 Crypto/policy proof MFA được gọi qua callback thuần bên trong transaction có lock; repository không import ngược service, gateway I/O không chạy trong row-lock transaction. Lint kiểm tra các ranh giới đã nêu và structure checker kiểm tra đường dẫn bắt buộc. Thêm hoặc di chuyển file phải cập nhật imports, tests, checker config, Docker/entrypoint và tài liệu liên quan.
 

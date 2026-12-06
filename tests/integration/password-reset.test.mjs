@@ -3,10 +3,10 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { fixture } from './postgres.test.mjs';
 import { authSettings } from '../helpers/auth-settings.mjs';
-import { migrate, readMigrations } from '../../src/infrastructure/migrations.mjs';
-import { hashPassword, verifyPassword } from '../../src/utils/auth/passwords.mjs';
-import { deliverEmail } from '../../src/services/email.mjs';
-import { buildApp } from '../../src/app.mjs';
+import { migrate, readMigrations } from '../../dist/infrastructure/migrations.js';
+import { hashPassword, verifyPassword } from '../../dist/utils/auth/passwords.js';
+import { deliverEmail } from '../../dist/services/email.js';
+import { buildApp } from '../../dist/app.js';
 
 const oldPassword = 'correct horse battery staple';
 const newPassword = 'a new correct horse battery staple';

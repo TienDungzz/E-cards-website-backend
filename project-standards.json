@@ -72,7 +72,9 @@
       "docs/backend/passkey-enrollment.md",
       "docs/decisions/0005-layered-backend-structure.md",
       "AGENTS.md",
-      "docs/backend/shared-refactor-verification.md"
+      "docs/backend/shared-refactor-verification.md",
+      "docs/decisions/0006-typescript-runtime.md",
+      "docs/backend/typescript-migration.md"
     ],
     "scan": [
       "README.md",
@@ -148,6 +150,13 @@
             "start.mjs"
           ],
           "required": true
+        },
+        {
+          "name": "typescript-build",
+          "paths": [
+            "build.mjs"
+          ],
+          "required": true
         }
       ]
     },
@@ -159,202 +168,202 @@
         {
           "name": "http-server",
           "paths": [
-            "server.mjs"
+            "server.ts"
           ],
           "required": true
         },
         {
           "name": "app-and-config",
           "paths": [
-            "app.mjs",
-            "config/index.mjs",
-            "config/auth.mjs",
-            "config/email.mjs",
-            "config/webauthn.mjs"
+            "app.ts",
+            "config/index.ts",
+            "config/auth.ts",
+            "config/email.ts",
+            "config/webauthn.ts"
           ],
           "required": true
         },
         {
           "name": "database-adapter",
           "paths": [
-            "infrastructure/database.mjs"
+            "infrastructure/database.ts"
           ],
           "required": true
         },
         {
           "name": "redis-limiter",
           "paths": [
-            "middlewares/rate-limit.mjs"
+            "middlewares/rate-limit.ts"
           ],
           "required": true
         },
         {
           "name": "queue-worker",
           "paths": [
-            "infrastructure/queue.mjs",
-            "worker.mjs"
+            "infrastructure/queue.ts",
+            "worker.ts"
           ],
           "required": true
         },
         {
           "name": "catalog-module",
           "paths": [
-            "routes/catalog.mjs",
-            "validation/catalog.mjs",
-            "services/catalog.mjs",
-            "repositories/catalog.mjs"
+            "routes/catalog.ts",
+            "validation/catalog.ts",
+            "services/catalog.ts",
+            "repositories/catalog.ts"
           ],
           "required": true
         },
         {
           "name": "registration-and-email",
           "paths": [
-            "routes/auth/registration.mjs",
-            "validation/auth/registration.mjs",
-            "services/auth/registration.mjs",
-            "repositories/auth/registration.mjs",
-            "utils/auth/passwords.mjs",
-            "gateways/email.mjs",
-            "services/email.mjs",
-            "repositories/email.mjs",
-            "utils/auth/tokens.mjs"
+            "routes/auth/registration.ts",
+            "validation/auth/registration.ts",
+            "services/auth/registration.ts",
+            "repositories/auth/registration.ts",
+            "utils/auth/passwords.ts",
+            "gateways/email.ts",
+            "services/email.ts",
+            "repositories/email.ts",
+            "utils/auth/tokens.ts"
           ],
           "required": true
         },
         {
           "name": "jwt-session-auth",
           "paths": [
-            "utils/auth/jwt.mjs",
-            "config/auth.mjs",
-            "repositories/auth/sessions.mjs",
-            "routes/auth/sessions.mjs",
-            "repositories/auth/refresh.mjs",
-            "routes/auth/refresh.mjs"
+            "utils/auth/jwt.ts",
+            "config/auth.ts",
+            "repositories/auth/sessions.ts",
+            "routes/auth/sessions.ts",
+            "repositories/auth/refresh.ts",
+            "routes/auth/refresh.ts"
           ],
           "required": true
         },
         {
           "name": "authorization",
           "paths": [
-            "middlewares/authorization.mjs"
+            "middlewares/authorization.ts"
           ],
           "required": true
         },
         {
           "name": "passkey-enrollment",
           "paths": [
-            "routes/auth/enrollment.mjs",
-            "validation/auth/enrollment.mjs",
-            "services/auth/mfa/enrollment-options.mjs",
-            "services/auth/mfa/enrollment-verification.mjs",
-            "services/auth/mfa/enrollment-policy.mjs",
-            "repositories/auth/enrollment.mjs"
+            "routes/auth/enrollment.ts",
+            "validation/auth/enrollment.ts",
+            "services/auth/mfa/enrollment-options.ts",
+            "services/auth/mfa/enrollment-verification.ts",
+            "services/auth/mfa/enrollment-policy.ts",
+            "repositories/auth/enrollment.ts"
           ],
           "required": true
         },
         {
           "name": "webauthn-login",
           "paths": [
-            "services/auth/mfa/login.mjs",
-            "validation/auth/mfa.mjs",
-            "config/webauthn.mjs",
-            "routes/auth/mfa.mjs",
-            "repositories/auth/mfa.mjs",
-            "services/auth/mfa/proof.mjs"
+            "services/auth/mfa/login.ts",
+            "validation/auth/mfa.ts",
+            "config/webauthn.ts",
+            "routes/auth/mfa.ts",
+            "repositories/auth/mfa.ts",
+            "services/auth/mfa/proof.ts"
           ],
           "required": true
         },
         {
           "name": "auth-composition-and-password-reset",
           "paths": [
-            "routes/auth/index.mjs",
-            "routes/auth/password-reset.mjs",
-            "validation/auth/password-reset.mjs",
-            "services/auth/password-reset.mjs",
-            "repositories/auth/password-reset.mjs"
+            "routes/auth/index.ts",
+            "routes/auth/password-reset.ts",
+            "validation/auth/password-reset.ts",
+            "services/auth/password-reset.ts",
+            "repositories/auth/password-reset.ts"
           ],
           "required": true
         },
         {
           "name": "route-layer",
           "paths": [
-            "routes/index.mjs",
-            "routes/health.mjs",
-            "routes/catalog.mjs",
-            "routes/auth/index.mjs"
+            "routes/index.ts",
+            "routes/health.ts",
+            "routes/catalog.ts",
+            "routes/auth/index.ts"
           ],
           "required": true
         },
         {
           "name": "controller-layer",
           "paths": [
-            "controllers/index.mjs",
-            "controllers/health.mjs",
-            "controllers/catalog.mjs",
-            "controllers/auth/registration.mjs",
-            "controllers/auth/sessions.mjs",
-            "controllers/auth/refresh.mjs",
-            "controllers/auth/password-reset.mjs",
-            "controllers/auth/mfa.mjs",
-            "controllers/auth/enrollment.mjs"
+            "controllers/index.ts",
+            "controllers/health.ts",
+            "controllers/catalog.ts",
+            "controllers/auth/registration.ts",
+            "controllers/auth/sessions.ts",
+            "controllers/auth/refresh.ts",
+            "controllers/auth/password-reset.ts",
+            "controllers/auth/mfa.ts",
+            "controllers/auth/enrollment.ts"
           ],
           "required": true
         },
         {
           "name": "validation-layer",
           "paths": [
-            "validation/catalog.mjs",
-            "validation/auth/registration.mjs",
-            "validation/auth/sessions.mjs",
-            "validation/auth/password-reset.mjs",
-            "validation/auth/mfa.mjs",
-            "validation/auth/enrollment.mjs"
+            "validation/catalog.ts",
+            "validation/auth/registration.ts",
+            "validation/auth/sessions.ts",
+            "validation/auth/password-reset.ts",
+            "validation/auth/mfa.ts",
+            "validation/auth/enrollment.ts"
           ],
           "required": true
         },
         {
           "name": "service-layer",
           "paths": [
-            "services/catalog.mjs",
-            "services/email.mjs",
-            "services/auth/registration.mjs",
-            "services/auth/sessions.mjs",
-            "services/auth/refresh.mjs",
-            "services/auth/password-reset.mjs",
-            "services/auth/mfa/login.mjs"
+            "services/catalog.ts",
+            "services/email.ts",
+            "services/auth/registration.ts",
+            "services/auth/sessions.ts",
+            "services/auth/refresh.ts",
+            "services/auth/password-reset.ts",
+            "services/auth/mfa/login.ts"
           ],
           "required": true
         },
         {
           "name": "repository-layer",
           "paths": [
-            "repositories/catalog.mjs",
-            "repositories/email.mjs",
-            "repositories/auth/registration.mjs",
-            "repositories/auth/sessions.mjs",
-            "repositories/auth/refresh.mjs",
-            "repositories/auth/password-reset.mjs",
-            "repositories/auth/mfa.mjs",
-            "repositories/auth/enrollment.mjs"
+            "repositories/catalog.ts",
+            "repositories/email.ts",
+            "repositories/auth/registration.ts",
+            "repositories/auth/sessions.ts",
+            "repositories/auth/refresh.ts",
+            "repositories/auth/password-reset.ts",
+            "repositories/auth/mfa.ts",
+            "repositories/auth/enrollment.ts"
           ],
           "required": true
         },
         {
           "name": "gateway-layer",
           "paths": [
-            "gateways/email.mjs"
+            "gateways/email.ts"
           ],
           "required": true
         },
         {
           "name": "middleware-layer",
           "paths": [
-            "middlewares/auth-guards.mjs",
-            "middlewares/auth-http.mjs",
-            "middlewares/authorization.mjs",
-            "middlewares/error-handler.mjs",
-            "middlewares/rate-limit.mjs",
-            "middlewares/security-headers.mjs"
+            "middlewares/auth-guards.ts",
+            "middlewares/auth-http.ts",
+            "middlewares/authorization.ts",
+            "middlewares/error-handler.ts",
+            "middlewares/rate-limit.ts",
+            "middlewares/security-headers.ts"
           ],
           "required": true
         }
@@ -398,6 +407,27 @@
           "required": true
         }
       ]
+    },
+    {
+      "name": "typescript-configuration",
+      "enabled": true,
+      "root": ".",
+      "components": [
+        {
+          "name": "compiler",
+          "paths": [
+            "tsconfig.json"
+          ],
+          "required": true
+        },
+        {
+          "name": "production-build",
+          "paths": [
+            "tsconfig.build.json"
+          ],
+          "required": true
+        }
+      ]
     }
   ],
   "code": {
@@ -405,6 +435,7 @@
   },
   "quality": {
     "required": [
+      "typecheck",
       "lint",
       "schema",
       "test"
@@ -412,7 +443,8 @@
     "commands": {
       "lint": "npm run lint",
       "schema": "npm run check:schema",
-      "test": "npm test"
+      "test": "npm test",
+      "typecheck": "npm run typecheck"
     }
   }
 }

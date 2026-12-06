@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { hashPassword, verifyPassword } from '../src/utils/auth/passwords.mjs';
-import { sealPayload, openPayload } from '../src/utils/email-payload.mjs';
-import { createEmailGateway } from '../src/gateways/email.mjs';
-import { loadConfig } from '../src/config/index.mjs';
-import { buildApp } from '../src/app.mjs';
+import { hashPassword, verifyPassword } from '../dist/utils/auth/passwords.js';
+import { sealPayload, openPayload } from '../dist/utils/email-payload.js';
+import { createEmailGateway } from '../dist/gateways/email.js';
+import { loadConfig } from '../dist/config/index.js';
+import { buildApp } from '../dist/app.js';
 
 test('password hashes use salted bounded scrypt and verify without plaintext persistence', async () => {
   const password = 'correct horse battery staple';

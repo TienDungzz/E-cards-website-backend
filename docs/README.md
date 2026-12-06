@@ -12,6 +12,7 @@ Runtime có API catalog/auth/session/MFA, migration và PostgreSQL/Redis/worker 
 | [API](product/api.md) | Danh sách endpoint chuẩn |
 | [Sơ đồ ảnh](product/diagrams/README.md) | PNG và nguồn Mermaid được sinh đồng bộ |
 | [Backend](backend/README.md) | Phân chia trách nhiệm và tích hợp |
+| [TypeScript](backend/typescript-migration.md) | Dev/build, kiểm tra kiểu và tích hợp phase 3 |
 | [Lưu trữ](backend/storage.md) | PostgreSQL Docker và Cloudinary |
 | [Bảo mật](security/README.md) | Quy chuẩn tham chiếu, không thay test thực tế |
 | [Chịu tải](backend/reliability.md) | Policy và kiểm chứng vận hành |

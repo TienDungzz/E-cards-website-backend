@@ -10,7 +10,7 @@ Cần Node.js nhánh 22 từ 22.13 hoặc 24+. Chạy npm ci tại thư mục ba
 | Staging | npm run start:staging | .env.staging | production |
 | Production | npm start hoặc npm run start:production | .env.production | production |
 
-Local mặc định chạy toàn bộ stack Docker bằng npm run dev: predev khởi tạo credential nếu chưa có, Compose build/chạy PostgreSQL, Redis, migration, API và worker rồi giữ terminal với Watch. Cần Docker Desktop/Linux containers hỗ trợ Watch action restart và file .env.dev; nếu chưa có thì sao chép .env.example thành .env.dev. Lưu code trong src/ tự restart API/worker; thay package.json/package-lock.json tự rebuild. Ctrl+C dừng stack; cũng có thể dùng npm run dev:stop ở terminal khác. Xem log bằng npm run dev:logs. Chi tiết tại [Docker local](backend/docker.md).
+Local mặc định chạy toàn bộ stack Docker bằng npm run dev: predev khởi tạo credential nếu chưa có, Compose build/chạy PostgreSQL, Redis, migration, API và worker rồi giữ terminal với Watch. Cần Docker Desktop/Linux containers hỗ trợ Watch action restart và file .env.dev; nếu chưa có thì sao chép .env.example thành .env.dev. Lưu code trong src/ tự restart API/worker; thay package.json/package-lock.json ho?c tsconfig tự rebuild. Ctrl+C dừng stack; cũng có thể dùng npm run dev:stop ở terminal khác. Xem log bằng npm run dev:logs. Chi tiết tại [Docker local](backend/docker.md).
 
 Nếu chạy Node trực tiếp, npm run dev:api đọc .env và tự khởi động lại khi mã thay đổi; npm run start:local chạy không watch. Cần DB/Redis và CA truy cập được từ máy host; PostgreSQL/Redis của Compose hiện không publish cổng. Staging và production chạy không watch. Server mặc định APP_ENV=local và NODE_ENV=development nếu chưa được cấu hình; launcher staging/production đặt APP_ENV theo môi trường và NODE_ENV=production. Không cần cài cross-env hoặc nodemon.
 
@@ -22,7 +22,7 @@ Fastify server có GET /health trả 200 liveness. GET /ready thực hiện SELE
 
 ## Kiểm tra
 
-Chạy npm run check:config và npm run check để kiểm tra cấu hình, tài liệu, cấu trúc và lint. JavaScript chạy trực tiếp bằng Node, chưa cần bước build. Khi triển khai dịch vụ thật, thêm migration, kiểm thử API và kiểm tra readiness của dependency.
+Chạy npm run check:config và npm run check để kiểm tra cấu hình, tài liệu, cấu trúc, TypeScript strict, lint, build và unit tests. npm run build compile toàn bộ src/ sang dist/ và dừng khi có lỗi kiểu. npm test và test:integration tự build, sau đó kiểm thử dist/. Chạy build trong CI/deploy trước API, worker và migration staging/production; local start:local và db:migrate tự build. Docker build tự compile; dev API/worker dùng tsx. Xem [TypeScript migration](backend/typescript-migration.md).
 
 Xem [API](backend/api.md), [kiến trúc](backend/README.md) và [lưu trữ](backend/storage.md).
 

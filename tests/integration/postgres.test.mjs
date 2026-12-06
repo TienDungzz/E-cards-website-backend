@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
-import { loadConfig } from '../../src/config/index.mjs';
-import { createDatabase } from '../../src/infrastructure/database.mjs';
-import { migrate, readMigrations } from '../../src/infrastructure/migrations.mjs';
-import { enqueueOutbox, processOutbox } from '../../src/infrastructure/outbox.mjs';
-import { createQueue, createWorker, dispatchOutbox } from '../../src/infrastructure/queue.mjs';
-import { createRedis } from '../../src/infrastructure/redis.mjs';
-import { buildApp } from '../../src/app.mjs';
+import { loadConfig } from '../../dist/config/index.js';
+import { createDatabase } from '../../dist/infrastructure/database.js';
+import { migrate, readMigrations } from '../../dist/infrastructure/migrations.js';
+import { enqueueOutbox, processOutbox } from '../../dist/infrastructure/outbox.js';
+import { createQueue, createWorker, dispatchOutbox } from '../../dist/infrastructure/queue.js';
+import { createRedis } from '../../dist/infrastructure/redis.js';
+import { buildApp } from '../../dist/app.js';
 
 export async function fixture(t) {
   const config = loadConfig({ ...process.env, APP_ENV: 'test', REDIS_URL: process.env.REDIS_TEST_URL,

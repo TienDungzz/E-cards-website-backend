@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { SignJWT } from 'jose';
 import { authSettings, authEnv } from './helpers/auth-settings.mjs';
-import { sessionSettings } from '../src/config/auth.mjs';
-import { jwtCodec } from '../src/utils/auth/jwt.mjs';
-import { buildApp } from '../src/app.mjs';
-import { loadConfig } from '../src/config/index.mjs';
+import { sessionSettings } from '../dist/config/auth.js';
+import { jwtCodec } from '../dist/utils/auth/jwt.js';
+import { buildApp } from '../dist/app.js';
+import { loadConfig } from '../dist/config/index.js';
 
 test('JWT validates signature algorithm issuer audience lifetime type kid and ID claims', async () => {
   const codec = jwtCodec(authSettings);

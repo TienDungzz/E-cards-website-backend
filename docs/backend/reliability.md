@@ -17,11 +17,11 @@ Cây thư mục runtime hiện tại được quản lý tại [backend README](
 | Trách nhiệm | Vị trí hiện tại |
 | --- | --- |
 | Auth/session/MFA | src/routes/auth, src/controllers/auth, src/services/auth, src/repositories/auth; hooks ở src/middlewares |
-| Rate limit và failure policy | src/middlewares/rate-limit.mjs |
-| Pool/TLS/deadline | src/infrastructure/database.mjs, redis.mjs; src/config |
-| Queue/outbox/consumer | src/infrastructure/queue.mjs, outbox.mjs; src/worker.mjs |
-| Provider email | src/gateways/email.mjs; src/services/email.mjs và src/repositories/email.mjs |
-| Liveness/readiness và lỗi an toàn | src/routes/health.mjs, src/controllers/health.mjs, src/middlewares/error-handler.mjs |
+| Rate limit và failure policy | src/middlewares/rate-limit.ts |
+| Pool/TLS/deadline | src/infrastructure/database.ts, redis.ts; src/config |
+| Queue/outbox/consumer | src/infrastructure/queue.ts, outbox.ts; src/worker.ts |
+| Provider email | src/gateways/email.ts; src/services/email.ts và src/repositories/email.ts |
+| Liveness/readiness và lỗi an toàn | src/routes/health.ts, src/controllers/health.ts, src/middlewares/error-handler.ts |
 | Kiểm chứng service/security | tests/integration và tests/*.test.mjs |
 | Docker/Supervisor | compose.yaml, compose.dev.yaml và deploy/ |
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { webauthnSettings } from '../src/config/webauthn.mjs';
+import { webauthnSettings } from '../dist/config/webauthn.js';
 
 test('WebAuthn uses an explicit RP and only matching trusted origins', () => {
   assert.equal(webauthnSettings({}, ['http://localhost:5173']).enabled, false);

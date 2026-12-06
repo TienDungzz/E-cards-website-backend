@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url';
-import { loadConfig } from '../src/config/index.mjs';
-import { createDatabase } from '../src/infrastructure/database.mjs';
-import { secretValue } from '../src/infrastructure/secrets.mjs';
-import { migrate, readMigrations } from '../src/infrastructure/migrations.mjs';
+import { loadConfig } from '../dist/config/index.js';
+import { createDatabase } from '../dist/infrastructure/database.js';
+import { secretValue } from '../dist/infrastructure/secrets.js';
+import { migrate, readMigrations } from '../dist/infrastructure/migrations.js';
 
 let database;
 try {

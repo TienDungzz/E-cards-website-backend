@@ -36,13 +36,13 @@ npm run dev:stop
 docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml start
 ```
 
-Build target `test` chạy kiểm tra config, docs, lint, schema và unit tests. Container `test` chạy PostgreSQL/Redis/worker integration: tạo database test riêng rồi dọn và kiểm thử Redis thật với 100 request đồng thời. Migration là container chạy một lần trước API/worker; chỉ áp dụng SQL nền tảng hiện có lên database `ecards_local`. Chạy lại migration không áp dụng trùng file đã lưu checksum. Xem [bằng chứng giai đoạn 2](phase-2-verification.md).
+Build target `test` chạy kiểm tra config, docs, typecheck, lint, schema, build và unit tests. Container `test` chạy PostgreSQL/Redis/worker integration: tạo database test riêng rồi dọn và kiểm thử Redis thật với 100 request đồng thời. Migration là container chạy một lần trước API/worker; chỉ áp dụng SQL nền tảng hiện có lên database `ecards_local`. Chạy lại migration không áp dụng trùng file đã lưu checksum. Xem [bằng chứng giai đoạn 2](phase-2-verification.md).
 
 Lệnh `start` chỉ bật lại container, không mở watcher; dùng `npm run dev` khi cần tự reload. Nếu muốn toàn bộ stack chạy nền không watch, dùng `docker compose --env-file .env.dev up -d --build --wait` với compose.yaml riêng.
 
 ## Bảo mật và phạm vi
 
-Image runtime chỉ chứa dependency production và mã chạy cần thiết, chạy user `node`, filesystem chỉ đọc, bỏ Linux capabilities. Build context loại trừ `.env`, private key, `ca.pem`, `.git` và credential local. Secret được mount từ file, không đưa vào image hoặc biến môi trường chứa giá trị secret.
+Target build dùng tsc compile src/ sang dist/. Image runtime chỉ chứa dependency production và artifact dist/, chạy dist/server.js hoặc dist/worker.js, không chứa src/, TypeScript hoặc tsx. Target development giữ dependency dev và chạy node --import tsx với source .ts, cache trong /tmp; thay tsconfig cũng kích hoạt Compose Watch rebuild. Cả hai dùng user node, filesystem chỉ đọc và bỏ Linux capabilities. Build context loại trừ .env, private key, ca.pem, .git, dist/ trên host và credential local. Secret được mount từ file, không đưa vào image hoặc biến môi trường chứa giá trị secret. Xem [TypeScript migration](typescript-migration.md).
 
 PostgreSQL và Redis dùng chứng chỉ local được tạo trong volume; client xác thực CA và hostname. CA private key bị xóa sau khi ký. Chứng chỉ local có hạn 365 ngày; cần cấp lại đồng bộ các volume certificate khi hết hạn, giữ nguyên volume dữ liệu. Cấu hình này không phải triển khai production: tài khoản PostgreSQL bootstrap có quyền cao và Redis không bật ACL; chúng chỉ dùng trong mạng local Docker không publish cổng. PostgreSQL Docker production cần backup ngoài máy chủ, Redis có auth/TLS và tài khoản database runtime/migration riêng.
 

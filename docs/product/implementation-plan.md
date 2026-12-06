@@ -2,6 +2,8 @@
 
 Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /health và /ready, script local/staging/production, stack Docker local, migration/worker nền tảng và docs/schema checker. Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
 
+Chuyển TypeScript được tách thành nhánh chore/typescript-migration từ main, sau đó tích hợp main vào phase 3 theo workflow. Auth/JWT/MFA/email được chuyển tiếp trên nhánh phase 3; không tăng số task sản phẩm chỉ vì đổi ngôn ngữ. Xem [ADR 0006](../decisions/0006-typescript-runtime.md) và [báo cáo kiểm chứng](../backend/typescript-migration.md).
+
 ## Cách theo dõi
 
 - Đánh dấu [x] chỉ khi có mã/cấu hình và bằng chứng kiểm thử đáp ứng tiêu chí; tài liệu đã có không đồng nghĩa module đã triển khai.
@@ -204,12 +206,12 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 1.6 | Hoàn thành | Chủ dự án/Codex | — | [Retention/backup/recovery](retention-backup-recovery.md) | Policy đã chốt; triển khai và kiểm thử ở giai đoạn 3/5/9; refund một phần giữ tắt |
 | 1.7 | Hoàn thành | Codex | — | [Scope](phase-1-decisions.md) | Tách bắt buộc/hoãn, không giả provider success |
 | 2.1 | Hoàn thành | Codex | — | src/routes, src/controllers, src/validation, src/services, src/repositories, src/infrastructure | Hai API danh mục active; cấu trúc theo lớp ở ADR 0005 |
-| 2.2 | Hoàn thành | Codex | — | src/config/index.mjs, npm test | Validate env, không echo secret |
-| 2.3 | Hoàn thành | Codex | — | src/infrastructure/database.mjs | TLS/rollback/transaction timeout thật; pool phục hồi; quyền production còn ở release gates |
+| 2.2 | Hoàn thành | Codex | — | src/config/index.ts, npm test | Validate env, không echo secret |
+| 2.3 | Hoàn thành | Codex | — | src/infrastructure/database.ts | TLS/rollback/transaction timeout thật; pool phục hồi; quyền production còn ở release gates |
 | 2.4 | Hoàn thành | Codex | — | migrations/001_foundation.sql, integration test | Database test riêng; migration đồng thời, replay, drift và rollback SQL lỗi đạt |
-| 2.6 | Hoàn thành | Codex | — | src/middlewares/rate-limit.mjs | Redis atomic test và nhóm auth/write/webhook; per-user ở giai đoạn 3 |
-| 2.7 | Hoàn thành | Codex | — | src/infrastructure/queue.mjs, src/worker.mjs | Test mất queue job/replay completed; SIGTERM Docker exit 0; chưa có handler provider |
-| 2.5 | Hoàn thành | Codex | — | src/middlewares/error-handler.mjs, npm test | Envelope/request ID và log không lộ dữ liệu |
+| 2.6 | Hoàn thành | Codex | — | src/middlewares/rate-limit.ts | Redis atomic test và nhóm auth/write/webhook; per-user ở giai đoạn 3 |
+| 2.7 | Hoàn thành | Codex | — | src/infrastructure/queue.ts, src/worker.ts | Test mất queue job/replay completed; SIGTERM Docker exit 0; chưa có handler provider |
+| 2.5 | Hoàn thành | Codex | — | src/middlewares/error-handler.ts, npm test | Envelope/request ID và log không lộ dữ liệu |
 | 2.8 | Hoàn thành | Codex | — | npm test, test:integration, CI workflow | PostgreSQL/Redis/worker integration đạt; workflow cấu hình, chưa chạy remote |
 | 2.9 | Hoàn thành | Codex | — | GET /ready, GET /health | Redis stop: ready=503/health=200; restart ready=200; lỗi kết nối DB test đạt |
 | 3.1 | Hoàn thành (dev) | Codex | — | [Auth runtime](../backend/phase-3-authentication.md) | Register/verify, encrypted intent, worker external gateway, token replay/expiry và backoff; SendGrid thật chờ cấu hình |

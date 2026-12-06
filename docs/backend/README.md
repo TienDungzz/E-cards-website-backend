@@ -8,34 +8,36 @@
 
 Đây là cấu trúc theo lớp đã được chủ dự án chọn, theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Routes, controllers, validation, services, repositories, gateways và middlewares là các thư mục riêng; trong mỗi lớp chia auth/catalog/email khi cần.
 
+Toàn bộ mã ứng dụng dùng TypeScript strict và ESM/NodeNext theo [ADR 0006](../decisions/0006-typescript-runtime.md). Import tương đối ghi đuôi .js; npm run build xuất dist/ cho production, dev chạy tsx. types.ts và types/ khai báo contract config, auth, email và các Fastify decorations; JSON Schema/kiểm tra quyền vẫn thực thi tại runtime. Xem [phạm vi và kiểm chứng](typescript-migration.md).
+
 ```text
 src/
-├── app.mjs                      # Ghép dependency, middleware và routes
-├── server.mjs                   # Khởi động/dừng HTTP process
-├── worker.mjs                   # Khởi động/dừng worker process
+├── app.ts                      # Ghép dependency, middleware và routes
+├── server.ts                   # Khởi động/dừng HTTP process
+├── worker.ts                   # Khởi động/dừng worker process
 ├── routes/                      # Method/path, schema, middleware, controller
-│   ├── index.mjs                # Đăng ký routes toàn ứng dụng
-│   ├── health.mjs
-│   ├── catalog.mjs
+│   ├── index.ts                # Đăng ký routes toàn ứng dụng
+│   ├── health.ts
+│   ├── catalog.ts
 │   └── auth/                    # Registration, sessions, refresh, reset, MFA
 ├── controllers/                 # Nhận request, gọi service, trả response
-│   ├── index.mjs                # Tạo dependency và ghép controller
-│   ├── health.mjs
-│   ├── catalog.mjs
+│   ├── index.ts                # Tạo dependency và ghép controller
+│   ├── health.ts
+│   ├── catalog.ts
 │   └── auth/
 ├── validation/                  # JSON Schema request
-│   ├── catalog.mjs
+│   ├── catalog.ts
 │   └── auth/
 ├── services/                    # Nghiệp vụ và điều phối use case
-│   ├── catalog.mjs
-│   ├── email.mjs
+│   ├── catalog.ts
+│   ├── email.ts
 │   └── auth/                    # Có mfa/ cho proof/options/verification
 ├── repositories/                # SQL, transaction, lock và persistence
-│   ├── catalog.mjs
-│   ├── email.mjs
+│   ├── catalog.ts
+│   ├── email.ts
 │   └── auth/
 ├── gateways/
-│   └── email.mjs                # Contract gửi email, adapter SendGrid
+│   └── email.ts                # Contract gửi email, adapter SendGrid
 ├── middlewares/                 # Auth, authorization, CSRF/CORS, rate limit,
 │                                # error handler và security headers
 ├── config/                      # Tổng hợp/validate env, email, JWT, WebAuthn
@@ -58,7 +60,7 @@ Ngoài `src/`: `migrations/` giữ SQL đã áp dụng bất biến; `tests/` gi
 | gateways | Tích hợp dịch vụ ngoài qua contract nội bộ |
 | middlewares | Xác thực, phân quyền, CORS/CSRF, request ID/headers, lỗi và giới hạn request |
 
-Các lớp hỗ trợ gồm config (đọc/validate env), infrastructure (kết nối/queue/outbox/migration/secrets) và utils (crypto/helper thuần). app.mjs và controllers/index.mjs ghép dependency; controller handler nhận use case, không query SQL hoặc tự tạo database client.
+Các lớp hỗ trợ gồm config (đọc/validate env), infrastructure (kết nối/queue/outbox/migration/secrets) và utils (crypto/helper thuần). app.ts và controllers/index.ts ghép dependency; controller handler nhận use case, không query SQL hoặc tự tạo database client.
 
 Luồng HTTP: server → app → routes gắn middleware/validation → controllers → services → repositories/gateways. Luồng nền: worker → queue adapter → email service → repository/gateway. Email gọi provider ngoài transaction giữ row lock; trạng thái/lease được claim và finalize riêng.
 

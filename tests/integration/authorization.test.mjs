@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import { SignJWT } from 'jose';
 import { fixture } from './postgres.test.mjs';
 import { authSettings } from '../helpers/auth-settings.mjs';
-import { buildApp } from '../../src/app.mjs';
-import { hashPassword } from '../../src/utils/auth/passwords.mjs';
-import { migrate, readMigrations } from '../../src/infrastructure/migrations.mjs';
+import { buildApp } from '../../dist/app.js';
+import { hashPassword } from '../../dist/utils/auth/passwords.js';
+import { migrate, readMigrations } from '../../dist/infrastructure/migrations.js';
 
 const password = 'correct horse battery staple';
 

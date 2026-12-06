@@ -10,7 +10,7 @@ Chủ dự án chọn cấu trúc theo lớp. Routes gắn schema/middleware và
 
 Nền tảng hiện có catalog và health/readiness nên triển khai routes/controllers/validation/services/repositories/middlewares tương ứng. Gateway provider sẽ thêm khi có chức năng thực tế; không tạo folder rỗng. Config, infrastructure và utils là các lớp hỗ trợ khi cần. Cây thư mục tại [backend README](../backend/README.md).
 
-Controller handler nhận use case. controllers/index.mjs ghép service/repository; app.mjs ghép middleware/routes và lifecycle. Lint chặn SQL trong routes/controllers/services, chặn import ngược vào lớp HTTP và chặn routes gọi persistence/use case trực tiếp. Structure checker yêu cầu đường dẫn của các phần đã triển khai.
+Controller handler nhận use case. controllers/index.ts ghép service/repository; app.ts ghép middleware/routes và lifecycle. Lint chặn SQL trong routes/controllers/services, chặn import ngược vào lớp HTTP và chặn routes gọi persistence/use case trực tiếp. Structure checker yêu cầu đường dẫn của các phần đã triển khai.
 
 ## Ranh giới nhánh
 
