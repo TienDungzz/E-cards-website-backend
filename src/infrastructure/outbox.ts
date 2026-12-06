@@ -1,19 +1,20 @@
+import type { QueryClient, OutboxInput, Database, OutboxRow, OutboxHandlers } from '../types.js';
 import { randomUUID } from 'node:crypto';
 
-export async function enqueueOutbox(client, { type, aggregateId, deduplicationKey, payload = {} }) {
-  const result = await client.query(`INSERT INTO public.outbox_jobs
+export async function enqueueOutbox(client: QueryClient, { type, aggregateId, deduplicationKey, payload = {} }: OutboxInput) {
+  const result = await client.query<{ id: string }>(`INSERT INTO public.outbox_jobs
     (id, type, aggregate_id, deduplication_key, safe_payload) VALUES ($1, $2, $3, $4, $5)
     ON CONFLICT (deduplication_key) DO NOTHING RETURNING id`, [randomUUID(), type, aggregateId, deduplicationKey, payload]);
   if (result.rows[0]) return result.rows[0].id;
-  const previous = await client.query(`SELECT id FROM public.outbox_jobs
+  const previous = await client.query<{ id: string }>(`SELECT id FROM public.outbox_jobs
     WHERE deduplication_key=$1 AND type=$2 AND aggregate_id=$3 AND safe_payload=$4::jsonb`, [deduplicationKey, type, aggregateId, payload]);
   if (!previous.rows[0]) throw new Error('Outbox idempotency key conflicts with another payload.');
   return previous.rows[0].id;
 }
 
-export async function pendingJobs(database, supportedTypes) {
+export async function pendingJobs(database: Database, supportedTypes: readonly string[]) {
   return database.transaction(async client => {
-    const result = await client.query(`SELECT id FROM public.outbox_jobs WHERE type = ANY($1::text[])
+    const result = await client.query<{ id: string }>(`SELECT id FROM public.outbox_jobs WHERE type = ANY($1::text[])
       AND status IN ('pending', 'running') AND available_at <= clock_timestamp()
       AND (locked_until IS NULL OR locked_until < clock_timestamp())
       ORDER BY created_at, id FOR UPDATE SKIP LOCKED LIMIT 10`, [supportedTypes]);
@@ -24,9 +25,9 @@ export async function pendingJobs(database, supportedTypes) {
   });
 }
 
-export async function processOutbox(database, id, handlers) {
+export async function processOutbox(database: Database, id: string, handlers: OutboxHandlers) {
   try { return await database.transaction(async client => {
-    const { rows } = await client.query('SELECT * FROM public.outbox_jobs WHERE id=$1 FOR UPDATE', [id]);
+    const { rows } = await client.query<OutboxRow>('SELECT * FROM public.outbox_jobs WHERE id=$1 FOR UPDATE', [id]);
     const job = rows[0];
     if (!job) throw new Error('Outbox job not found.');
     if (job.status === 'completed') return { status: 'completed' };
@@ -39,7 +40,7 @@ export async function processOutbox(database, id, handlers) {
       updated_at=clock_timestamp() WHERE id=$1`, [id]);
     return { status: 'completed' };
   }); } catch (error) {
-    if (error.code !== 'OUTBOX_FAILED') await database.query(`UPDATE public.outbox_jobs SET attempts=attempts+1,
+    if (!(error instanceof Error && 'code' in error && error.code === 'OUTBOX_FAILED')) await database.query(`UPDATE public.outbox_jobs SET attempts=attempts+1,
       status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END, locked_until=NULL,
       available_at=clock_timestamp()+interval '5 seconds', updated_at=clock_timestamp()
       WHERE id=$1 AND status!='completed'`, [id]);

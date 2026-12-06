@@ -1,3 +1,4 @@
+import tseslint from 'typescript-eslint';
 import fs from 'node:fs';
 
 const configSource = process.env.PROJECT_STANDARDS_CONFIG || new URL('./project-standards.json', import.meta.url);
@@ -19,7 +20,7 @@ export function createCodeRules(settings = {}) {
 export default [
   { ignores: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/.next/**', '**/.nuxt/**', '.npm-cache/**'] },
   {
-    files: ['**/*.{js,mjs,cjs}'],
+    files: ['**/*.{js,mjs,cjs,ts}'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     linterOptions: { noInlineConfig: true },
     rules: {
@@ -42,21 +43,32 @@ export default [
     }
   },
   {
-    files: ['src/config/**/*.mjs', 'src/infrastructure/**/*.mjs', 'src/gateways/**/*.mjs', 'src/utils/**/*.mjs'],
+    files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-check': false, 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true }]
+    }
+  },
+  {
+    files: ['src/config/**/*.{mjs,ts}', 'src/infrastructure/**/*.{mjs,ts}', 'src/gateways/**/*.{mjs,ts}', 'src/utils/**/*.{mjs,ts}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [{
       group: ['**/routes/**', '**/controllers/**', '**/services/**', '**/repositories/**', '**/middlewares/**'],
       message: 'Configuration, adapters and utilities must not import application layers.'
     }] }] }
   },
   {
-    files: ['src/routes/**/*.mjs', 'src/controllers/**/*.mjs', 'src/services/**/*.mjs'],
+    files: ['src/routes/**/*.{mjs,ts}', 'src/controllers/**/*.{mjs,ts}', 'src/services/**/*.{mjs,ts}'],
     rules: { 'no-restricted-syntax': ['error', {
       selector: 'CallExpression[callee.type="MemberExpression"][callee.property.name=/^(query|transaction)$/]',
       message: 'Keep SQL and transaction ownership in repositories; route/service code delegates to them.'
     }] }
   },
   {
-    files: ['src/routes/**/*.mjs'],
+    files: ['src/routes/**/*.{mjs,ts}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [{
         group: ['**/services/**', '**/repositories/**', '**/gateways/**', '**/infrastructure/**'],
@@ -72,28 +84,28 @@ export default [
     }
   },
   {
-    files: ['src/controllers/**/*.mjs'], ignores: ['src/controllers/index.mjs'],
+    files: ['src/controllers/**/*.{mjs,ts}'], ignores: ['src/controllers/index.{mjs,ts}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [{
       group: ['**/repositories/**', '**/infrastructure/**'],
       message: 'Controllers receive use cases; dependency construction belongs to controllers/index.mjs.'
     }] }] }
   },
   {
-    files: ['src/services/**/*.mjs', 'src/repositories/**/*.mjs', 'src/validation/**/*.mjs'],
+    files: ['src/services/**/*.{mjs,ts}', 'src/repositories/**/*.{mjs,ts}', 'src/validation/**/*.{mjs,ts}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [{
       group: ['**/routes/**', '**/controllers/**', '**/middlewares/**'],
       message: 'Business, persistence and validation layers must not depend on the HTTP boundary.'
     }] }] }
   },
   {
-    files: ['src/repositories/**/*.mjs'],
+    files: ['src/repositories/**/*.{mjs,ts}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [{
       group: ['**/services/**', '**/routes/**', '**/controllers/**', '**/middlewares/**', '**/gateways/**'],
       message: 'Repositories own SQL; accept pure policy/proof callbacks rather than importing services or providers.'
     }] }] }
   },
   {
-    files: ['src/validation/**/*.mjs'],
+    files: ['src/validation/**/*.{mjs,ts}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [{
       group: ['**/services/**', '**/repositories/**', '**/gateways/**', '**/infrastructure/**', '**/controllers/**', '**/middlewares/**', '**/routes/**'],
       message: 'Validation defines schemas; it must not depend on use cases, persistence or HTTP handlers.'

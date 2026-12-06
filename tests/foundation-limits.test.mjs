@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadConfig } from '../src/config/index.mjs';
-import { databaseOptions } from '../src/infrastructure/database.mjs';
-import { buildApp } from '../src/app.mjs';
-import { memoryRateStore } from '../src/middlewares/rate-limit.mjs';
+import { loadConfig } from '../dist/config/index.js';
+import { databaseOptions } from '../dist/infrastructure/database.js';
+import { buildApp } from '../dist/app.js';
+import { memoryRateStore } from '../dist/middlewares/rate-limit.js';
 
 test('PostgreSQL connection limits are bounded and cannot be overwritten by URI parameters', () => {
   const base = { DATABASE_URL: 'postgresql://user:password@localhost/test' };

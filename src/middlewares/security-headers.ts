@@ -1,4 +1,5 @@
-export function installSecurityHeaders(app) {
+import type { FastifyInstance } from 'fastify';
+export function installSecurityHeaders(app: FastifyInstance) {
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('X-Request-Id', request.id);
     reply.header('X-Content-Type-Options', 'nosniff');

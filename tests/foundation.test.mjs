@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildApp } from '../src/app.mjs';
-import { loadConfig } from '../src/config/index.mjs';
-import { createDatabase, databaseOptions } from '../src/infrastructure/database.mjs';
+import { buildApp } from '../dist/app.js';
+import { loadConfig } from '../dist/config/index.js';
+import { createDatabase, databaseOptions } from '../dist/infrastructure/database.js';
 
 test('configuration rejects unsafe values without echoing secrets', () => {
   for (const env of [{ PORT: '-1' }, { PORT: '1.5' }, { APP_ENV: 'invalid' }, { APP_ENV: 'production' }]) {

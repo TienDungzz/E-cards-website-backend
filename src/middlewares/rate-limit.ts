@@ -1,5 +1,7 @@
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import type { AppConfig, RedisPort, RateStore } from '../types.js';
 import { createHmac, randomBytes } from 'node:crypto';
-import { redisCommand } from '../infrastructure/redis.mjs';
+import { redisCommand } from '../infrastructure/redis.js';
 
 export const consumeScript = `
 local count = tonumber(redis.call('GET', KEYS[1]) or '0')
@@ -14,17 +16,20 @@ count = redis.call('INCR', KEYS[1])
 return {1, count, ttl}
 `;
 
-export function redisRateStore(client) {
+export function redisRateStore(client: RedisPort | undefined): RateStore {
   return {
     async consume(key, limit, windowMs) {
       const result = await redisCommand(client, redis => redis.eval(consumeScript, 1, key, limit, windowMs));
+      if (!Array.isArray(result) || result.length !== 3 || !result.every(Number.isFinite)) {
+        throw new Error('Invalid Redis limiter response.');
+      }
       return { allowed: Number(result[0]) === 1, retryAfter: Math.max(1, Math.ceil(Number(result[2]) / 1000)) };
     }
   };
 }
 
-export function memoryRateStore({ maxKeys = 10000, clock = Date.now } = {}) {
-  const entries = new Map();
+export function memoryRateStore({ maxKeys = 10000, clock = Date.now } = {}): RateStore {
+  const entries = new Map<string, { count: number; end: number }>();
   return {
     async consume(key, limit, windowMs) {
       const now = clock();
@@ -42,7 +47,7 @@ export function memoryRateStore({ maxKeys = 10000, clock = Date.now } = {}) {
   };
 }
 
-export function requestPolicy(request) {
+export function requestPolicy(request: FastifyRequest) {
   const path = request.routeOptions.url || '';
   if (path.startsWith('/api/v1/billing/webhooks/')) return { name: 'webhook', limit: 300, windowMs: 60000, sensitive: true };
   if (path.startsWith('/api/v1/auth/')) return { name: 'auth', limit: 10, windowMs: 900000, sensitive: true };
@@ -50,7 +55,7 @@ export function requestPolicy(request) {
   return { name: 'write', limit: 10, windowMs: 60000, sensitive: true };
 }
 
-export function installRateLimit(app, config, store, fallback = memoryRateStore()) {
+export function installRateLimit(app: FastifyInstance, config: AppConfig, store: RateStore, fallback = memoryRateStore()) {
   const secret = config.rateLimitKeySecret || randomBytes(32).toString('hex');
   let lastWarning = 0;
   app.addHook('onRequest', async (request, reply) => {
@@ -68,12 +73,12 @@ export function installRateLimit(app, config, store, fallback = memoryRateStore(
       try { result = await fallback.consume(key, 10, policy.windowMs); } catch { return unavailable(request, reply); }
     }
     if (!result.allowed) {
-      reply.header('Retry-After', result.retryAfter);
+      reply.header('Retry-After', result.retryAfter ?? 1);
       return reply.code(429).send({ error: { code: 'RATE_LIMITED', message: 'Too many requests', request_id: request.id } });
     }
   });
 }
 
-function unavailable(request, reply) {
+function unavailable(request: FastifyRequest, reply: FastifyReply) {
   return reply.code(503).send({ error: { code: 'SERVICE_UNAVAILABLE', message: 'Rate limiter unavailable', request_id: request.id } });
 }

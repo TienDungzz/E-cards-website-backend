@@ -1,13 +1,13 @@
-import { loadConfig } from './config/index.mjs';
-import { createDatabase } from './infrastructure/database.mjs';
-import { createQueue, createWorker, dispatchOutbox } from './infrastructure/queue.mjs';
+import { loadConfig } from './config/index.js';
+import { createDatabase } from './infrastructure/database.js';
+import { createQueue, createWorker, dispatchOutbox } from './infrastructure/queue.js';
 
-let database;
-let producer;
-let consumer;
+let database: ReturnType<typeof createDatabase> | undefined;
+let producer: ReturnType<typeof createQueue> | undefined;
+let consumer: ReturnType<typeof createWorker> | undefined;
 let stopped = false;
-let pending;
-let timer;
+let pending: Promise<void> | undefined;
+let timer: NodeJS.Timeout | undefined;
 try {
   const config = loadConfig();
   if (!config.redisUrl || !config.databaseUrl) throw new Error('Worker dependencies are required.');
@@ -15,8 +15,10 @@ try {
   await database.check();
   producer = createQueue(config);
   consumer = createWorker(config, database);
+  const activeDatabase = database;
+  const activeQueue = producer.queue;
   const tick = async () => {
-    try { await dispatchOutbox(database, producer.queue); } catch {
+    try { await dispatchOutbox(activeDatabase, activeQueue); } catch {
       process.stderr.write('Outbox dispatch failed; retrying on next poll.\n');
     }
     if (!stopped) timer = setTimeout(() => { pending = tick(); }, 1000);

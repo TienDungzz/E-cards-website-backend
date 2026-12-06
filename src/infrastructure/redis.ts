@@ -1,7 +1,8 @@
-import Redis from 'ioredis';
+import type { AppConfig, RedisPort } from '../types.js';
+import { Redis } from 'ioredis';
 import { readFileSync } from 'node:fs';
 
-export function createRedis(config, { worker = false } = {}) {
+export function createRedis(config: AppConfig, { worker = false } = {}) {
   if (!config.redisUrl) return undefined;
   const client = new Redis(config.redisUrl, {
     lazyConnect: true,
@@ -19,7 +20,7 @@ export function createRedis(config, { worker = false } = {}) {
   return client;
 }
 
-export async function redisCommand(client, callback) {
+export async function redisCommand<T>(client: RedisPort | undefined, callback: (redis: RedisPort) => Promise<T>): Promise<T> {
   if (!client || client.status !== 'ready') throw new Error('Redis unavailable.');
   return callback(client);
 }

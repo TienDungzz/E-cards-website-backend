@@ -1,15 +1,16 @@
+import type { AppConfig, Database, QueuePort, OutboxHandlers } from '../types.js';
 import { Queue, Worker, UnrecoverableError } from 'bullmq';
-import { createRedis } from './redis.mjs';
-import { pendingJobs, processOutbox } from './outbox.mjs';
+import { createRedis } from './redis.js';
+import { pendingJobs, processOutbox } from './outbox.js';
 
-export const foundationHandlers = {
+export const foundationHandlers: OutboxHandlers = {
   async 'system.probe'(client, payload) {
     if (Object.keys(payload).length) throw new Error('Probe payload must be empty.');
     await client.query('SELECT 1');
   }
 };
 
-export function createQueue(config) {
+export function createQueue(config: AppConfig) {
   const connection = createRedis(config);
   if (!connection) throw new Error('Redis is required for queue operations.');
   const queue = new Queue('outbox', { connection, prefix: config.queuePrefix,
@@ -19,7 +20,7 @@ export function createQueue(config) {
   return { queue, close: async () => { try { await queue.close(); } finally { connection.disconnect(); } } };
 }
 
-export async function dispatchOutbox(database, queue, handlers = foundationHandlers) {
+export async function dispatchOutbox(database: Database, queue: QueuePort, handlers: OutboxHandlers = foundationHandlers) {
   const jobs = await pendingJobs(database, Object.keys(handlers));
   for (const job of jobs) {
     const existing = await queue.getJob(job.id);
@@ -37,18 +38,23 @@ export async function dispatchOutbox(database, queue, handlers = foundationHandl
   }
 }
 
-export function createWorker(config, database, handlers = foundationHandlers) {
+export function createWorker(config: AppConfig, database: Database, handlers: OutboxHandlers = foundationHandlers) {
   const connection = createRedis(config, { worker: true });
   if (!connection) throw new Error('Redis is required for workers.');
-  const worker = new Worker('outbox', async job => {
-    if (job.name !== 'outbox' || typeof job.data?.id !== 'string' || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(job.data.id)) {
+  const worker = new Worker<unknown>('outbox', async job => {
+    if (job.name !== 'outbox' || !isOutboxData(job.data)) {
       throw new UnrecoverableError('Invalid outbox job.');
     }
     try { return await processOutbox(database, job.data.id, handlers); } catch (error) {
-      if (error.code === 'OUTBOX_FAILED') throw new UnrecoverableError('Outbox retry limit reached.');
+      if (error instanceof Error && 'code' in error && error.code === 'OUTBOX_FAILED') throw new UnrecoverableError('Outbox retry limit reached.');
       throw new Error('Outbox processing failed.');
     }
   }, { connection, prefix: config.queuePrefix, concurrency: config.workerConcurrency });
   worker.on('error', () => {});
   return { worker, close: async () => { try { await worker.close(); } finally { connection.disconnect(); } } };
+}
+
+function isOutboxData(value: unknown): value is { id: string } {
+  return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string'
+    && /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value.id);
 }

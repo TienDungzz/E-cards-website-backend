@@ -1,7 +1,7 @@
-import { buildApp } from './app.mjs';
-import { loadConfig } from './config/index.mjs';
+import { buildApp } from './app.js';
+import { loadConfig } from './config/index.js';
 
-let app;
+let app: ReturnType<typeof buildApp> | undefined;
 try {
   const config = loadConfig();
   app = buildApp({ config });
@@ -16,6 +16,6 @@ try {
 async function shutdown() {
   const deadline = setTimeout(() => process.exit(1), 10000);
   deadline.unref();
-  try { await app.close(); } catch { process.exitCode = 1; }
+  try { await app?.close(); } catch { process.exitCode = 1; }
   clearTimeout(deadline);
 }

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { loadConfig } from '../../src/config/index.mjs';
-import { createRedis } from '../../src/infrastructure/redis.mjs';
-import { redisRateStore } from '../../src/middlewares/rate-limit.mjs';
+import { loadConfig } from '../../dist/config/index.js';
+import { createRedis } from '../../dist/infrastructure/redis.js';
+import { redisRateStore } from '../../dist/middlewares/rate-limit.js';
 
 test('real Redis enforces a shared atomic limit across concurrent requests', { skip: !process.env.REDIS_TEST_URL }, async t => {
   const config = loadConfig({ APP_ENV: 'test', REDIS_URL: process.env.REDIS_TEST_URL,

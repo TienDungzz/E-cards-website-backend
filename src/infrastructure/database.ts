@@ -1,7 +1,10 @@
+import type { PoolConfig } from 'pg';
+import type { AppConfig, Database, QueryClient, SqlRow } from '../types.js';
 import fs from 'node:fs';
 import pg from 'pg';
 
-export function databaseOptions(config) {
+export function databaseOptions(config: AppConfig): PoolConfig {
+  if (!config.databaseUrl) throw new Error('DATABASE_URL is required.');
   const url = new URL(config.databaseUrl);
   const mode = url.searchParams.get('sslmode');
   if (mode && !['require', 'verify-ca', 'verify-full'].includes(mode)) {
@@ -25,26 +28,26 @@ export function databaseOptions(config) {
   };
 }
 
-export function createDatabase(config, Pool = pg.Pool) {
+export function createDatabase(config: AppConfig, Pool = pg.Pool): Database {
   const pool = new Pool(databaseOptions(config));
   pool.on('error', () => { /* Readiness reports failures without logging credentials. */ });
   pool.on('connect', client => {
     client.on('error', () => { /* Checked-out connections can also fail after a server timeout. */ });
   });
   return {
-    query: (text, values) => pool.query(text, values),
+    query: <Row extends SqlRow>(text: string, values?: unknown[]) => pool.query<Row>(text, values),
     check: async () => { await pool.query('SELECT 1'); },
     close: () => pool.end(),
-    async transaction(callback) {
+    async transaction<T>(callback: (client: QueryClient) => Promise<T>): Promise<T> {
       const client = await pool.connect();
-      let releaseError;
+      let releaseError: Error | undefined;
       try {
         await client.query('BEGIN');
         const result = await callback(client);
         await client.query('COMMIT');
         return result;
       } catch (error) {
-        try { await client.query('ROLLBACK'); } catch (rollbackError) { releaseError = rollbackError; }
+        try { await client.query('ROLLBACK'); } catch (rollbackError) { releaseError = rollbackError instanceof Error ? rollbackError : new Error('Rollback failed.'); }
         throw error;
       } finally {
         client.release(releaseError);

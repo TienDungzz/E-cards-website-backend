@@ -1,9 +1,10 @@
+import type { Database, Migration } from '../types.js';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export function readMigrations(directory) {
+export function readMigrations(directory: string | URL): Migration[] {
   if (directory instanceof URL) directory = fileURLToPath(directory);
   return fs.readdirSync(directory).filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name)).sort().map(name => {
     const sql = fs.readFileSync(path.join(directory, name), 'utf8');
@@ -11,14 +12,14 @@ export function readMigrations(directory) {
   });
 }
 
-export async function migrate(database, migrations) {
+export async function migrate(database: Database, migrations: readonly Migration[]): Promise<number> {
   return database.transaction(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('ecards-schema-migrations'))");
     await client.query('CREATE SCHEMA IF NOT EXISTS ecards_meta');
     await client.query(`CREATE TABLE IF NOT EXISTS ecards_meta.schema_migrations (
       name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT clock_timestamp()
     )`);
-    const { rows } = await client.query('SELECT name, checksum FROM ecards_meta.schema_migrations ORDER BY name');
+    const { rows } = await client.query<{ name: string; checksum: string }>('SELECT name, checksum FROM ecards_meta.schema_migrations ORDER BY name');
     const applied = new Map(rows.map(row => [row.name, row.checksum]));
     for (const row of rows) {
       if (!migrations.some(item => item.name === row.name && item.checksum === row.checksum)) {

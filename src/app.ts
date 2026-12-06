@@ -1,15 +1,16 @@
+import type { AppOptions } from './types.js';
 import { randomUUID } from 'node:crypto';
 import Fastify, { LogController } from 'fastify';
-import { loadConfig } from './config/index.mjs';
-import { createDatabase } from './infrastructure/database.mjs';
-import { installErrorHandling } from './middlewares/error-handler.mjs';
-import { createRedis } from './infrastructure/redis.mjs';
-import { installRateLimit, redisRateStore } from './middlewares/rate-limit.mjs';
-import { createControllers } from './controllers/index.mjs';
-import { registerRoutes } from './routes/index.mjs';
-import { installSecurityHeaders } from './middlewares/security-headers.mjs';
+import { loadConfig } from './config/index.js';
+import { createDatabase } from './infrastructure/database.js';
+import { installErrorHandling } from './middlewares/error-handler.js';
+import { createRedis } from './infrastructure/redis.js';
+import { installRateLimit, redisRateStore } from './middlewares/rate-limit.js';
+import { createControllers } from './controllers/index.js';
+import { registerRoutes } from './routes/index.js';
+import { installSecurityHeaders } from './middlewares/security-headers.js';
 
-export function buildApp({ config = loadConfig(), database, redis, rateStore, logger } = {}) {
+export function buildApp({ config = loadConfig(), database, redis, rateStore, logger }: AppOptions = {}) {
   const app = Fastify({
     logger: logger ?? { level: config.logLevel },
     logController: new LogController({ disableRequestLogging: true }),
