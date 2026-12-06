@@ -8,7 +8,7 @@ if (!['staging', 'production'].includes(environment)) {
 if (!['api', 'worker'].includes(service)) throw new Error('Unsupported service.');
 
 const args = [`--env-file-if-exists=.env.${environment}`];
-args.push(service === 'worker' ? 'src/worker.mjs' : 'src/server.mjs');
+args.push(service === 'worker' ? 'dist/worker.js' : 'dist/server.js');
 
 const child = spawn(process.execPath, args, {
   stdio: 'inherit',

@@ -10,7 +10,7 @@ Cần Node.js nhánh 22 từ 22.13 hoặc 24+. Chạy npm ci tại thư mục ba
 | Staging | npm run start:staging | .env.staging | production |
 | Production | npm start hoặc npm run start:production | .env.production | production |
 
-Local mặc định dùng npm run dev để chạy toàn bộ Docker stack và Compose Watch. Cần Docker Desktop/Linux containers hỗ trợ Watch action restart; nếu chưa có .env.dev thì sao chép .env.example. Lưu src/ tự restart API/worker; package.json/package-lock.json tự rebuild. Ctrl+C hoặc npm run dev:stop dừng stack. Node trực tiếp dùng npm run dev:api và .env, cần DB/Redis/CA truy cập được từ host; Compose hiện không publish cổng DB/Redis.
+Local mặc định dùng npm run dev để chạy toàn bộ Docker stack và Compose Watch. Cần Docker Desktop/Linux containers hỗ trợ Watch action restart; nếu chưa có .env.dev thì sao chép .env.example. Lưu src/ tự restart API/worker; package.json/package-lock.json hoặc tsconfig tự rebuild. Dev dùng tsx để chạy .ts. Ctrl+C hoặc npm run dev:stop dừng stack. Node trực tiếp dùng npm run dev:api và .env, cần DB/Redis/CA truy cập được từ host; Compose hiện không publish cổng DB/Redis.
 
 Sao chép [.env.example](../.env.example) thành file tương ứng và điền cấu hình riêng từng môi trường. File env không bắt buộc nếu hạ tầng đã inject biến môi trường; biến process có ưu tiên cao hơn file. Local không qua launcher. Staging/production chỉ nạp file riêng, không nạp .env của local.
 
@@ -20,7 +20,7 @@ Main có health/readiness, catalog đọc PostgreSQL, Redis và worker nền t�
 
 ## Kiểm tra
 
-Chạy npm run check:config và npm run check để kiểm tra cấu hình, tài liệu, cấu trúc và lint. JavaScript chạy trực tiếp bằng Node, chưa cần bước build. Khi triển khai dịch vụ thật, thêm migration, kiểm thử API và kiểm tra readiness của dependency.
+Chạy npm run check:config và npm run check để kiểm tra cấu hình, tài liệu, cấu trúc, kiểu TypeScript, lint và unit tests. npm run build compile src/ sang dist/ và không xuất artifact khi có lỗi kiểu. npm test tự build rồi kiểm thử dist/. Chạy npm run build trước các script staging/production, bao gồm worker và migration; npm run start:local và npm run db:migrate tự build. Xem [TypeScript migration](backend/typescript-migration.md).
 
 Xem [API](backend/api.md), [kiến trúc](backend/README.md) và [lưu trữ](backend/storage.md).
 

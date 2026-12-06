@@ -15,7 +15,8 @@ Khi thay schema: sửa nguồn → docs:generate → docs:images trên Windows �
 ## Định dạng và tên
 
 - UTF-8, LF, kết thúc file bằng một newline; không có trailing whitespace. Không format hoặc đọc file .env thật để xử lý tài liệu.
-- JavaScript ESM, hai dấu cách, single quote, semicolon; function tối đa 60 dòng theo lint.
+- Mã ứng dụng src/ dùng TypeScript strict, ESM/NodeNext; import tương đối ghi đuôi .js. Tooling/test harness dùng JavaScript ESM .mjs. Hai dấu cách, single quote, semicolon; function tối đa 60 dòng theo lint.
+- Không dùng any hoặc bỏ qua lỗi compiler để vượt typecheck. Dùng unknown và kiểm tra runtime cho dữ liệu bên ngoài; JSON Schema và kiểm tra quyền vẫn bắt buộc. dist/ là output build, không sửa tay hoặc commit.
 - JSON hai dấu cách. Markdown có một H1, heading theo nội dung; có dòng trống quanh bảng/list/code fence.
 - Tên file docs dùng kebab-case; bảng/cột và JSON API dùng snake_case. Code provider/GA giữ tên riêng tại adapter, không lan sang contract nội bộ.
 - Path API bắt đầu /api/v1; /health là liveness hiện có ngoài prefix. Tên path là hợp đồng, không đổi chỉ để khớp bảng DB.

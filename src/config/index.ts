@@ -1,6 +1,7 @@
-import { secretValue } from '../infrastructure/secrets.mjs';
+import type { AppConfig, EnvironmentValues, Environment, LogLevel, RedisSettings } from '../types.js';
+import { secretValue } from '../infrastructure/secrets.js';
 
-function integer(value, fallback, name, max = 65535) {
+function integer(value: string | undefined, fallback: number, name: string, max = 65535) {
   const result = value === undefined || value === '' ? fallback : Number(value);
   if (!/^\d+$/.test(String(result)) || !Number.isSafeInteger(result) || result < 1 || result > max) {
     throw new Error(`${name} must be a positive integer no greater than ${max}.`);
@@ -8,7 +9,7 @@ function integer(value, fallback, name, max = 65535) {
   return result;
 }
 
-function redisSettings(env, environment, required) {
+function redisSettings(env: EnvironmentValues, environment: Environment, required: boolean): RedisSettings {
   const redisUrl = env.REDIS_URL || undefined;
   if (redisUrl) {
     let url;
@@ -30,9 +31,9 @@ function redisSettings(env, environment, required) {
     workerConcurrency: integer(env.WORKER_CONCURRENCY, 2, 'WORKER_CONCURRENCY', 10) };
 }
 
-export function loadConfig(env = process.env, { requireRedis = true } = {}) {
+export function loadConfig(env: EnvironmentValues = process.env, { requireRedis = true } = {}): Readonly<AppConfig> {
   const environment = env.APP_ENV || 'local';
-  if (!['local', 'staging', 'production', 'test'].includes(environment)) throw new Error('APP_ENV is invalid.');
+  if (!isEnvironment(environment)) throw new Error('APP_ENV is invalid.');
   const databaseUrl = secretValue(env, 'DATABASE_URL');
   if (['staging', 'production'].includes(environment) && !databaseUrl) {
     throw new Error('DATABASE_URL is required outside local/test.');
@@ -45,7 +46,7 @@ export function loadConfig(env = process.env, { requireRedis = true } = {}) {
     }
   }
   const logLevel = env.LOG_LEVEL || 'info';
-  if (!['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'].includes(logLevel)) throw new Error('LOG_LEVEL is invalid.');
+  if (!isLogLevel(logLevel)) throw new Error('LOG_LEVEL is invalid.');
   return Object.freeze({
     environment,
     host: env.HOST || '127.0.0.1',
@@ -60,4 +61,12 @@ export function loadConfig(env = process.env, { requireRedis = true } = {}) {
     bodyLimit: integer(env.BODY_LIMIT_BYTES, 262144, 'BODY_LIMIT_BYTES', 1048576),
     ...redisSettings(env, environment, requireRedis)
   });
+}
+
+function isEnvironment(value: string): value is Environment {
+  return ['local', 'test', 'staging', 'production'].includes(value);
+}
+
+function isLogLevel(value: string): value is LogLevel {
+  return ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'].includes(value);
 }

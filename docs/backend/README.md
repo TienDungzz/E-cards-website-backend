@@ -8,18 +8,21 @@
 
 Main dùng cấu trúc theo lớp theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Auth/JWT/MFA/email đang được triển khai riêng trên phase 3, chưa được merge vào main.
 
+Mã ứng dụng dùng TypeScript strict theo [ADR 0006](../decisions/0006-typescript-runtime.md). Dev dùng tsx; production chạy dist/ sau npm run build. Các lớp chia sẻ kiểu qua types.ts, import tương đối dùng đuôi .js. Xem [phạm vi chuyển đổi và kiểm chứng](typescript-migration.md).
+
 ```text
 src/
-├── app.mjs
-├── server.mjs
-├── worker.mjs
+├── app.ts
+├── server.ts
+├── worker.ts
+├── types.ts         # config, dependency và contract nội bộ
 ├── routes/          # index, health, catalog
 ├── controllers/     # index ghép dependency, health, catalog
 ├── validation/      # catalog JSON Schema
 ├── services/        # catalog use case
 ├── repositories/    # catalog SQL
 ├── middlewares/     # error handler, rate limit, security headers
-├── config/          # index.mjs tổng hợp env
+├── config/          # index.ts tổng hợp env
 └── infrastructure/  # PostgreSQL/Redis, outbox, queue, migrations, secrets
 ```
 

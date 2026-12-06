@@ -2,6 +2,8 @@
 # Host-side Watch restarts avoid relying on Linux filesystem events from Windows.
 x-development: &development
   image: ecards-backend:dev
+  build:
+    target: development
   environment:
     NODE_ENV: development
   volumes:
@@ -17,9 +19,15 @@ x-development: &development
         action: rebuild
       - path: ./package-lock.json
         action: rebuild
+      - path: ./tsconfig.json
+        action: rebuild
+      - path: ./tsconfig.build.json
+        action: rebuild
 
 services:
   api:
     <<: *development
+    command: [node, --import, tsx, src/server.ts]
   worker:
     <<: *development
+    command: [node, --import, tsx, src/worker.ts]

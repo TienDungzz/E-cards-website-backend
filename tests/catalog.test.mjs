@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadConfig } from '../src/config/index.mjs';
-import { buildApp } from '../src/app.mjs';
+import { loadConfig } from '../dist/config/index.js';
+import { buildApp } from '../dist/app.js';
 
 test('catalog routes expose only public fields and reject unsupported filters', async t => {
   const queries = [];

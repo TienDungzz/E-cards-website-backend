@@ -93,7 +93,7 @@ services:
       start_period: 10s
   worker:
     <<: *runtime
-    command: [node, src/worker.mjs]
+    command: [node, dist/worker.js]
     stop_grace_period: 35s
   test:
     profiles: [verify]

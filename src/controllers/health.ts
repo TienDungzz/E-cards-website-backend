@@ -1,7 +1,9 @@
-export function healthController(database, redis) {
+import type { FastifyRequest, FastifyReply } from 'fastify';
+import type { Database, RedisPort } from '../types.js';
+export function healthController(database: Pick<Database, 'check'> | undefined, redis: RedisPort | undefined) {
   return {
     async health() { return { status: 'ok' }; },
-    async ready(request, reply) {
+    async ready(request: FastifyRequest, reply: FastifyReply) {
       if (!database) {
         return reply.code(503).send({ error: { code: 'NOT_READY', message: 'Database is not configured', request_id: request.id } });
       }

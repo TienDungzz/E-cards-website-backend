@@ -1,6 +1,6 @@
 # ADR 0001 Nền tảng backend
 
-- Trạng thái: chọn cho triển khai hiện tại.
+- Trạng thái: nền tảng đã chọn; ngôn ngữ được thay bằng [ADR 0006](0006-typescript-runtime.md), migration theo ADR 0002.
 - Ngày: 2026-12-02.
 - Phạm vi: task 1.1 và phần nền tảng giai đoạn 2.
 
@@ -8,7 +8,7 @@
 
 | Phần | Lựa chọn | Lý do |
 | --- | --- | --- |
-| Ngôn ngữ | JavaScript ESM trên Node theo engines hiện tại | Giữ local đơn giản, không thêm bước build |
+| Ngôn ngữ | Ban đầu JavaScript ESM; hiện chuyển TypeScript strict theo ADR 0006 | Dev dùng tsx, production build dist/ |
 | HTTP | Fastify 5, version pin trong lockfile | Schema validation/serialization, test inject và lifecycle hooks |
 | Database | node-postgres (pg), repository SQL có tham số | Composite FK, partial index, locking và transaction được kiểm soát trực tiếp |
 | Migration | node-pg-migrate, cài và chốt version sạch khi làm task 2.4 | Hỗ trợ SQL/PostgreSQL; không tự sinh 52 bảng từ schema tài liệu |

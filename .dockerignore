@@ -3,6 +3,8 @@
 !.dockerignore
 !package.json
 !package-lock.json
+!tsconfig.json
+!tsconfig.build.json
 !eslint.config.mjs
 !project-standards.json
 !README.md
