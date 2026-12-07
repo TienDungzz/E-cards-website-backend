@@ -75,7 +75,8 @@
       "docs/backend/shared-refactor-verification.md",
       "docs/decisions/0006-typescript-runtime.md",
       "docs/backend/typescript-migration.md",
-      "docs/backend/mfa-bootstrap-recovery.md"
+      "docs/backend/mfa-bootstrap-recovery.md",
+      "docs/backend/reauthentication.md"
     ],
     "scan": [
       "README.md",
@@ -383,6 +384,28 @@
             "repositories/auth/mfa-operations.ts"
           ],
           "required": true
+        },
+        {
+          "name": "sensitive-action-reauth",
+          "required": true,
+          "paths": [
+            "routes/auth/reauth.ts",
+            "routes/auth/credentials.ts",
+            "controllers/auth/reauth.ts",
+            "controllers/auth/credentials.ts",
+            "validation/auth/reauth.ts",
+            "services/auth/reauth.ts",
+            "services/auth/credentials.ts",
+            "services/auth/reauth-policy.ts",
+            "repositories/auth/reauth-state.ts",
+            "repositories/auth/reauth-grant.ts",
+            "repositories/auth/reauth-options.ts",
+            "repositories/auth/reauth-verification.ts",
+            "repositories/auth/credential-options.ts",
+            "repositories/auth/credential-verification.ts",
+            "repositories/auth/credentials.ts",
+            "repositories/auth/password-change.ts"
+          ]
         }
       ]
     },

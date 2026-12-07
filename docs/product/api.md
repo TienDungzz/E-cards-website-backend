@@ -1,6 +1,6 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email, password reset, JWT/session, WebAuthn MFA login, customer enrollment và bootstrap/recovery qua hỗ trợ. Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Generic reauth/session management và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [bootstrap/recovery runtime](../backend/mfa-bootstrap-recovery.md).
+Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email, password reset, JWT/session, WebAuthn MFA login, customer enrollment, bootstrap/recovery qua hỗ trợ và [reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md). Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Session management, recovery codes và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [bootstrap/recovery runtime](../backend/mfa-bootstrap-recovery.md).
 
 ## Quy ước chung
 
@@ -66,15 +66,20 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 | POST | `/api/v1/auth/mfa/setup/registration-options` | Capability một lần + password + origin/CSRF | 200 | Runtime: creation options cho bootstrap/recovery, không tạo session |
 | POST | `/api/v1/auth/mfa/setup/registration-verifications` | Capability + creation challenge + origin/CSRF | 201 | Runtime: credential mới, consume capability, yêu cầu login lại; không JWT |
 | GET | `/api/v1/me/mfa/credentials` | JWT owner | 200 | Metadata credential của mình, không public key/blob assertion |
-| DELETE | `/api/v1/me/mfa/credentials/:id` | JWT owner + reauth | 204 | Revoke, không xóa yếu tố cuối admin/staff |
+| POST | `/api/v1/me/mfa/credentials/registration-options` | JWT owner + WebAuthn reauth + CSRF | 200 | Runtime: `{label,version}`, X-Reauth-Token; creation challenge gắn grant, chưa consume |
+| POST | `/api/v1/me/mfa/credentials/registration-verifications` | Cùng sid + grant + attestation + CSRF | 201 | Runtime: thêm passkey, consume một lần, thu hồi mọi phiên; login lại |
+| DELETE | `/api/v1/me/mfa/credentials/:id` | JWT owner + WebAuthn reauth + CSRF | 204 | Runtime: body `{version}`, X-Reauth-Token; không xóa yếu tố cuối của mọi role; thu hồi mọi phiên |
+| POST | `/api/v1/me/password` | JWT owner + reauth + CSRF | 204 | Runtime: `{password,version}`, X-Reauth-Token gắn mật khẩu mới; thu hồi mọi phiên, giữ yêu cầu MFA |
 | POST | `/api/v1/me/mfa/recovery-codes` | JWT + reauth mạnh | 201 | Rotate code, hiển thị một lần, thu hồi bộ cũ |
 | POST | `/api/v1/auth/mfa/recovery-verifications` | Password-proven recovery challenge + rate limit | 200 | Capability phục hồi giới hạn, không business/đặc quyền token |
-| POST | `/api/v1/auth/reauth/options` | JWT | 200 | Bind action/resource/payload/version, tạo challenge có hạn |
-| POST | `/api/v1/auth/reauth/verifications` | JWT + challenge/proof phù hợp policy | 200 | Cấp reauth grant opaque một lần |
+| POST | `/api/v1/auth/reauth/options` | JWT + CSRF | 200 | Runtime: action/resource_id/payload, version do server đọc; 3 action add/revoke passkey/change password |
+| POST | `/api/v1/auth/reauth/verifications` | JWT + challenge/proof phù hợp policy + CSRF | 200 | Runtime: cấp reauth grant opaque một lần; không gia hạn JWT/sid |
 | GET | `/api/v1/me/sessions` | JWT owner | 200 | Danh sách phiên của mình, metadata tối thiểu |
 | DELETE | `/api/v1/me/sessions/:id` | JWT owner | 204 | Thu hồi phiên; nếu phiên hiện tại thì xóa cookie |
 
 Admin/staff phải hoàn thành MFA, không tự enroll bằng password bị đánh cắp. Customer đã bật MFA không fallback password-only. Challenge/capability recovery chỉ có mục đích hẹp, có TTL/attempt cap và không được dùng như JWT. X-Reauth-Token gắn đúng request, consume cùng transaction thay đổi/audit. Trình tự chi tiết tại [security controls](security-controls.md).
+
+Reauth runtime dùng `resource_version`/`version` dạng chuỗi bigint, HMAC payload bằng secret backend, TTL 5 phút không vượt sid và tối đa 5 lần proof. Customer chưa có MFA chỉ dùng password proof cho đổi mật khẩu. Các consumer task 3.8 thu hồi toàn bộ phiên khi thành công; retry bằng sid cũ trả 401, phải login lại để đọc trạng thái. Chi tiết payload và lỗi ở [reauth runtime](../backend/reauthentication.md).
 
 ### Thiệp và chia sẻ
 

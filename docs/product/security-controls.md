@@ -17,7 +17,7 @@ Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết k�
 
 Luồng reset hỗ trợ và đăng ký lại MFA tuân thủ [retention/backup/recovery](retention-backup-recovery.md): backend kiểm tra quyền người reset, reauth và capability một lần; không dựa vào việc UI có hiển thị form hay không.
 
-Runtime [task 3.7](../backend/mfa-bootstrap-recovery.md) có bootstrap qua CLI, support reset bằng fresh WebAuthn proof bind sid/target/ticket/reason và setup capability giới hạn một lần. Staff không reset admin, không ai tự duyệt; pending không cấp session/token business. Audit và notification outbox commit cùng reset; khi email disabled phải trả/ghi rõ disabled. Generic reauth và thêm thiết bị vẫn ở 3.8.
+Runtime [task 3.7](../backend/mfa-bootstrap-recovery.md) có bootstrap qua CLI, support reset bằng fresh WebAuthn proof bind sid/target/ticket/reason và setup capability giới hạn một lần. Staff không reset admin, không ai tự duyệt; pending không cấp session/token business. Audit và notification outbox commit cùng reset; khi email disabled phải trả/ghi rõ disabled. [Task 3.8](../backend/reauthentication.md) nối generic reauth với thêm/thu hồi passkey và đổi mật khẩu; chưa cấp grant cho commerce/admin action chưa triển khai.
 
 Chọn WebAuthn/passkey làm phương thức ưu tiên, yêu cầu user verification (UV). Với admin/staff: password hợp lệ là bước đầu, tiếp theo WebAuthn assertion của credential đã đăng ký mới cấp access JWT và refresh cookie. Dùng thư viện WebAuthn được duy trì; server xác minh challenge, origin, RP ID, signature, UV, credential thuộc user và trạng thái hiện tại.
 
@@ -33,15 +33,15 @@ TOTP/SMS không tự bật làm fallback; nếu bổ sung phải thiết kế se
 
 Sinh recovery codes entropy đủ lớn, hiển thị một lần, database chỉ lưu hash. Mỗi code dùng một lần dưới khóa, không dùng email reset password để bỏ qua MFA. Admin/staff dùng recovery code chỉ được vào luồng phục hồi giới hạn, không nhận phiên business/đặc quyền; việc enroll credential thay thế phải qua xác minh vận hành riêng và audit. Customer có thể phục hồi giới hạn bằng password + code để enroll lại, thu hồi phiên cũ trước khi mở phiên mới.
 
-Không được xóa credential cuối cùng của admin/staff. Không tắt MFA hoặc đổi phương thức khôi phục chỉ bằng session đang tồn tại. Gửi thông báo an toàn khi thêm/xóa credential, đổi/reset mật khẩu, thay role và thu hồi nhiều phiên; email chứa thông tin tối thiểu, không token/secret. Provider email chưa chốt thì notification chưa được coi là hoạt động.
+Không được xóa credential cuối cùng của tài khoản đã bật MFA, gồm customer/admin/staff. Không tắt MFA hoặc đổi phương thức khôi phục chỉ bằng session đang tồn tại. Gửi thông báo an toàn khi thêm/xóa credential, đổi/reset mật khẩu, thay role và thu hồi nhiều phiên; email chứa thông tin tối thiểu, không token/secret. Runtime task 3.8 có intent/outbox cho thêm/thu hồi passkey và đổi mật khẩu, gateway SendGrid đã chọn nhưng gửi thật chưa nghiệm thu; provider disabled phải ghi rõ disabled.
 
 ## Xác thực lại hành động nhạy cảm
 
 Các thao tác đổi role/status tài khoản, thay khả năng bán/giá/gói/discount, thêm/xóa credential và yêu cầu refund khi được triển khai cần reauth. User đổi email/password cũng cần reauth. Ưu tiên WebAuthn với admin/staff; customer chưa enroll có thể reauth password cho hành động được phép.
 
-Reauth có challenge purpose riêng, sau xác minh cấp grant opaque một lần, lưu hash. Grant bind user, sid, action, resource id và payload hash/version; hạn đề xuất 5 phút. Frontend gửi X-Reauth-Token cho request đúng action. Không dùng claim MFA từ JWT cũ hoặc timestamp client để chứng minh vừa xác thực.
+Reauth runtime có bảng challenge riêng, sau xác minh cấp grant opaque một lần, lưu token hash. Grant bind user, sid, action, resource id, identity version, method/origin và payload HMAC-SHA256 bằng secret backend độc lập; không lưu digest mật khẩu trần. Hạn tối đa 5 phút không vượt sid. Frontend gửi X-Reauth-Token cho request đúng action. Không dùng claim MFA từ JWT cũ hoặc timestamp client để chứng minh vừa xác thực.
 
-Consume grant cùng transaction thay đổi nghiệp vụ và audit; idempotent retry của cùng request trả kết quả cũ, không tái sử dụng grant cho payload khác. Thay giá/discount/policy nhạy cảm phải có version rõ ràng. Với endpoint có bước gọi provider, chỉ consume và ghi intent/outbox atomically, không giữ transaction mở để chờ provider. JWT sid bị thu hồi hoặc user bị khóa làm grant mất hiệu lực ngay.
+Consume grant cùng transaction thay đổi nghiệp vụ, audit và notification outbox; không tái sử dụng grant cho payload khác. Idempotent retry chỉ trả receipt khi danh tính/quyền hiện tại còn hợp lệ. Task 3.8 thu hồi mọi sid sau mutation nên retry bằng sid cũ trả 401; login lại rồi đọc trạng thái, không hồi sinh quyền từ grant đã dùng. Thay giá/discount/policy nhạy cảm khi triển khai phải có version rõ ràng. Với endpoint có bước gọi provider, chỉ consume và ghi intent/outbox atomically, không giữ transaction mở để chờ provider. JWT sid bị thu hồi hoặc user bị khóa làm grant mất hiệu lực ngay.
 
 Mã lỗi: 403 MFA_REQUIRED hoặc REAUTH_REQUIRED cho API không đủ mức xác thực; 401 MFA_VERIFICATION_FAILED cho challenge sai/hết hạn; rate limit trả 429. 202 challenge không phải đăng nhập thành công. Chi tiết endpoint chuẩn tại [API](api.md).
 

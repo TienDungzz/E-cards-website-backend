@@ -45,7 +45,7 @@ Người dùng liên hệ hỗ trợ và được xác minh ngoài hệ thống 
 
 Staff xử lý customer/staff nhưng không được reset admin. Admin xử lý tài khoản khác gồm admin; không ai tự duyệt reset của mình. Target phải active, đã xác minh email và đã bật yêu cầu MFA. Nâng quyền bằng reset không tồn tại: role target được giữ nguyên. Các request thừa role/user_id/session_id bị schema từ chối.
 
-Proof có hạn 5 phút, tối đa 5 lần thử, bind actor, sid, target, phiên bản danh tính hai bên, action mfa.reset, ticket/reason, RP và origin. Credential của actor phải còn active, đúng user/RP và có UV/chữ ký hợp lệ. Consume proof, tăng counter credential, thu hồi target, cấp capability, ghi audit và outbox thông báo cùng transaction. Lỗi audit/outbox không để lại reset một phần. Đây là xác thực mới gắn riêng thao tác reset; không cấp grant reauth dùng cho API khác. Generic X-Reauth-Token ở task 3.8 vẫn chưa triển khai.
+Proof có hạn 5 phút, tối đa 5 lần thử, bind actor, sid, target, phiên bản danh tính hai bên, action mfa.reset, ticket/reason, RP và origin. Credential của actor phải còn active, đúng user/RP và có UV/chữ ký hợp lệ. Consume proof, tăng counter credential, thu hồi target, cấp capability, ghi audit và outbox thông báo cùng transaction. Lỗi audit/outbox không để lại reset một phần. Đây là xác thực mới gắn riêng thao tác reset; không cấp grant reauth dùng cho API khác. Generic X-Reauth-Token đã có riêng ở [task 3.8](reauthentication.md) cho ba consumer, không thay proof hỗ trợ này.
 
 Target chuyển recovery_pending với mfa_enabled=true. Mọi session/refresh/challenge cũ bị thu hồi; passkey cũ được revoke vĩnh viễn. Người xử lý nhận capability một lần để chuyển qua kênh đã xác minh; không ghi vào log/ticket, URL query hoặc đưa cho người chưa xác minh. FE chỉ giữ capability cho luồng giới hạn, không dùng làm access token.
 
@@ -75,7 +75,7 @@ Email chưa cấu hình: response/audit ghi notification_status=disabled, không
 
 ## Phạm vi nghiệm thu
 
-Kiểm tra unit và PostgreSQL/Redis integration dùng database test UUID, verifier WebAuthn thật với authenticator mô phỏng ký thật, gateway email giả lập. Không tạo admin hoặc áp dụng migration trên database người dùng khi test. Thêm thiết bị/revoke qua reauth, recovery codes tùy chọn, generic reauth grant và session-management đầy đủ còn ở task tiếp theo; chưa có UI hoặc kiểm thử hardware/browser thật.
+Kiểm tra unit và PostgreSQL/Redis integration dùng database test UUID, verifier WebAuthn thật với authenticator mô phỏng ký thật, gateway email giả lập. Không tạo admin hoặc áp dụng migration trên database người dùng khi test. [Task 3.8](reauthentication.md) bổ sung generic reauth/thêm-thu hồi passkey/đổi mật khẩu; recovery codes tùy chọn và session-management đầy đủ còn tiếp tục, chưa có UI hoặc kiểm thử hardware/browser thật.
 
 Ngày 2026-12-06: check:config/check đạt với 42 unit tests; Docker target test đạt cùng gate. Toàn bộ 64 integration test/subtest đạt trong project ecards-mfa37-verify-20261206: migration 008–009, CLI output/rollback, bootstrap đồng thời, proof/capability replay/expiry/sid/cross-user/payload, thu hồi phiên, audit failure rollback và notification có/không có cấu hình. Database test UUID được dọn trong suite; không dùng volume dữ liệu dev.
 

@@ -1,6 +1,6 @@
 # Sản phẩm E-cards
 
-Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có PostgreSQL/Redis/worker, danh mục, đăng ký/xác minh email và [JWT/login/session/refresh/logout cho customer](../backend/jwt-sessions.md). Đã có migration và integration test trên database Docker cô lập; SendGrid vẫn fake trong test. MFA/quản trị, và các module thương mại chưa hoàn thành.
+Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có PostgreSQL/Redis/worker, danh mục, đăng ký/xác minh email, [JWT/login/session/refresh/logout](../backend/jwt-sessions.md), MFA bootstrap/recovery và [reauth/quản lý passkey/đổi mật khẩu](../backend/reauthentication.md). Đã có migration và integration test trên database Docker cô lập; SendGrid vẫn fake trong test. Quản lý phiên đầy đủ, quản trị và các module thương mại chưa hoàn thành.
 
 ## Quy tắc đã xác nhận
 

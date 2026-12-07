@@ -1,6 +1,6 @@
 # Tài liệu E-cards Website Backend
 
-Runtime có API catalog/auth/session/MFA, migration và PostgreSQL/Redis/worker Docker; card/media/billing/analytics và recovery/reauth còn theo kế hoạch. [Cấu trúc backend hiện tại](backend/README.md) và [kế hoạch triển khai](product/implementation-plan.md) là nguồn theo dõi code/trạng thái. Tài liệu phân biệt yêu cầu sản phẩm, thiết kế đề xuất và bằng chứng triển khai.
+Runtime có API catalog/auth/session/MFA, bootstrap/recovery qua hỗ trợ, [reauth/passkey/password change](backend/reauthentication.md), migration và PostgreSQL/Redis/worker Docker; quản lý phiên đầy đủ và card/media/billing/analytics còn theo kế hoạch. [Cấu trúc backend hiện tại](backend/README.md) và [kế hoạch triển khai](product/implementation-plan.md) là nguồn theo dõi code/trạng thái. Tài liệu phân biệt yêu cầu sản phẩm, thiết kế đề xuất và bằng chứng triển khai.
 
 | Phần | Vai trò |
 | --- | --- |

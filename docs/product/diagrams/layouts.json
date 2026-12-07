@@ -12,7 +12,8 @@
     "reauth_grants",
     "email_delivery_intents",
     "mfa_setup_requests",
-    "mfa_support_challenges"
+    "mfa_support_challenges",
+    "reauth_challenges"
   ],
   "cards-and-media": [
     "users",
@@ -150,7 +151,8 @@
     "reauth_grants",
     "email_delivery_intents",
     "mfa_setup_requests",
-    "mfa_support_challenges"
+    "mfa_support_challenges",
+    "reauth_challenges"
   ],
   "security": [
     "users",
@@ -162,6 +164,7 @@
     "audit_logs",
     "outbox_jobs",
     "mfa_setup_requests",
-    "mfa_support_challenges"
+    "mfa_support_challenges",
+    "reauth_challenges"
   ]
 }

@@ -1,6 +1,6 @@
 # Đăng ký passkey đầu tiên — task 3.7
 
-Ngày 2026-12-05 triển khai enrollment đầu tiên cho customer đã xác minh email, chưa bật MFA và chưa từng có credential. Task 3.7 được bổ sung [bootstrap admin và recovery qua hỗ trợ](mfa-bootstrap-recovery.md); thêm thiết bị bằng generic reauth vẫn thuộc task 3.8.
+Ngày 2026-12-05 triển khai enrollment đầu tiên cho customer đã xác minh email, chưa bật MFA và chưa từng có credential. Task 3.7 bổ sung [bootstrap admin và recovery qua hỗ trợ](mfa-bootstrap-recovery.md); task 3.8 thêm [thiết bị bằng generic reauth](reauthentication.md) với luồng riêng gắn grant/sid và không fallback password-only.
 
 ## Contract runtime
 
@@ -25,7 +25,7 @@ Account đã bật MFA hoặc có bất kỳ lịch sử credential, kể cả r
 
 Integration test chạy trong database Docker riêng, dùng attestation none chuẩn CBOR và khóa P-256 trong memory qua verifier thật; sau enrollment đăng nhập bằng assertion ký thật. Kiểm tra concurrent/replay, session/user/purpose/capability binding, password change, expiry, UV/origin/RP, attempt cap, lịch sử revoked, duplicate credential và composite FK. Không tạo user hoặc credential trong database local thật.
 
-Chưa nghiệm thu trình duyệt/passkey hardware hoặc UI. [Bootstrap/recovery](mfa-bootstrap-recovery.md) hiện dùng capability vận hành/hỗ trợ một lần, WebAuthn và audit. Thêm thiết bị/revoke cần generic WebAuthn reauth ở task 3.8. Không sử dụng việc sửa DB thủ công như API recovery.
+Chưa nghiệm thu trình duyệt/passkey hardware hoặc UI. [Bootstrap/recovery](mfa-bootstrap-recovery.md) hiện dùng capability vận hành/hỗ trợ một lần, WebAuthn và audit. [Thêm thiết bị/revoke](reauthentication.md) dùng generic WebAuthn reauth ở task 3.8; first enrollment không nhận challenge của luồng additional-device. Không sử dụng việc sửa DB thủ công như API recovery.
 
 Nghiệm thu phần customer enrollment ngày 2026-12-05: check:config/check đạt, 39 unit tests và 50 integration test/subtest đạt; API/worker chạy local sau migration 007, PostgreSQL/Redis/API healthy. Đã generate schema và xuất lại ảnh; sơ đồ giữ các cột chính nên ảnh không đổi. Chưa chạy CI remote.
 

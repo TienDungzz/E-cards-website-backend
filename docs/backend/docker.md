@@ -48,4 +48,6 @@ PostgreSQL và Redis dùng chứng chỉ local được tạo trong volume; clie
 
 API local bật JWT/login/refresh/logout cho customer verified bằng key pair sinh bởi script khởi tạo; xem [JWT/session](jwt-sessions.md). Worker không mount signing key, xử lý system.probe và email khi có cấu hình provider. Cloudinary/thanh toán chưa tích hợp. Không chạy Supervisor trong container; API và worker là hai container riêng để Docker quản lý process.
 
+Task 3.8 thêm [reauth/passkey/password change](reauthentication.md). `predev` tạo `.docker-local/reauth-binding-key` nếu thiếu, API mount qua `REAUTH_BINDING_SECRET_FILE`; worker/migrate không có key này. Secret độc lập với JWT/rate limit, không cần nhập thủ công vào `.env.dev`; Compose không inject mọi field từ file này. Chạy Node trên host dùng `REAUTH_BINDING_SECRET` hoặc file path trong `.env`. Xoay key làm challenge/grant đang chờ mất hiệu lực, không đưa key lên frontend.
+
 Frontend dev mặc định allowlist localhost/127.0.0.1 cổng 5173; đổi AUTH_ALLOWED_ORIGINS theo origin thực tế. Linux dùng DOCKER_RUNTIME_UID/DOCKER_RUNTIME_GID khớp chủ sở hữu credential khi khác 1000; không sửa secret thành world-readable. Các giá trị này không thay thế tài khoản/runtime policy production.

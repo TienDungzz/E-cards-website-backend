@@ -4,7 +4,7 @@
 
 Recovery MFA theo [policy đã chốt](retention-backup-recovery.md): staff xác minh hỗ trợ, reset trong admin cấp capability đăng ký lại MFA; UI chỉ hiển thị khi backend cho phép. Reset không tạo phiên business hoặc bỏ qua MFA.
 
-JWT cấp access token sau password và MFA khi policy yêu cầu. Runtime có [JWT/session](../backend/jwt-sessions.md), [WebAuthn MFA login](../backend/webauthn-login.md), [customer enrollment](../backend/passkey-enrollment.md) và [bootstrap/recovery qua hỗ trợ](../backend/mfa-bootstrap-recovery.md). Bật/reset MFA thu hồi phiên cũ, phải login lại. Pending MFA/setup không có business token; thiếu cấu hình/enrollment thì vẫn bị chặn. Thêm thiết bị qua generic reauth chưa mở. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
+JWT cấp access token sau password và MFA khi policy yêu cầu. Runtime có [JWT/session](../backend/jwt-sessions.md), [WebAuthn MFA login](../backend/webauthn-login.md), [customer enrollment](../backend/passkey-enrollment.md), [bootstrap/recovery qua hỗ trợ](../backend/mfa-bootstrap-recovery.md) và [generic reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md). Bật/reset/thêm/thu hồi MFA hoặc đổi mật khẩu thu hồi phiên cũ, phải login lại. Pending MFA/setup không có business token; thiếu cấu hình/enrollment thì vẫn bị chặn. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
 
 JWT là định dạng token có chữ ký, không tự an toàn hơn server session. Cookie là phương tiện lưu/gửi token, không phải đối thủ của JWT. JWT ký thông thường không mã hóa payload. Không đưa email người nhận, nội dung thiệp, mật khẩu hoặc thông tin thanh toán vào token.
 
@@ -55,7 +55,7 @@ Login sai trả 401 AUTHENTICATION_FAILED chung; MFA pending trả 202, xác min
 
 ## Bằng chứng cần có
 
-Integration test đã có cho JWT sai/hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay/đồng thời, logout không phụ thuộc access, cookie/CORS/CSRF, WebAuthn login/enrollment và bootstrap/recovery. Bằng chứng theo [JWT runtime](../backend/jwt-sessions.md), [MFA login](../backend/webauthn-login.md) và [bootstrap/recovery](../backend/mfa-bootstrap-recovery.md). Task 3.10 chưa hoàn tất vì generic reauth và quản lý phiên còn triển khai; docs checker không thay kiểm thử bảo mật.
+Integration test đã có cho JWT sai/hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay/đồng thời, logout không phụ thuộc access, cookie/CORS/CSRF, WebAuthn login/enrollment, bootstrap/recovery và generic reauth với ba consumer. Bằng chứng theo [JWT runtime](../backend/jwt-sessions.md), [MFA login](../backend/webauthn-login.md), [bootstrap/recovery](../backend/mfa-bootstrap-recovery.md) và [reauth runtime](../backend/reauthentication.md). Task 3.10 chưa hoàn tất vì quản lý phiên và nghiệm thu bảo mật đầy đủ còn tiếp tục; docs checker không thay kiểm thử bảo mật.
 
 Tham chiếu: [OWASP JWT](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html), [RFC 9700 — refresh token protection](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 
