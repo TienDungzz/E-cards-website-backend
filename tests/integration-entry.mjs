@@ -8,3 +8,4 @@ await import('./integration/password-reset.test.mjs');
 await import('./integration/authorization.test.mjs');
 await import('./integration/mfa.test.mjs');
 await import('./integration/enrollment.test.mjs');
+await import('./integration/mfa-setup.test.mjs');

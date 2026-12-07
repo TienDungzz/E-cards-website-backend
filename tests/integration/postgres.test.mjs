@@ -37,8 +37,8 @@ async function migrationChecks(database) {
   assert.equal(counts.reduce((a, b) => a + b), files.length);
   assert.equal(await migrate(database, files), 0);
   assert.equal((await database.query('SELECT count(*)::int AS n FROM public.occasions')).rows[0].n, 4);
-  const broken = { name: '008_broken.sql', checksum: 'test-broken', sql: 'CREATE TABLE public.rollback_marker (id int); SELECT missing_column;' };
-  await assert.rejects(migrate(database, [...files, broken]));
+  const broken = { name: '999_broken.sql', checksum: 'test-broken', sql: 'CREATE TABLE public.rollback_marker (id int); SELECT missing_column;' };
+  await assert.rejects(migrate(database, [...files, broken]), { code: '42703' });
   assert.equal((await database.query("SELECT to_regclass('public.rollback_marker') AS name")).rows[0].name, null);
   await assert.rejects(migrate(database, [{ ...files[0], checksum: 'changed' }]));
 }
