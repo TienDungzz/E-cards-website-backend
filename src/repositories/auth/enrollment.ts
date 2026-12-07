@@ -62,7 +62,7 @@ export async function verifyEnrollment(database: Database, settings: AuthSetting
   return database.transaction(async client => {
     const user = await lockEnrollmentOwner(client, identity);
     const challenge = (await client.query<ChallengeRow>(`SELECT *,expires_at>clock_timestamp() AS live FROM public.mfa_challenges
-      WHERE id=$1 AND capability_hash=$2 AND user_id=$3 AND session_id=$4 AND purpose='enroll' FOR UPDATE`,
+      WHERE id=$1 AND capability_hash=$2 AND user_id=$3 AND session_id=$4 AND purpose='enroll' AND reauth_grant_id IS NULL FOR UPDATE`,
     [input.challenge_id, hashToken(input.enrollment_token), identity.sub, identity.sid])).rows[0];
     if (!validChallenge(challenge, user, identity, origin, settings)) return { error: 'MFA_VERIFICATION_FAILED' };
     await client.query('UPDATE public.mfa_challenges SET attempts=attempts+1 WHERE id=$1', [challenge.id]);

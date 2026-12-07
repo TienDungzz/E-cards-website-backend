@@ -1,8 +1,10 @@
 import type { SqlRow, OutboxRow } from '../types.js';
 import type { UserRow } from './auth.js';
 
-export interface MfaNotice { id: string; userId: string; purpose: 'mfa_reset' | 'mfa_setup_completed'; ciphertext: string }
-export type PrepareMfaNotice = (user: UserRow, purpose: MfaNotice['purpose']) => MfaNotice | undefined;
+export interface SecurityNotice {
+  id: string; userId: string; purpose: 'mfa_reset' | 'mfa_setup_completed' | 'mfa_credential_revoked' | 'password_changed'; ciphertext: string;
+}
+export type PrepareSecurityNotice = (user: UserRow, purpose: SecurityNotice['purpose']) => SecurityNotice | undefined;
 
 export type EmailSettings = { enabled: false } | {
   enabled: true; provider: 'sendgrid'; apiKey: string; payloadKey: string; from: string; actionOrigin: string;

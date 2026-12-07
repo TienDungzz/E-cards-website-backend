@@ -1,12 +1,12 @@
 import type { Database } from '../../types.js';
 import type { UserRow, WebauthnPolicy } from '../../types/auth.js';
 import type { OperationsSetup } from '../../types/mfa-setup.js';
-import type { PrepareMfaNotice } from '../../types/email.js';
+import type { PrepareSecurityNotice } from '../../types/email.js';
 import { SessionError } from '../../utils/auth/errors.js';
 import { issueSetup } from './mfa-issue.js';
 
 export async function issueOperationsSetup(database: Database, input: OperationsSetup, policy: WebauthnPolicy,
-  origin: string, notice: PrepareMfaNotice, persist: (result: Awaited<ReturnType<typeof issueSetup>>) => void = () => {}) {
+  origin: string, notice: PrepareSecurityNotice, persist: (result: Awaited<ReturnType<typeof issueSetup>>) => void = () => {}) {
   return database.transaction(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('ecards-mfa-operations'))");
     const user = (await client.query<UserRow>('SELECT * FROM public.users WHERE id=$1 FOR UPDATE', [input.user_id])).rows[0];

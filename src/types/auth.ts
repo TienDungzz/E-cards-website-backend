@@ -41,6 +41,7 @@ export interface CredentialRow extends SqlRow {
   id: string; credential_id: string; public_key: Buffer; sign_count: string | number; device_type: string;
 }
 export interface ChallengeRow extends SqlRow {
+  reauth_grant_id: string | null;
   id: string; user_id: string; session_id: string; live: boolean; consumed_at: Date | null; attempts: number;
   purpose: string; challenge: string; auth_role: Role; password_fingerprint: string; expected_origin: string;
   rp_id: string; credential_label: string; password_verified_at: Date;

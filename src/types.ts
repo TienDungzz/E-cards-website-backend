@@ -18,6 +18,7 @@ export interface RedisSettings {
 }
 
 export interface AppConfig extends RedisSettings {
+  reauthBindingSecret: string | undefined;
   auth: AuthSettings;
   email: EmailSettings;
   environment: Environment;

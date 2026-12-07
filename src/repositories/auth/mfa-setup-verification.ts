@@ -1,15 +1,15 @@
 import type { Database } from '../../types.js';
 import type { ChallengeRow, WebauthnPolicy, RegistrationProof } from '../../types/auth.js';
 import type { SetupVerification, SetupValidator } from '../../types/mfa-setup.js';
-import type { PrepareMfaNotice } from '../../types/email.js';
+import type { PrepareSecurityNotice } from '../../types/email.js';
 import { randomUUID } from 'node:crypto';
 import { hashToken } from '../../utils/auth/tokens.js';
 import { lockSetup, setupFailure } from './mfa-setup.js';
 import { writeMfaAudit } from './mfa-state.js';
-import { queueMfaNotice } from './mfa-issue.js';
+import { queueSecurityNotice } from '../security-notification.js';
 
 export async function verifySetup(database: Database, input: SetupVerification, policy: WebauthnPolicy, origin: string | undefined,
-  validate: SetupValidator, proof: RegistrationProof, notice: PrepareMfaNotice) {
+  validate: SetupValidator, proof: RegistrationProof, notice: PrepareSecurityNotice) {
   return database.transaction(async client => {
     const { request, user } = await lockSetup(client, input);
     if (!validate(request, user, origin, policy) || !user) return { error: 'MFA_SETUP_INVALID' };
@@ -36,7 +36,7 @@ export async function verifySetup(database: Database, input: SetupVerification, 
       challenge.credential_label, JSON.stringify(credential.transports || []), info.credentialDeviceType, info.credentialBackedUp]);
     if (!inserted.rows.length) return { error: 'MFA_SETUP_INVALID' };
     await client.query("UPDATE public.users SET mfa_state='active',mfa_version=mfa_version+1,updated_at=clock_timestamp() WHERE id=$1", [user.id]);
-    const notification = await queueMfaNotice(client, user, 'mfa_setup_completed', notice);
+    const notification = await queueSecurityNotice(client, user, 'mfa_setup_completed', notice);
     await writeMfaAudit(client, user.id, user.id, 'mfa.setup_completed', { request_id: request.id, purpose: request.purpose, credential_id: id, notification_status: notification });
     return { credential: { id, label: challenge.credential_label }, reauthentication_required: true, notification_status: notification };
   });

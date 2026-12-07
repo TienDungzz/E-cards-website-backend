@@ -20,7 +20,8 @@ export async function claimDelivery(database: Database, id: string): Promise<Cla
     const intent = result.rows[0];
     if (!intent) throw new Error('Email intent missing.');
     if (intent.status === 'sending' && intent.sending_leased && !intent.expired && !intent.used_at) return;
-    if (intent.expired || intent.used_at || intent.user_status !== 'active' || intent.status === 'expired') {
+    const authAction = ['verify_email', 'reset_password'].includes(intent.purpose);
+    if (intent.expired || intent.used_at || (authAction && intent.user_status !== 'active') || intent.status === 'expired') {
       await terminal(client, job, intent, 'expired');
       return;
     }

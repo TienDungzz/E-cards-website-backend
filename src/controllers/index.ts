@@ -24,6 +24,10 @@ import { setupService } from '../services/auth/mfa/setup.js';
 import { supportService } from '../services/auth/mfa/support.js';
 import { setupController } from './auth/mfa-setup.js';
 import { supportController } from './auth/mfa-support.js';
+import { reauthService } from '../services/auth/reauth.js';
+import { credentialService } from '../services/auth/credentials.js';
+import { reauthController } from './auth/reauth.js';
+import { credentialController } from './auth/credentials.js';
 
 // Composition only: individual controllers receive use cases, not database clients.
 export function createControllers(database: Database | undefined, redis: RedisPort | undefined, config: AppConfig) {
@@ -31,6 +35,8 @@ export function createControllers(database: Database | undefined, redis: RedisPo
   const sessions = sessionService(sessionRepository(database), settings, (user, origin) => beginMfa(database, settings, user, origin));
   const begin = safe(database, beginEnrollment), finish = safe(database, finishEnrollment);
   return {
+    reauth: reauthController(reauthService(database, config)),
+    credentials: credentialController(credentialService(database, config), config),
     setup: setupController(setupService(database, settings, config.email), settings),
     support: supportController(supportService(database, settings, config.email)),
     registration: registrationController(authService(authRepository(database), config.email)),

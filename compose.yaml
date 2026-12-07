@@ -89,6 +89,10 @@ services:
         condition: service_healthy
   api:
     <<: *runtime
+    secrets: [database_url, rate_limit_key, jwt_private, jwt_public, reauth_binding_key]
+    environment:
+      <<: *environment
+      REAUTH_BINDING_SECRET_FILE: /run/secrets/reauth_binding_key
     ports: ["127.0.0.1:3000:3000"]
     healthcheck:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/ready', {signal: AbortSignal.timeout(3000)}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
@@ -126,6 +130,8 @@ services:
         condition: service_healthy
 
 secrets:
+  reauth_binding_key:
+    file: ./.docker-local/reauth-binding-key
   jwt_private:
     file: ./.docker-local/jwt-private.pem
   jwt_public:

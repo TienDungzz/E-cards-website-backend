@@ -11,7 +11,7 @@ import { registrationProof } from './enrollment-verification.js';
 import { readSetup, setupStatus } from '../../../repositories/auth/mfa-setup.js';
 import { setupOptions } from '../../../repositories/auth/mfa-setup-options.js';
 import { verifySetup } from '../../../repositories/auth/mfa-setup-verification.js';
-import { mfaNotice } from '../../mfa-notification.js';
+import { securityNotice } from '../../security-notification.js';
 
 function unwrap<Result extends object>(result: Result) {
   if ('error' in result) throw new SessionError('MFA_SETUP_INVALID');
@@ -38,7 +38,7 @@ export function setupService(database: Database | undefined, settings: AuthSetti
       })));
     },
     async verify(input: SetupVerification, origin: string | undefined) {
-      return unwrap(await verifySetup(store(), input, enrollmentPolicy(settings, origin), origin, validSetup, registrationProof, mfaNotice(email)));
+      return unwrap(await verifySetup(store(), input, enrollmentPolicy(settings, origin), origin, validSetup, registrationProof, securityNotice(email)));
     }
   };
 }

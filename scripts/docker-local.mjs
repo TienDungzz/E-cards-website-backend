@@ -12,6 +12,7 @@ function initialize(name, value) {
 const password = initialize('postgres-password', randomBytes(32).toString('hex'));
 initialize('database-url', `postgresql://ecards:${password}@postgres:5432/ecards_local`);
 initialize('rate-limit-key', randomBytes(32).toString('hex'));
+initialize('reauth-binding-key', randomBytes(32).toString('hex'));
 const privatePath = new URL('../.docker-local/jwt-private.pem', import.meta.url);
 const publicPath = new URL('../.docker-local/jwt-public.pem', import.meta.url);
 if (fs.existsSync(privatePath) !== fs.existsSync(publicPath)) throw new Error('Local JWT key pair is incomplete; restore it before restarting.');

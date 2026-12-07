@@ -1,8 +1,8 @@
-import type { EmailSettings, PrepareMfaNotice } from '../types/email.js';
+import type { EmailSettings, PrepareSecurityNotice } from '../types/email.js';
 import { randomUUID } from 'node:crypto';
 import { sealPayload } from '../utils/email-payload.js';
 
-export function mfaNotice(settings: EmailSettings): PrepareMfaNotice {
+export function securityNotice(settings: EmailSettings): PrepareSecurityNotice {
   return (user, purpose) => {
     if (!settings.enabled) return undefined;
     const id = randomUUID();

@@ -4,7 +4,7 @@ import { SessionError } from '../utils/auth/errors.js';
 
 export function installAuthCors(app: FastifyInstance, settings: AuthSettings) {
   if (!settings.enabled) return;
-  const allowedHeaders = ['authorization', 'content-type', 'x-csrf-protection', 'x-request-id'];
+  const allowedHeaders = ['authorization', 'content-type', 'x-csrf-protection', 'x-request-id', 'x-reauth-token'];
   app.addHook('onRequest', async (request, reply) => {
     const origin = request.headers.origin;
     if (origin !== undefined && !settings.origins.includes(origin)) throw new SessionError('ORIGIN_REJECTED', 403);
@@ -15,9 +15,9 @@ export function installAuthCors(app: FastifyInstance, settings: AuthSettings) {
     }
     if (request.method !== 'OPTIONS') return;
     const requested = String(request.headers['access-control-request-headers'] || '').toLowerCase().split(',').map(value => value.trim()).filter(Boolean);
-    if (!origin || !['GET', 'POST'].includes(String(request.headers['access-control-request-method'] || '')) || requested.length > 16 ||
+    if (!origin || !['GET', 'POST', 'DELETE'].includes(String(request.headers['access-control-request-method'] || '')) || requested.length > 16 ||
       requested.some(header => !allowedHeaders.includes(header))) throw new SessionError('ORIGIN_REJECTED', 403);
-    reply.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    reply.header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
     reply.header('Access-Control-Allow-Headers', allowedHeaders.join(', '));
     return reply.code(204).send();
   });

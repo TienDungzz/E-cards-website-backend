@@ -1,7 +1,7 @@
 import type { Database, QueryClient } from '../../types.js';
 import type { Identity, WebauthnPolicy, AuthSettings, AuthenticationProof, CredentialRow } from '../../types/auth.js';
 import type { ResetVerification, SupportChallenge, ResetPolicy } from '../../types/mfa-setup.js';
-import type { PrepareMfaNotice } from '../../types/email.js';
+import type { PrepareSecurityNotice } from '../../types/email.js';
 import { hashToken } from '../../utils/auth/tokens.js';
 import { lockSupportUsers } from './mfa-state.js';
 import { issueSetup } from './mfa-issue.js';
@@ -13,7 +13,7 @@ async function failed(client: QueryClient, id: string) {
 
 export async function verifySupport(database: Database, identity: Identity, targetId: string, input: ResetVerification,
   payloadHash: string, policy: WebauthnPolicy, origin: string, settings: AuthSettings,
-  assertPolicy: ResetPolicy, proof: AuthenticationProof, notice: PrepareMfaNotice) {
+  assertPolicy: ResetPolicy, proof: AuthenticationProof, notice: PrepareSecurityNotice) {
   return database.transaction(async client => {
     const { actor, target } = await lockSupportUsers(client, identity, targetId);
     assertPolicy(actor, target);

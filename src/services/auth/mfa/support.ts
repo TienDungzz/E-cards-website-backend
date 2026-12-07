@@ -9,7 +9,7 @@ import { verifySupport } from '../../../repositories/auth/mfa-support-verificati
 import { enrollmentPolicy } from './enrollment-policy.js';
 import { resetPayloadHash, assertResetPolicy } from './setup-policy.js';
 import { authenticationProof } from './proof.js';
-import { mfaNotice } from '../../mfa-notification.js';
+import { securityNotice } from '../../security-notification.js';
 
 export function supportService(database: Database | undefined, settings: AuthSettings, email: EmailSettings) {
   const store = () => {
@@ -26,7 +26,7 @@ export function supportService(database: Database | undefined, settings: AuthSet
     async reset(identity: Identity, targetId: string, input: ResetVerification, origin: string | undefined) {
       const policy = enrollmentPolicy(settings, origin);
       const result = await verifySupport(store(), identity, targetId, input, resetPayloadHash(targetId, input), policy,
-        origin || '', settings, assertResetPolicy, authenticationProof, mfaNotice(email));
+        origin || '', settings, assertResetPolicy, authenticationProof, securityNotice(email));
       if ('error' in result) throw new SessionError('MFA_VERIFICATION_FAILED');
       return result;
     }
