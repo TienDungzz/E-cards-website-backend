@@ -15,7 +15,7 @@ export async function claimDelivery(database: Database, id: string): Promise<Cla
     if (!job || job.type !== 'email.send' || !job.available || ['completed', 'failed'].includes(job.status)) return;
     const result = await client.query<EmailIntent>(`SELECT i.*,i.expires_at<=clock_timestamp() AS expired,
       i.lease_until>clock_timestamp() AS sending_leased,t.used_at,u.status AS user_status
-      FROM public.email_delivery_intents i JOIN public.auth_tokens t ON t.id=i.auth_token_id
+      FROM public.email_delivery_intents i LEFT JOIN public.auth_tokens t ON t.id=i.auth_token_id
       JOIN public.users u ON u.id=i.user_id WHERE i.id=$1 FOR UPDATE OF i`, [job.aggregate_id]);
     const intent = result.rows[0];
     if (!intent) throw new Error('Email intent missing.');

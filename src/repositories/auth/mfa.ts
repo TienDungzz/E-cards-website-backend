@@ -9,7 +9,7 @@ import { SessionError } from '../../utils/auth/errors.js';
 export async function startLogin(database: Database, policy: WebauthnPolicy, snapshot: UserRow, origin: string | undefined, createOptions: (credentials: { credential_id: string }[]) => Promise<AuthenticationOptions>) {
   return database.transaction(async client => {
     const user = (await client.query<UserRow>('SELECT * FROM public.users WHERE id=$1 FOR UPDATE', [snapshot.id])).rows[0];
-    if (!user || user.password_hash !== snapshot.password_hash || user.status !== 'active' || !user.email_verified_at) throw new SessionError('INVALID_CREDENTIALS');
+    if (!user || user.password_hash !== snapshot.password_hash || user.status !== 'active' || user.mfa_state !== 'active' || !user.email_verified_at) throw new SessionError('INVALID_CREDENTIALS');
     const credentials = (await client.query<{ credential_id: string }>(`SELECT credential_id FROM public.webauthn_credentials
       WHERE user_id=$1 AND rp_id=$2 AND revoked_at IS NULL ORDER BY created_at LIMIT 20`, [user.id, policy.rpId])).rows;
     if (!user.mfa_enabled || !credentials.length) throw new SessionError('MFA_REQUIRED', 403);
@@ -42,7 +42,7 @@ export async function completeLogin(database: Database, settings: AuthSettings, 
     await client.query('UPDATE public.mfa_challenges SET attempts=attempts+1 WHERE id=$1', [c.id]);
     let credentialId;
     try {
-      if (!user || user.status !== 'active' || !user.mfa_enabled || !user.email_verified_at || user.role !== c.auth_role ||
+      if (!user || user.status !== 'active' || user.mfa_state !== 'active' || !user.mfa_enabled || !user.email_verified_at || user.role !== c.auth_role ||
         hashToken(user.password_hash) !== c.password_fingerprint || origin !== c.expected_origin) throw new Error();
       credentialId = await verifyCredential(client, c, input.response, settings, verifyProof);
     } catch {

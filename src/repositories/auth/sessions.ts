@@ -4,11 +4,11 @@ import { requiredRow } from '../../infrastructure/database.js';
 import { SessionError } from '../../utils/auth/errors.js';
 
 export function customerAllowed(user: UserRow | undefined): user is UserRow & { role: 'customer'; mfa_enabled: false; email_verified_at: Date; status: 'active' } {
-  return user?.status === 'active' && user.role === 'customer' && !user.mfa_enabled && Boolean(user.email_verified_at);
+  return user?.status === 'active' && user.mfa_state === 'active' && user.role === 'customer' && !user.mfa_enabled && Boolean(user.email_verified_at);
 }
 
 export function sessionAllowed(user: UserRow | undefined, session: SessionRow | undefined) {
-  if (!user || !session || user.status !== 'active' || !user.email_verified_at || session.auth_role !== user.role) return false;
+  if (!user || !session || user.status !== 'active' || user.mfa_state !== 'active' || !user.email_verified_at || session.auth_role !== user.role) return false;
   if (customerAllowed(user)) return session.mfa_verified_at == null;
   return user.mfa_enabled && Boolean(session.mfa_verified_at) && session.passkey_active === true;
 }
@@ -27,7 +27,7 @@ async function createSession(database: Database, input: SessionInput): Promise<S
 
 async function activeSession(database: Database, sub: string, sid: string) {
   return (await database.query<ActiveUser>(`SELECT u.id,u.email,u.display_name,u.role,u.email_verified_at,s.mfa_verified_at FROM public.sessions s
-    JOIN public.users u ON u.id=s.user_id WHERE s.id=$1 AND u.id=$2 AND s.revoked_at IS NULL
+    JOIN public.users u ON u.id=s.user_id WHERE s.id=$1 AND u.id=$2 AND s.revoked_at IS NULL AND u.mfa_state='active'
     AND s.expires_at>clock_timestamp() AND u.status='active' AND u.email_verified_at IS NOT NULL
     AND s.auth_role=u.role AND ((u.role='customer' AND u.mfa_enabled=false AND s.mfa_verified_at IS NULL)
       OR (u.mfa_enabled=true AND s.mfa_verified_at<=clock_timestamp() AND EXISTS

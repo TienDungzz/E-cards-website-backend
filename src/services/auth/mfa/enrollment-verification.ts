@@ -1,11 +1,11 @@
 import type { Database } from '../../../types.js';
-import type { AuthSettings, Identity, EnrollmentVerification, ChallengeRow } from '../../../types/auth.js';
+import type { AuthSettings, Identity, EnrollmentVerification, ProofChallenge } from '../../../types/auth.js';
 import { verifyRegistrationResponse } from '@simplewebauthn/server';
 import { SessionError } from '../../../utils/auth/errors.js';
 import { enrollmentPolicy, validEnrollmentChallenge } from './enrollment-policy.js';
 import { verifyEnrollment } from '../../../repositories/auth/enrollment.js';
 
-async function registrationProof(challenge: ChallengeRow, response: EnrollmentVerification['response']) {
+export async function registrationProof(challenge: ProofChallenge, response: EnrollmentVerification['response']) {
   const result = await verifyRegistrationResponse({ response, expectedChallenge: challenge.challenge,
     expectedOrigin: challenge.expected_origin, expectedRPID: challenge.rp_id,
     requireUserPresence: true, requireUserVerification: true, supportedAlgorithmIDs: [-7, -257] });

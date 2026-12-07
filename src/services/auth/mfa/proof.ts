@@ -1,7 +1,7 @@
-import type { CredentialRow, ChallengeRow, MfaVerification, AuthSettings } from '../../../types/auth.js';
+import type { CredentialRow, ProofChallenge, MfaVerification, AuthSettings } from '../../../types/auth.js';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 
-export async function authenticationProof(row: CredentialRow | undefined, challenge: ChallengeRow, response: MfaVerification['response'], settings: AuthSettings) {
+export async function authenticationProof(row: CredentialRow | undefined, challenge: ProofChallenge, response: MfaVerification['response'], settings: AuthSettings) {
   if (!row || !settings.enabled || !settings.webauthn.enabled || settings.webauthn.rpId !== challenge.rp_id ||
     !settings.webauthn.origins.includes(challenge.expected_origin)) throw new Error('Invalid credential.');
   if (response.response.userHandle != null && response.response.userHandle !== Buffer.from(challenge.user_id).toString('base64url')) throw new Error('Invalid user handle.');

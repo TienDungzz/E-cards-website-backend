@@ -15,6 +15,7 @@ const permissions: Readonly<Record<string, readonly Role[]>> = Object.freeze({
   'admin.access': ['staff', 'admin'],
   'support.read': ['staff', 'admin'],
   'users.manage': ['staff', 'admin'],
+  'users.mfa.reset': ['staff', 'admin'],
   'users.roles.admin': ['admin'],
   'pricing.manage': ['staff', 'admin'],
   'discounts.manage': ['staff', 'admin'],

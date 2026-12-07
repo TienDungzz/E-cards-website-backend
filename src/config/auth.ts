@@ -4,9 +4,7 @@ import { createPrivateKey, createPublicKey } from 'node:crypto';
 import { secretValue } from '../infrastructure/secrets.js';
 import { webauthnSettings } from './webauthn.js';
 
-export function sessionSettings(env: EnvironmentValues, environment: Environment): AuthSettings {
-  if (!['true', 'false', undefined, ''].includes(env.AUTH_ENABLED)) throw new Error('AUTH_ENABLED is invalid.');
-  if (env.AUTH_ENABLED !== 'true') return Object.freeze({ enabled: false });
+export function authOrigins(env: EnvironmentValues, environment: Environment) {
   const local = ['local', 'test'].includes(environment);
   const origins = [...new Set((env.AUTH_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean))];
   if (!origins.length || origins.length > 10) throw new Error('AUTH_ALLOWED_ORIGINS is required.');
@@ -18,6 +16,13 @@ export function sessionSettings(env: EnvironmentValues, environment: Environment
       throw new Error('Auth origins require exact HTTPS origins, except local development.');
     }
   }
+  return origins;
+}
+
+export function sessionSettings(env: EnvironmentValues, environment: Environment): AuthSettings {
+  if (!['true', 'false', undefined, ''].includes(env.AUTH_ENABLED)) throw new Error('AUTH_ENABLED is invalid.');
+  if (env.AUTH_ENABLED !== 'true') return Object.freeze({ enabled: false });
+  const local = ['local', 'test'].includes(environment), origins = authOrigins(env, environment);
   let privateKey, publicKey;
   try {
     privateKey = createPrivateKey(secretValue(env, 'AUTH_PRIVATE_KEY') || '');

@@ -13,7 +13,9 @@ export type AuthSettings = { enabled: false } | {
 export interface UserProjection extends SqlRow {
   id: string; email: string; display_name: string | null; role: Role; email_verified_at: Date | null;
 }
-export interface UserRow extends UserProjection { password_hash: string; status: string; mfa_enabled: boolean }
+export interface UserRow extends UserProjection {
+  password_hash: string; status: string; mfa_enabled: boolean; mfa_state: string; mfa_version: string;
+}
 export interface ActiveUser extends UserProjection { mfa_verified_at: Date | null }
 export interface PublicUser { id: string; email: string; display_name: string | null; role: Role; email_verified_at: string }
 export interface Identity { sub: string; sid: string; user: PublicUser; assurance: { mfa: boolean } }
@@ -50,8 +52,9 @@ export interface RegistrationMaterial {
   tokenId: string; tokenHash: string; intentId: string; ciphertext: string;
 }
 export interface ResetProof { tokenId: string; intentId: string; tokenHash: string; ciphertext: string }
-export type AuthenticationProof = (row: CredentialRow | undefined, challenge: ChallengeRow,
+export type ProofChallenge = Pick<ChallengeRow, 'challenge' | 'expected_origin' | 'rp_id' | 'user_id'>;
+export type AuthenticationProof = (row: CredentialRow | undefined, challenge: ProofChallenge,
   response: AuthenticationResponseJSON, settings: AuthSettings) => Promise<AuthenticationInfo>;
-export type RegistrationProof = (challenge: ChallengeRow, response: RegistrationResponseJSON) => Promise<RegistrationInfo>;
+export type RegistrationProof = (challenge: ProofChallenge, response: RegistrationResponseJSON) => Promise<RegistrationInfo>;
 export type ValidChallenge = (challenge: ChallengeRow | undefined, user: UserRow, identity: Identity,
   origin: string | undefined, settings: AuthSettings) => challenge is ChallengeRow;

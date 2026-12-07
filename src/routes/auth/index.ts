@@ -7,6 +7,8 @@ import { registerSessionRoutes } from './sessions.js';
 import { registerRefreshRoutes } from './refresh.js';
 import { registerMfaLoginRoutes } from './mfa.js';
 import { registerEnrollmentRoutes } from './enrollment.js';
+import { registerSetupRoutes } from './mfa-setup.js';
+import { registerSupportRoutes } from './mfa-support.js';
 
 export function registerAuthRoutes(app: FastifyInstance, controllers: ReturnType<typeof createControllers>, guards: ReturnType<typeof createAuthGuards>) {
   registerRegistrationRoutes(app, controllers.registration, guards);
@@ -15,4 +17,6 @@ export function registerAuthRoutes(app: FastifyInstance, controllers: ReturnType
   registerRefreshRoutes(app, controllers.refresh, guards);
   registerMfaLoginRoutes(app, controllers.mfa, guards);
   registerEnrollmentRoutes(app, controllers.enrollment, guards);
+  registerSetupRoutes(app, controllers.setup, guards);
+  registerSupportRoutes(app, controllers.support, guards);
 }

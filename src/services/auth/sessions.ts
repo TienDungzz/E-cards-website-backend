@@ -15,6 +15,7 @@ export function sessionService(repository: ReturnType<typeof sessionRepository>,
       const user = await repository.findUser(email.trim().toLowerCase());
       const matches = await verifyPassword(password, user?.password_hash || dummyHash);
       if (!user || !matches || user.status !== 'active') throw new SessionError('INVALID_CREDENTIALS');
+      if (user.mfa_state !== 'active') throw new SessionError('MFA_SETUP_REQUIRED', 403);
       if (!user.email_verified_at) throw new SessionError('EMAIL_VERIFICATION_REQUIRED', 403);
       if (user.role !== 'customer' || user.mfa_enabled) {
         if (beginMfa) return beginMfa(user, origin);

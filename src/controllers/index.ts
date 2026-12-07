@@ -20,6 +20,10 @@ import { mfaController } from './auth/mfa.js';
 import { enrollmentController } from './auth/enrollment.js';
 import { catalogController } from './catalog.js';
 import { healthController } from './health.js';
+import { setupService } from '../services/auth/mfa/setup.js';
+import { supportService } from '../services/auth/mfa/support.js';
+import { setupController } from './auth/mfa-setup.js';
+import { supportController } from './auth/mfa-support.js';
 
 // Composition only: individual controllers receive use cases, not database clients.
 export function createControllers(database: Database | undefined, redis: RedisPort | undefined, config: AppConfig) {
@@ -27,6 +31,8 @@ export function createControllers(database: Database | undefined, redis: RedisPo
   const sessions = sessionService(sessionRepository(database), settings, (user, origin) => beginMfa(database, settings, user, origin));
   const begin = safe(database, beginEnrollment), finish = safe(database, finishEnrollment);
   return {
+    setup: setupController(setupService(database, settings, config.email), settings),
+    support: supportController(supportService(database, settings, config.email)),
     registration: registrationController(authService(authRepository(database), config.email)),
     sessions: sessionController(sessions, settings),
     refresh: refreshController(refreshService(refreshRepository(database), settings), settings),
