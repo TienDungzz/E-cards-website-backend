@@ -17,6 +17,8 @@ Tài liệu chuyển các đề xuất bảo mật thành yêu cầu thiết k�
 
 Luồng reset hỗ trợ và đăng ký lại MFA tuân thủ [retention/backup/recovery](retention-backup-recovery.md): backend kiểm tra quyền người reset, reauth và capability một lần; không dựa vào việc UI có hiển thị form hay không.
 
+Runtime [task 3.7](../backend/mfa-bootstrap-recovery.md) có bootstrap qua CLI, support reset bằng fresh WebAuthn proof bind sid/target/ticket/reason và setup capability giới hạn một lần. Staff không reset admin, không ai tự duyệt; pending không cấp session/token business. Audit và notification outbox commit cùng reset; khi email disabled phải trả/ghi rõ disabled. Generic reauth và thêm thiết bị vẫn ở 3.8.
+
 Chọn WebAuthn/passkey làm phương thức ưu tiên, yêu cầu user verification (UV). Với admin/staff: password hợp lệ là bước đầu, tiếp theo WebAuthn assertion của credential đã đăng ký mới cấp access JWT và refresh cookie. Dùng thư viện WebAuthn được duy trì; server xác minh challenge, origin, RP ID, signature, UV, credential thuộc user và trạng thái hiện tại.
 
 Login trả 202 cùng challenge_id khi cần MFA; không trả access token hoặc refresh cookie ở bước này. Response chỉ cấp 200 token sau khi /auth/mfa/login-verifications thành công. Challenge ngẫu nhiên, một lần, có purpose/user và TTL đề xuất 5 phút; username/password/challenge id không tự cho quyền API. Rate limit theo challenge/user/IP; giới hạn số lần thử, không log assertion/token thô.

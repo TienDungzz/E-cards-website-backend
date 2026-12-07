@@ -43,4 +43,4 @@ Image production phase 3 đã được smoke test qua HTTP thật: login, /me, r
 
 Image dev phase 3 chạy tsx, readiness/catalog hoạt động và auth guard vẫn từ chối request chưa đăng nhập. Worker dev không được mount JWT signing key. Container/network/volume của cả hai project kiểm thử đã được dọn; Docker project chính giữ nguyên dữ liệu.
 
-Không chạy migration của nhánh foundation lên database đã áp dụng migration phase 3; runner sẽ từ chối lịch sử không khớp. Chuyển đổi ngôn ngữ không hoàn thành phần bootstrap/recovery/reauth còn thiếu của task 3.7 và không thay đổi tiến độ sản phẩm 22/83 task.
+Không chạy migration của nhánh foundation lên database đã áp dụng migration phase 3; runner sẽ từ chối lịch sử không khớp. Tại mốc chuyển đổi TypeScript, tiến độ vẫn là 22/83 và task 3.7 chưa xong. Phần bootstrap/recovery được triển khai sau đó, kiểm chứng riêng tại [task 3.7](mfa-bootstrap-recovery.md); generic reauth vẫn là task 3.8.

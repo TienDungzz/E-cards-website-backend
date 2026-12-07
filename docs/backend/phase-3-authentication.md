@@ -42,3 +42,5 @@ Mốc task 3.1 ban đầu có 31 unit tests và 14 integration test/subtest. Sau
 Chạy bộ kiểm tra theo [Docker](docker.md). Task 3.2–3.3 đã có theo [JWT/session](jwt-sessions.md); tiếp theo authorization, MFA và reauth. Customer có thể login khi đủ điều kiện; admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
 
 Task 3.4 đã có [reset mật khẩu](password-reset.md); MFA vẫn bắt buộc theo policy.
+
+Task 3.7 bổ sung [bootstrap admin đầu tiên và recovery qua hỗ trợ](mfa-bootstrap-recovery.md), capability setup một lần, trạng thái pending, audit và thông báo qua gateway. Generic reauth, thêm thiết bị và quản lý phiên/audit đầy đủ tiếp tục ở task 3.8–3.9.

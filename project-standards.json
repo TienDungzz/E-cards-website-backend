@@ -74,7 +74,8 @@
       "AGENTS.md",
       "docs/backend/shared-refactor-verification.md",
       "docs/decisions/0006-typescript-runtime.md",
-      "docs/backend/typescript-migration.md"
+      "docs/backend/typescript-migration.md",
+      "docs/backend/mfa-bootstrap-recovery.md"
     ],
     "scan": [
       "README.md",
@@ -155,6 +156,13 @@
           "name": "typescript-build",
           "paths": [
             "build.mjs"
+          ],
+          "required": true
+        },
+        {
+          "name": "mfa-operations-cli",
+          "paths": [
+            "mfa-setup.mjs"
           ],
           "required": true
         }
@@ -364,6 +372,15 @@
             "middlewares/error-handler.ts",
             "middlewares/rate-limit.ts",
             "middlewares/security-headers.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "mfa-setup-and-recovery",
+          "paths": [
+            "services/auth/mfa/setup.ts",
+            "services/auth/mfa/support.ts",
+            "repositories/auth/mfa-operations.ts"
           ],
           "required": true
         }

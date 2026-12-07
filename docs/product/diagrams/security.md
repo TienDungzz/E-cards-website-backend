@@ -89,15 +89,43 @@ erDiagram
         timestamptz available_at
         timestamptz locked_until
     }
+    mfa_setup_requests {
+        uuid id PK
+        uuid user_id FK
+        text purpose
+        text auth_role
+        bigint identity_version
+        integer attempts
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz revoked_at
+    }
+    mfa_support_challenges {
+        uuid id PK
+        uuid actor_user_id FK
+        uuid session_id FK
+        uuid target_user_id FK
+        bigint actor_version
+        bigint target_version
+        text payload_hash
+        text challenge UK
+        text token_hash UK
+    }
     users ||--o{ sessions : user_id
     webauthn_credentials o|--o{ sessions : mfa_credential_id
     users ||--o{ webauthn_credentials : user_id
     users ||--o{ mfa_challenges : user_id
     sessions o|--o{ mfa_challenges : session_id
+    mfa_setup_requests o|--o{ mfa_challenges : setup_request_id
     users ||--o{ mfa_recovery_codes : user_id
     users ||--o{ reauth_grants : user_id
     sessions ||--o{ reauth_grants : session_id
     users o|--o{ audit_logs : actor_user_id
+    users ||--o{ mfa_setup_requests : user_id
+    users o|--o{ mfa_setup_requests : actor_user_id
+    users ||--o{ mfa_support_challenges : actor_user_id
+    sessions ||--o{ mfa_support_challenges : session_id
+    users ||--o{ mfa_support_challenges : target_user_id
 ```
 
 PK: khóa chính; UK: khóa duy nhất; FK: khóa ngoại. Khóa ghép/partial index và số dòng tối thiểu cần đọc cùng quy tắc nghiệp vụ. [Tất cả sơ đồ](README.md).

@@ -10,7 +10,9 @@
     "mfa_challenges",
     "mfa_recovery_codes",
     "reauth_grants",
-    "email_delivery_intents"
+    "email_delivery_intents",
+    "mfa_setup_requests",
+    "mfa_support_challenges"
   ],
   "cards-and-media": [
     "users",
@@ -146,7 +148,9 @@
     "mfa_challenges",
     "mfa_recovery_codes",
     "reauth_grants",
-    "email_delivery_intents"
+    "email_delivery_intents",
+    "mfa_setup_requests",
+    "mfa_support_challenges"
   ],
   "security": [
     "users",
@@ -156,6 +160,8 @@
     "mfa_recovery_codes",
     "reauth_grants",
     "audit_logs",
-    "outbox_jobs"
+    "outbox_jobs",
+    "mfa_setup_requests",
+    "mfa_support_challenges"
   ]
 }

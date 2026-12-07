@@ -71,6 +71,8 @@ File này được sinh từ [schema.json](schema.json); sửa nguồn rồi ch�
 | [mfa_recovery_codes](#mfa_recovery_codes) | identity | Recovery code hash dùng một lần |
 | [reauth_grants](#reauth_grants) | identity | Quyền một lần cho request nhạy cảm |
 | [email_delivery_intents](#email_delivery_intents) | identity | Payload email mã hóa ngắn hạn và trạng thái gửi qua provider |
+| [mfa_setup_requests](#mfa_setup_requests) | identity | One-time operator or support authorization to enroll a replacement passkey |
+| [mfa_support_challenges](#mfa_support_challenges) | identity | Fresh WebAuthn proof for one supported MFA reset operation |
 
 ## Schema hợp nhất
 
@@ -91,10 +93,14 @@ Tài khoản và lựa chọn mẫu miễn phí cố định
 | `created_at` | `timestamptz` | Không | — |
 | `updated_at` | `timestamptz` | Không | — |
 | `mfa_enabled` | `boolean` | Không | — |
+| `mfa_state` | `text` | Không | — |
+| `mfa_version` | `bigint` | Không | — |
 
 - UNIQUE(lower(email)); role: admin/staff/customer, mặc định customer; status: active/suspended.
 - Trigger cấm đổi/reset free_template_id sau lần tạo free thành công; chỉ luồng quản trị thay thế mẫu có audit được phép ngoại lệ.
 - MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên.
+- Runtime mfa_state: active/bootstrap_pending/recovery_pending. Pending setup never permits password-only login, JWT use or refresh; mfa_enabled stays true.
+- Runtime mfa_version increments on identity changes and explicit reset; sessions, setup capabilities and support proofs are invalidated atomically.
 
 ### sessions
 
@@ -171,6 +177,7 @@ Audit đã lọc thông tin nhạy cảm
 | `created_at` | `timestamptz` | Không | — |
 
 - target_type/target_id là tham chiếu logic, không phải FK đa bảng.
+- Runtime migration 008: append-only audit, UPDATE/DELETE/TRUNCATE rejected. MFA operations record action, target, safe ticket/reason/operator reference and notification status; never raw capability or proof.
 
 ### occasions
 
@@ -999,6 +1006,7 @@ Challenge WebAuthn theo mục đích và một lần
 | `expected_origin` | `text` | Không | — |
 | `rp_id` | `text` | Không | — |
 | `credential_label` | `text` | Có | — |
+| `setup_request_id` | `uuid` | Có | FK → mfa_setup_requests.id |
 
 - purpose: login/enroll/reauth/recovery; challenge có entropy cao, TTL và attempt cap; capability chỉ cấp hạn chế, không phải business JWT.
 - Composite FK(session_id,user_id) cùng chủ khi session khác NULL; purpose/action/resource/payload không được client thay.
@@ -1006,6 +1014,7 @@ Challenge WebAuthn theo mục đích và một lần
 - Runtime login challenge: five minute deadline, five attempts; capability hash and password/role snapshot; no business JWT before assertion succeeds.
 - Runtime enrollment: verified customer with no credential history; JWT session plus fresh password proof, five minute deadline and five attempts. Enroll requires session and label; login forbids both.
 - Successful enrollment inserts a unique public credential and enables MFA atomically, revoking all old sessions. Privileged bootstrap/recovery and additional devices require a separate trusted flow.
+- Runtime setup purpose binds a one-time setup_request_id and user through a composite FK, requires label and forbids business session_id. Existing login/enroll purposes remain separate.
 
 ### mfa_recovery_codes
 
@@ -1051,7 +1060,7 @@ Payload email mã hóa ngắn hạn và trạng thái gửi qua provider
 | --- | --- | --- | --- |
 | `id` | `uuid` | Không | PK |
 | `user_id` | `uuid` | Không | FK → users.id |
-| `auth_token_id` | `uuid` | Không | UK; FK → auth_tokens.id |
+| `auth_token_id` | `uuid` | Có | UK; FK → auth_tokens.id |
 | `purpose` | `text` | Không | — |
 | `expires_at` | `timestamptz` | Không | — |
 | `payload_ciphertext` | `text` | Có | — |
@@ -1066,6 +1075,63 @@ Payload email mã hóa ngắn hạn và trạng thái gửi qua provider
 - purpose=verify_email/reset_password; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.
 - unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh.
 - Sending lease is independent from dispatcher outbox lock; status=sending requires lease_until, other states clear it.
+- Runtime migration 009: mfa_reset/mfa_setup_completed notifications have no auth_token_id and carry an encrypted recipient only; verify_email/reset_password still require the composite auth-token FK. Existing leases/backoff and unknown-delivery policy apply.
+- MFA notifications do not include capability, password, ticket or assertion; queue only when email is configured. Disabled delivery is recorded explicitly; MFA identity changes expire auth-action emails without suppressing security notices.
+
+### mfa_setup_requests
+
+One-time operator or support authorization to enroll a replacement passkey
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `user_id` | `uuid` | Không | FK → users.id |
+| `purpose` | `text` | Không | — |
+| `auth_role` | `text` | Không | — |
+| `identity_version` | `bigint` | Không | — |
+| `attempts` | `integer` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `used_at` | `timestamptz` | Có | — |
+| `revoked_at` | `timestamptz` | Có | — |
+| `token_hash` | `text` | Không | UK |
+| `actor_user_id` | `uuid` | Có | FK → users.id |
+| `operator_reference` | `text` | Có | — |
+| `ticket` | `text` | Không | — |
+| `reason` | `text` | Không | — |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Không | — |
+| `created_at` | `timestamptz` | Không | — |
+
+- Runtime migration 008: bootstrap/recovery; capability has 256 random bits, database stores SHA-256 only. Fifteen minute maximum lifetime, five failed password/attestation attempts shared across renewed challenges.
+- One unresolved request per user; reissue revokes the old request. Exactly one actor_user_id or operator_reference; self-approval is forbidden. Bootstrap requires an operator and admin target role.
+- Identity, hash, issuer and context cannot change; attempts cannot decrease, deadlines cannot extend, used/revoked state cannot be undone. Composite FK(id,user_id) binds child setup challenges.
+- Recovery revokes old credentials and all sessions before issuing the capability. Completion inserts a unique new credential, consumes authorization and changes mfa_state to active atomically; fresh login and MFA are still required.
+
+### mfa_support_challenges
+
+Fresh WebAuthn proof for one supported MFA reset operation
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `actor_user_id` | `uuid` | Không | FK → users.id |
+| `session_id` | `uuid` | Không | FK → sessions.id |
+| `target_user_id` | `uuid` | Không | FK → users.id |
+| `actor_version` | `bigint` | Không | — |
+| `target_version` | `bigint` | Không | — |
+| `payload_hash` | `text` | Không | — |
+| `challenge` | `text` | Không | UK |
+| `token_hash` | `text` | Không | UK |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Không | — |
+| `attempts` | `integer` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `consumed_at` | `timestamptz` | Có | — |
+| `created_at` | `timestamptz` | Không | — |
+
+- Runtime migration 008: five minute deadline, five attempts, one outstanding proof per actor. Immutable actor/session/target, payload digest, identity versions and RP/origin; no extension, attempt rollback or reactivation.
+- Composite FK(session_id,actor_user_id); actor cannot equal target. Actor must have a current MFA session and an active credential; staff cannot reset admin, and nobody can approve self.
+- Proof binds action mfa.reset, target, ticket and reason. Consume, credential counter update, target revocation, setup capability issuance, audit and configured email outbox commit in one transaction. This is not a reusable task 3.8 reauth grant.
 
 ## Tài liệu liên quan
 

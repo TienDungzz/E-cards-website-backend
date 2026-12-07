@@ -78,12 +78,26 @@
           "type": "boolean",
           "nullable": false,
           "keys": []
+        },
+        {
+          "name": "mfa_state",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "mfa_version",
+          "type": "bigint",
+          "nullable": false,
+          "keys": []
         }
       ],
       "rules": [
         "UNIQUE(lower(email)); role: admin/staff/customer, mặc định customer; status: active/suspended.",
         "Trigger cấm đổi/reset free_template_id sau lần tạo free thành công; chỉ luồng quản trị thay thế mẫu có audit được phép ngoại lệ.",
-        "MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên."
+        "MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên.",
+        "Runtime mfa_state: active/bootstrap_pending/recovery_pending. Pending setup never permits password-only login, JWT use or refresh; mfa_enabled stays true.",
+        "Runtime mfa_version increments on identity changes and explicit reset; sessions, setup capabilities and support proofs are invalidated atomically."
       ]
     },
     {
@@ -343,7 +357,8 @@
         }
       ],
       "rules": [
-        "target_type/target_id là tham chiếu logic, không phải FK đa bảng."
+        "target_type/target_id là tham chiếu logic, không phải FK đa bảng.",
+        "Runtime migration 008: append-only audit, UPDATE/DELETE/TRUNCATE rejected. MFA operations record action, target, safe ticket/reason/operator reference and notification status; never raw capability or proof."
       ]
     },
     {
@@ -3443,6 +3458,13 @@
           "type": "text",
           "nullable": true,
           "keys": []
+        },
+        {
+          "name": "setup_request_id",
+          "type": "uuid",
+          "nullable": true,
+          "keys": [],
+          "references": "mfa_setup_requests.id"
         }
       ],
       "rules": [
@@ -3451,7 +3473,8 @@
         "Xác minh library challenge/origin/RP/UV và credential cùng user trước consume; replay không tạo session/grant thêm.",
         "Runtime login challenge: five minute deadline, five attempts; capability hash and password/role snapshot; no business JWT before assertion succeeds.",
         "Runtime enrollment: verified customer with no credential history; JWT session plus fresh password proof, five minute deadline and five attempts. Enroll requires session and label; login forbids both.",
-        "Successful enrollment inserts a unique public credential and enables MFA atomically, revoking all old sessions. Privileged bootstrap/recovery and additional devices require a separate trusted flow."
+        "Successful enrollment inserts a unique public credential and enables MFA atomically, revoking all old sessions. Privileged bootstrap/recovery and additional devices require a separate trusted flow.",
+        "Runtime setup purpose binds a one-time setup_request_id and user through a composite FK, requires label and forbids business session_id. Existing login/enroll purposes remain separate."
       ]
     },
     {
@@ -3611,7 +3634,7 @@
         {
           "name": "auth_token_id",
           "type": "uuid",
-          "nullable": false,
+          "nullable": true,
           "keys": [
             "UK"
           ],
@@ -3676,7 +3699,241 @@
         "Composite FK(auth_token_id,user_id,purpose,expires_at) tham chiếu auth_tokens(id,user_id,purpose,expires_at).",
         "purpose=verify_email/reset_password; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.",
         "unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh.",
-        "Sending lease is independent from dispatcher outbox lock; status=sending requires lease_until, other states clear it."
+        "Sending lease is independent from dispatcher outbox lock; status=sending requires lease_until, other states clear it.",
+        "Runtime migration 009: mfa_reset/mfa_setup_completed notifications have no auth_token_id and carry an encrypted recipient only; verify_email/reset_password still require the composite auth-token FK. Existing leases/backoff and unknown-delivery policy apply.",
+        "MFA notifications do not include capability, password, ticket or assertion; queue only when email is configured. Disabled delivery is recorded explicitly; MFA identity changes expire auth-action emails without suppressing security notices."
+      ]
+    },
+    {
+      "name": "mfa_setup_requests",
+      "group": "identity",
+      "description": "One-time operator or support authorization to enroll a replacement passkey",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [],
+          "references": "users.id"
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "auth_role",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "identity_version",
+          "type": "bigint",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "attempts",
+          "type": "integer",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "used_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "nullable": false,
+          "keys": [
+            "UK"
+          ]
+        },
+        {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "nullable": true,
+          "keys": [],
+          "references": "users.id"
+        },
+        {
+          "name": "operator_reference",
+          "type": "text",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "ticket",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "expected_origin",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "rp_id",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        }
+      ],
+      "rules": [
+        "Runtime migration 008: bootstrap/recovery; capability has 256 random bits, database stores SHA-256 only. Fifteen minute maximum lifetime, five failed password/attestation attempts shared across renewed challenges.",
+        "One unresolved request per user; reissue revokes the old request. Exactly one actor_user_id or operator_reference; self-approval is forbidden. Bootstrap requires an operator and admin target role.",
+        "Identity, hash, issuer and context cannot change; attempts cannot decrease, deadlines cannot extend, used/revoked state cannot be undone. Composite FK(id,user_id) binds child setup challenges.",
+        "Recovery revokes old credentials and all sessions before issuing the capability. Completion inserts a unique new credential, consumes authorization and changes mfa_state to active atomically; fresh login and MFA are still required."
+      ]
+    },
+    {
+      "name": "mfa_support_challenges",
+      "group": "identity",
+      "description": "Fresh WebAuthn proof for one supported MFA reset operation",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [],
+          "references": "users.id"
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [],
+          "references": "sessions.id"
+        },
+        {
+          "name": "target_user_id",
+          "type": "uuid",
+          "nullable": false,
+          "keys": [],
+          "references": "users.id"
+        },
+        {
+          "name": "actor_version",
+          "type": "bigint",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "target_version",
+          "type": "bigint",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "payload_hash",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "challenge",
+          "type": "text",
+          "nullable": false,
+          "keys": [
+            "UK"
+          ]
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "nullable": false,
+          "keys": [
+            "UK"
+          ]
+        },
+        {
+          "name": "expected_origin",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "rp_id",
+          "type": "text",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "attempts",
+          "type": "integer",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        },
+        {
+          "name": "consumed_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "keys": []
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "keys": []
+        }
+      ],
+      "rules": [
+        "Runtime migration 008: five minute deadline, five attempts, one outstanding proof per actor. Immutable actor/session/target, payload digest, identity versions and RP/origin; no extension, attempt rollback or reactivation.",
+        "Composite FK(session_id,actor_user_id); actor cannot equal target. Actor must have a current MFA session and an active credential; staff cannot reset admin, and nobody can approve self.",
+        "Proof binds action mfa.reset, target, ticket and reason. Consume, credential counter update, target revocation, setup capability issuance, audit and configured email outbox commit in one transaction. This is not a reusable task 3.8 reauth grant."
       ]
     }
   ],
@@ -3692,7 +3949,9 @@
       "mfa_challenges",
       "mfa_recovery_codes",
       "reauth_grants",
-      "email_delivery_intents"
+      "email_delivery_intents",
+      "mfa_setup_requests",
+      "mfa_support_challenges"
     ],
     "cards-and-media": [
       "users",
@@ -3828,7 +4087,9 @@
       "mfa_challenges",
       "mfa_recovery_codes",
       "reauth_grants",
-      "email_delivery_intents"
+      "email_delivery_intents",
+      "mfa_setup_requests",
+      "mfa_support_challenges"
     ],
     "security": [
       "users",
@@ -3838,7 +4099,9 @@
       "mfa_recovery_codes",
       "reauth_grants",
       "audit_logs",
-      "outbox_jobs"
+      "outbox_jobs",
+      "mfa_setup_requests",
+      "mfa_support_challenges"
     ]
   }
 }

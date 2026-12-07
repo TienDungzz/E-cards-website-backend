@@ -1,6 +1,6 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email, password reset, JWT/session, WebAuthn MFA login và enrollment đầu tiên cho customer. Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Bootstrap/recovery/reauth và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [enrollment runtime](../backend/passkey-enrollment.md).
+Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email, password reset, JWT/session, WebAuthn MFA login, customer enrollment và bootstrap/recovery qua hỗ trợ. Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Generic reauth/session management và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [bootstrap/recovery runtime](../backend/mfa-bootstrap-recovery.md).
 
 ## Quy ước chung
 
@@ -60,8 +60,11 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/mfa/login-verifications` | Login challenge + CSRF/rate limit | 200 | WebAuthn assertion hợp lệ mới cấp token |
-| POST | `/api/v1/auth/mfa/registration-options` | JWT + password + CSRF (runtime: customer chưa có credential) | 200 | Creation options, challenge_id/enrollment_token; bootstrap/recovery/reauth chưa mở |
+| POST | `/api/v1/auth/mfa/registration-options` | JWT + password + CSRF (runtime: customer chưa có credential) | 200 | Creation options, challenge_id/enrollment_token; bootstrap/recovery dùng setup riêng, thêm thiết bị cần generic reauth |
 | POST | `/api/v1/auth/mfa/registration-verifications` | Cùng JWT session + enrollment challenge + CSRF | 201 | Xác minh credential, bật MFA và thu hồi phiên cũ; reauthentication_required, không token mới |
+| POST | `/api/v1/auth/mfa/setup/status` | Capability setup + origin/CSRF/rate limit | 200 | Runtime: registration_required/purpose/expires_at khi được hỗ trợ/vận hành cấp quyền |
+| POST | `/api/v1/auth/mfa/setup/registration-options` | Capability một lần + password + origin/CSRF | 200 | Runtime: creation options cho bootstrap/recovery, không tạo session |
+| POST | `/api/v1/auth/mfa/setup/registration-verifications` | Capability + creation challenge + origin/CSRF | 201 | Runtime: credential mới, consume capability, yêu cầu login lại; không JWT |
 | GET | `/api/v1/me/mfa/credentials` | JWT owner | 200 | Metadata credential của mình, không public key/blob assertion |
 | DELETE | `/api/v1/me/mfa/credentials/:id` | JWT owner + reauth | 204 | Revoke, không xóa yếu tố cuối admin/staff |
 | POST | `/api/v1/me/mfa/recovery-codes` | JWT + reauth mạnh | 201 | Rotate code, hiển thị một lần, thu hồi bộ cũ |
@@ -128,6 +131,8 @@ Admin/staff phải hoàn thành MFA, không tự enroll bằng password bị đ�
 | GET | `/api/v1/staff/orders/:id` | staff/admin | 200 | Thông tin hỗ trợ theo policy |
 | PATCH | `/api/v1/admin/users/:id/role` | admin/staff | 200 | role/reason + reauth; user đã enroll MFA khi nâng quyền, revoke phiên, audit |
 | PATCH | `/api/v1/admin/users/:id/status` | admin/staff | 200 | active/suspended + reason/reauth; thu hồi session khi khóa |
+| POST | `/api/v1/admin/users/:id/mfa-recovery-options` | JWT MFA + support policy + CSRF | 200 | Runtime: fresh WebAuthn challenge bind target/ticket/reason; không tự duyệt, staff không reset admin |
+| POST | `/api/v1/admin/users/:id/mfa-recoveries` | Cùng sid + challenge/reset_token/assertion mới | 201 | Runtime: revoke session/credential cũ, recovery_pending và capability một lần; audit/outbox cùng transaction |
 | POST | `/api/v1/admin/plans` | admin/staff | 201 | Gói draft |
 | POST | `/api/v1/admin/plans/:id/versions` | admin/staff | 201 | Phiên bản quyền draft |
 | POST | `/api/v1/admin/plan-versions/:id/prices` | admin/staff | 201 | Giá gói |
@@ -205,4 +210,4 @@ Webhook chỉ ack sau inbox/outbox bền vững; worker đối soát amount/curr
 
 ## Security policy bắt buộc khi triển khai
 
-[Security controls](security-controls.md) quy định reauth cho thay role/status, giá/gói/discount/availability và credential, cùng password/email change hoặc refund khi có endpoint tương ứng. Admin/staff chưa đủ MFA không được gọi API đặc quyền. 403 MFA_REQUIRED/REAUTH_REQUIRED; challenge sai/hết hạn trả 401 MFA_VERIFICATION_FAILED. Header reauth không thay JWT/role/ownership. Chưa có runtime MFA/reauth/session management.
+[Security controls](security-controls.md) quy định reauth cho thay role/status, giá/gói/discount/availability và credential, cùng password/email change hoặc refund khi có endpoint tương ứng. Admin/staff chưa đủ MFA không được gọi API đặc quyền. Runtime có MFA login/enrollment/setup/recovery; hỗ trợ reset dùng assertion mới gắn riêng thao tác, chưa có generic reauth grant hoặc session management đầy đủ. 403 MFA_REQUIRED/REAUTH_REQUIRED/MFA_SETUP_REQUIRED; challenge sai/hết hạn trả 401 MFA_VERIFICATION_FAILED/MFA_SETUP_INVALID. Header reauth không thay JWT/role/ownership.

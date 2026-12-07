@@ -4,7 +4,7 @@ Backend cung cấp API cho frontend Vue 3 tại thư mục sibling `../E-cards-w
 
 ## Hiện trạng
 
-Đã có Fastify, danh mục, register/verify-email, JWT/session, password reset, authorization, [WebAuthn MFA login](docs/backend/webauthn-login.md) và [enrollment đầu tiên cho customer](docs/backend/passkey-enrollment.md). Email mặc định disabled, chưa gửi thư thật. Bootstrap/recovery admin/staff, thêm thiết bị qua reauth, Cloudinary, thanh toán và analytics còn triển khai. Xem [JWT/session](docs/backend/jwt-sessions.md) và [password reset](docs/backend/password-reset.md).
+Đã có Fastify, danh mục, register/verify-email, JWT/session, password reset, authorization, [WebAuthn MFA login](docs/backend/webauthn-login.md), [customer enrollment](docs/backend/passkey-enrollment.md) và [bootstrap/recovery qua hỗ trợ](docs/backend/mfa-bootstrap-recovery.md). Email mặc định disabled, chưa gửi thư thật. Thêm thiết bị/generic reauth, quản lý phiên đầy đủ, Cloudinary, thanh toán và analytics còn triển khai. Xem [JWT/session](docs/backend/jwt-sessions.md) và [password reset](docs/backend/password-reset.md).
 
 | Thành phần đã chọn | Trách nhiệm |
 | --- | --- |
