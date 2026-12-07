@@ -9,3 +9,4 @@ await import('./integration/authorization.test.mjs');
 await import('./integration/mfa.test.mjs');
 await import('./integration/enrollment.test.mjs');
 await import('./integration/mfa-setup.test.mjs');
+await import('./integration/reauth.test.mjs');

@@ -17,7 +17,8 @@ export const auth = (ctx, path, payload, token, headers) => post(ctx, '/api/v1/a
 export const support = (ctx, target, path, payload, token, headers) => post(ctx, `/api/v1/admin/users/${target.id}/mfa-${path}`, payload, token, headers);
 
 export async function setupFixture(t) {
-  const { database, config } = await fixture(t);
+  const isolated = await fixture(t);
+  const database = isolated.database, config = { ...isolated.config, reauthBindingSecret: randomBytes(32).toString('hex') };
   await migrate(database, readMigrations(new URL('../../migrations', import.meta.url)));
   const settings = { ...authSettings, webauthn: webauthnSettings({ WEBAUTHN_RP_ID: 'localhost' }, authSettings.origins) };
   const email = { enabled: true, provider: 'sendgrid', apiKey: 'test-only', payloadKey: randomBytes(32).toString('base64'),
