@@ -2,7 +2,7 @@
 
 ## Hiện trạng
 
-Đã có Fastify app factory/HTTP entrypoint, config validator, health/readiness DB+Redis, danh mục, migration/worker, register/verify-email, JWT/session, password reset, authorization, [WebAuthn login](webauthn-login.md), [customer enrollment](passkey-enrollment.md), [bootstrap/recovery](mfa-bootstrap-recovery.md) và [reauth/passkey management/password change](reauthentication.md). PostgreSQL/Redis đã kiểm chứng trong Docker local; session management, API nghiệp vụ và Cloudinary còn triển khai. Backend cung cấp API cho frontend, lưu dữ liệu nghiệp vụ trong PostgreSQL Docker và hình ảnh/âm thanh trên Cloudinary. Xem [API](api.md) và [Docker](docker.md).
+Đã có Fastify app factory/HTTP entrypoint, config validator, health/readiness DB+Redis, danh mục, migration/worker, register/verify-email, JWT/session, password reset, authorization, [WebAuthn login](webauthn-login.md), [customer enrollment](passkey-enrollment.md), [bootstrap/recovery](mfa-bootstrap-recovery.md) và [reauth/passkey management/password change](reauthentication.md). PostgreSQL/Redis đã kiểm chứng trong Docker local; [session management/audit/notification](session-management.md) đã có, API nghiệp vụ và Cloudinary còn triển khai. Backend cung cấp API cho frontend, lưu dữ liệu nghiệp vụ trong PostgreSQL Docker và hình ảnh/âm thanh trên Cloudinary. Xem [API](api.md) và [Docker](docker.md).
 
 ## Cấu trúc đang sử dụng
 

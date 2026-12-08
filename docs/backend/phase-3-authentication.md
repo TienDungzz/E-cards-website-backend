@@ -43,4 +43,4 @@ Chạy bộ kiểm tra theo [Docker](docker.md). Task 3.2–3.3 đã có theo [J
 
 Task 3.4 đã có [reset mật khẩu](password-reset.md); MFA vẫn bắt buộc theo policy.
 
-Task 3.7 bổ sung [bootstrap admin đầu tiên và recovery qua hỗ trợ](mfa-bootstrap-recovery.md), capability setup một lần, trạng thái pending, audit và thông báo qua gateway. Task 3.8 nối [reauth một lần](reauthentication.md) với thêm/thu hồi passkey và đổi mật khẩu, bảo vệ payload bằng HMAC secret chỉ ở API, SQL provenance/TTL/attempts và invalidation. Quản lý phiên/audit đầy đủ tiếp tục ở task 3.9; recovery codes và commerce action chưa mở.
+Task 3.7 bổ sung [bootstrap admin đầu tiên và recovery qua hỗ trợ](mfa-bootstrap-recovery.md), capability setup một lần, trạng thái pending, audit và thông báo qua gateway. Task 3.8 nối [reauth một lần](reauthentication.md) với thêm/thu hồi passkey và đổi mật khẩu, bảo vệ payload bằng HMAC secret chỉ ở API, SQL provenance/TTL/attempts và invalidation. Task 3.9 bổ sung [owner session list/revoke, audit và notification](session-management.md) cho login/logout/logout-all/replay/reset; recovery codes và commerce action chưa mở.

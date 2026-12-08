@@ -1,6 +1,6 @@
 # Xác thực lại và quản lý passkey — task 3.8
 
-Phạm vi backend/dev trên nhánh phase 3: reauth một lần cho thêm passkey, thu hồi passkey và đổi mật khẩu khi đã đăng nhập. Đây là phần tiếp theo của [MFA bootstrap/recovery](mfa-bootstrap-recovery.md); session management thuộc task 3.9, recovery codes và các hành động thương mại chưa được mở. Không suy ra một endpoint đã hoạt động chỉ vì có trong [thiết kế API](../product/api.md).
+Phạm vi backend/dev trên nhánh phase 3: reauth một lần cho thêm passkey, thu hồi passkey và đổi mật khẩu khi đã đăng nhập. Đây là phần tiếp theo của [MFA bootstrap/recovery](mfa-bootstrap-recovery.md); [session management](session-management.md) đã có ở task 3.9, recovery codes và các hành động thương mại chưa được mở. Không suy ra một endpoint đã hoạt động chỉ vì có trong [thiết kế API](../product/api.md).
 
 ## Cấu hình
 

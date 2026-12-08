@@ -22,7 +22,7 @@ Mỗi request Bearer kiểm tra DB: session chưa revoke/chưa hết hạn, user
 
 Migration 004 thêm sessions/refresh_tokens; composite FK ràng buộc parent cùng session và refresh expiry bằng session expiry, partial unique giữ một token chưa used/revoked. Transaction rotation khóa user → session → token, consume parent rồi tạo đúng một successor. Khi phát hiện replay, ghi revoke trong transaction rồi mới trả 401; không throw làm rollback mất việc thu hồi. Refresh đồng thời có thể khiến cả session bị thu hồi theo policy strict; frontend phải single-flight và không retry token cũ sau khi mất response.
 
-Trigger users thu hồi session/refresh khi đổi role, status, password hash, MFA hoặc email; cũng thu hồi khi bỏ xác minh email. Đổi giá trị về như cũ không phục hồi token đã revoke. [Reset mật khẩu](password-reset.md) đã triển khai; endpoint quản trị và audit đầy đủ còn tiếp tục. Trigger này là cơ chế toàn vẹn bổ sung, không thay authorization.
+Trigger users thu hồi session/refresh khi đổi role, status, password hash, MFA hoặc email; cũng thu hồi khi bỏ xác minh email. Đổi giá trị về như cũ không phục hồi token đã revoke. [Reset mật khẩu](password-reset.md) và [quản lý phiên/audit/notification](session-management.md) đã triển khai; endpoint quản trị còn tiếp tục. Trigger này là cơ chế toàn vẹn bổ sung, không thay authorization.
 
 ## Cấu hình và Docker
 
@@ -40,4 +40,4 @@ Kết quả ngày 2026-12-04: 35 unit tests và 26 integration test/subtest đ�
 
 Unit: key/config/origin, signature/alg/issuer/audience/TTL/type/kid/ID, CSRF/preflight và DB outage. Integration: login, cookie privacy, tài khoản chưa verify/MFA bị chặn, rotation/replay/refresh đồng thời, logout/logout-all, session hết hạn và trigger revoke khi role/status/password/MFA đổi rồi đổi lại. Tất cả user/session fixture chỉ trong database test riêng, không tạo tài khoản mẫu trên ecards_local.
 
-Đã bổ sung [password reset](password-reset.md). Chưa có UI login/refresh, resend verification, role admin/staff runtime, WebAuthn, reauth grant, session list hoặc audit/thông báo bảo mật đầy đủ. Các chức năng đó tiếp tục theo [kế hoạch](../product/implementation-plan.md); chưa sẵn sàng production.
+Sau mốc kiểm chứng trên đã bổ sung [password reset](password-reset.md), [WebAuthn](webauthn-login.md), [bootstrap/recovery](mfa-bootstrap-recovery.md), [reauth](reauthentication.md) và [session list/revoke/audit/notification](session-management.md); admin/staff chỉ nhận phiên sau MFA. Chưa có UI login/refresh/quản lý thiết bị, resend verification hoặc nghiệm thu SendGrid thật. Kiểm thử bảo mật tổng thể và các API quản trị tiếp tục theo [kế hoạch](../product/implementation-plan.md); chưa sẵn sàng production.

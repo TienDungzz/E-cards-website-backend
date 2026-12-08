@@ -76,7 +76,8 @@
       "docs/decisions/0006-typescript-runtime.md",
       "docs/backend/typescript-migration.md",
       "docs/backend/mfa-bootstrap-recovery.md",
-      "docs/backend/reauthentication.md"
+      "docs/backend/reauthentication.md",
+      "docs/backend/session-management.md"
     ],
     "scan": [
       "README.md",
@@ -405,6 +406,20 @@
             "repositories/auth/credential-verification.ts",
             "repositories/auth/credentials.ts",
             "repositories/auth/password-change.ts"
+          ]
+        },
+        {
+          "name": "owner-session-management",
+          "required": true,
+          "paths": [
+            "routes/auth/session-management.ts",
+            "controllers/auth/session-management.ts",
+            "validation/auth/session-management.ts",
+            "services/auth/session-management.ts",
+            "repositories/auth/session-management.ts",
+            "repositories/auth/session-revocation.ts",
+            "repositories/security-audit.ts",
+            "utils/auth/session-cursor.ts"
           ]
         }
       ]

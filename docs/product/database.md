@@ -124,6 +124,8 @@ Metadata phiên dùng làm sid trong JWT
 - Chỉ tạo phiên business sau đủ yếu tố; role đặc quyền yêu cầu mfa_verified_at và credential policy. Refresh không tự nâng mức MFA hoặc làm mới thời điểm xác thực lại.
 - auth_role snapshots the login role; identity changes revoke sessions and refresh tokens using a database trigger.
 - MFA login binds mfa_credential_id to user via composite FK; MFA timestamp and credential ID must both be NULL or both present.
+- Runtime migration 012: permanent revocation and owner/created_at/id partial active index. Revocation invalidates refresh family and session-bound MFA/support challenges; reauth grants/challenges use migration 010 triggers.
+- Runtime GET /me/sessions lists only currently valid owner sessions with keyset pagination using the exact PostgreSQL created_at/id tuple. DELETE owner sid is atomic with safe audit and notification; no admin cross-owner bypass.
 
 ### refresh_tokens
 
@@ -179,6 +181,7 @@ Audit đã lọc thông tin nhạy cảm
 
 - target_type/target_id là tham chiếu logic, không phải FK đa bảng.
 - Runtime migration 008: append-only audit, UPDATE/DELETE/TRUNCATE rejected. MFA operations record action, target, safe ticket/reason/operator reference and notification status; never raw capability or proof.
+- Runtime task 3.9 audits password/WebAuthn session creation, owner revoke/logout/logout-all/refresh replay and password reset in the same transaction as effects. Metadata is limited to IDs/method/role/reason/count/notification status; no raw credentials, password/token hash, email/IP/assertion.
 
 ### occasions
 
@@ -1123,6 +1126,7 @@ Payload email mã hóa ngắn hạn và trạng thái gửi qua provider
 - Runtime migration 009: mfa_reset/mfa_setup_completed notifications have no auth_token_id and carry an encrypted recipient only; verify_email/reset_password still require the composite auth-token FK. Existing leases/backoff and unknown-delivery policy apply.
 - MFA notifications do not include capability, password, ticket or assertion; queue only when email is configured. Disabled delivery is recorded explicitly; MFA identity changes expire auth-action emails without suppressing security notices.
 - Runtime migration 011 adds password_changed/mfa_credential_revoked, recipient-only encrypted notices without auth token. Security notices may still send after suspension; auth-action emails remain blocked.
+- Runtime migration 012 adds session_revoked/sessions_revoked/refresh_replay, encrypted recipient-only security notices without auth token. Reset password preserves pending security notices while expiring auth-action emails.
 
 ### mfa_setup_requests
 

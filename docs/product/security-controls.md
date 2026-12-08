@@ -49,6 +49,8 @@ Mã lỗi: 403 MFA_REQUIRED hoặc REAUTH_REQUIRED cho API không đủ mức x�
 
 User xem phiên của mình qua /me/sessions và thu hồi từng phiên. Response chỉ trả id, current_session, created_at, expires_at và thông tin thiết bị/rủi ro tối thiểu; không refresh hash, JWT, raw IP hoặc dữ liệu của người khác. Device label/IP chỉ là metadata, không là yếu tố xác thực.
 
+Runtime [task 3.9](../backend/session-management.md) có GET phân trang phiên active và DELETE owner với JWT + origin/CSRF + JSON `{}`; không cần grant reauth, không cho admin/staff vượt owner. Chưa thu thập device label, response chỉ có 4 field ID/cờ hiện tại/thời gian. Thu hồi phiên khác giữ cookie hiện tại; tự thu hồi thì xóa cookie. Audit cùng mutation; notification intent/outbox cho owner revoke/logout-all/refresh replay/reset password, disabled ghi rõ. SQL bảo vệ revoked_at và thu hồi refresh/proof cùng sid; reset giữ các notice bảo mật pending khác.
+
 GET/DELETE đều kiểm tra owner; thu hồi session hiện tại làm access sid bị chặn và xóa cookie tương ứng. Logout-all/reset password/suspend thu hồi mọi sid, reauth grant và challenge liên quan. Đổi role lên đặc quyền thu hồi phiên cũ, bắt login lại với MFA; không để customer token cũ tự biến thành admin chỉ vì role DB đổi.
 
 ## Quyền truy cập và thanh toán
