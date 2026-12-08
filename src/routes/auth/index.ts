@@ -11,6 +11,7 @@ import { registerSetupRoutes } from './mfa-setup.js';
 import { registerSupportRoutes } from './mfa-support.js';
 import { registerReauthRoutes } from './reauth.js';
 import { registerCredentialRoutes } from './credentials.js';
+import { registerSessionManagementRoutes } from './session-management.js';
 
 export function registerAuthRoutes(app: FastifyInstance, controllers: ReturnType<typeof createControllers>, guards: ReturnType<typeof createAuthGuards>) {
   registerRegistrationRoutes(app, controllers.registration, guards);
@@ -23,4 +24,5 @@ export function registerAuthRoutes(app: FastifyInstance, controllers: ReturnType
   registerSupportRoutes(app, controllers.support, guards);
   registerReauthRoutes(app, controllers.reauth, guards);
   registerCredentialRoutes(app, controllers.credentials, guards);
+  registerSessionManagementRoutes(app, controllers.sessionManagement, guards);
 }

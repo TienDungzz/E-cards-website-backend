@@ -2,6 +2,7 @@ import type { Database } from '../../types.js';
 import type { UserRow, SessionRow, SessionInput, SessionState, ActiveUser } from '../../types/auth.js';
 import { requiredRow } from '../../infrastructure/database.js';
 import { SessionError } from '../../utils/auth/errors.js';
+import { writeSecurityAudit } from '../security-audit.js';
 
 export function customerAllowed(user: UserRow | undefined): user is UserRow & { role: 'customer'; mfa_enabled: false; email_verified_at: Date; status: 'active' } {
   return user?.status === 'active' && user.mfa_state === 'active' && user.role === 'customer' && !user.mfa_enabled && Boolean(user.email_verified_at);
@@ -21,6 +22,7 @@ async function createSession(database: Database, input: SessionInput): Promise<S
       VALUES($1,$2,'customer',clock_timestamp()+interval '7 days') RETURNING expires_at`, [input.sessionId, input.userId]);
     await client.query(`INSERT INTO public.refresh_tokens(id,session_id,token_hash,expires_at)
       SELECT $1,id,$3,expires_at FROM public.sessions WHERE id=$2`, [input.refreshId, input.sessionId, input.refreshHash]);
+    await writeSecurityAudit(client, user.id, user.id, 'auth.session_created', { session_id: input.sessionId, method: 'password', role: user.role });
     return { user, sessionId: input.sessionId, expiresAt: requiredRow(rows).expires_at };
   });
 }

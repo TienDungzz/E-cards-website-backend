@@ -5,6 +5,7 @@ import { requiredRow } from '../../infrastructure/database.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { hashToken } from '../../utils/auth/tokens.js';
 import { SessionError } from '../../utils/auth/errors.js';
+import { writeSecurityAudit } from '../security-audit.js';
 
 export async function startLogin(database: Database, policy: WebauthnPolicy, snapshot: UserRow, origin: string | undefined, createOptions: (credentials: { credential_id: string }[]) => Promise<AuthenticationOptions>) {
   return database.transaction(async client => {
@@ -58,6 +59,7 @@ export async function completeLogin(database: Database, settings: AuthSettings, 
     await client.query(`INSERT INTO public.refresh_tokens(id,session_id,token_hash,expires_at)
       SELECT $1,id,$3,expires_at FROM public.sessions WHERE id=$2`, [material.refreshId, sid, material.refreshHash]);
     if (!user) throw new SessionError();
+    await writeSecurityAudit(client, user.id, user.id, 'auth.session_created', { session_id: sid, method: 'webauthn', role: user.role });
     return { user, sessionId: sid, expiresAt: requiredRow(session.rows).expires_at };
   });
 }

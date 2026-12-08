@@ -1,12 +1,15 @@
 import type { Database, QueryClient } from '../../types.js';
 import type { UserRow, ResetProof } from '../../types/auth.js';
+import type { PrepareSecurityNotice } from '../../types/email.js';
 import { safe } from './sessions.js';
 import { enqueueOutbox } from '../../infrastructure/outbox.js';
+import { writeSecurityAudit } from '../security-audit.js';
+import { queueSecurityNotice } from '../security-notification.js';
 
 async function expireTokens(client: QueryClient, userId: string) {
   await client.query('UPDATE public.auth_tokens SET used_at=COALESCE(used_at,clock_timestamp()) WHERE user_id=$1', [userId]);
   await client.query(`UPDATE public.email_delivery_intents SET status='expired',lease_until=NULL,payload_ciphertext=NULL
-    WHERE user_id=$1 AND status IN ('pending','sending')`, [userId]);
+    WHERE user_id=$1 AND purpose IN ('verify_email','reset_password') AND status IN ('pending','sending')`, [userId]);
 }
 
 async function requestReset(database: Database, email: string, prepareProof: (user: UserRow) => ResetProof) {
@@ -30,15 +33,17 @@ async function requestReset(database: Database, email: string, prepareProof: (us
   });
 }
 
-async function resetPassword(database: Database, userId: string, hash: string, encoded: string) {
+async function resetPassword(database: Database, userId: string, hash: string, encoded: string, notice: PrepareSecurityNotice) {
   return database.transaction(async client => {
-    const user = (await client.query<{ id: string }>("SELECT id FROM public.users WHERE id=$1 AND status='active' FOR UPDATE", [userId])).rows[0];
+    const user = (await client.query<UserRow>("SELECT * FROM public.users WHERE id=$1 AND status='active' FOR UPDATE", [userId])).rows[0];
     if (!user) return false;
     const consumed = await client.query(`UPDATE public.auth_tokens SET used_at=clock_timestamp()
       WHERE token_hash=$1 AND purpose='reset_password' AND used_at IS NULL AND expires_at>clock_timestamp() RETURNING id`, [hash]);
     if (!consumed.rows.length) return false;
     await client.query('UPDATE public.users SET password_hash=$2,updated_at=clock_timestamp() WHERE id=$1', [user.id, encoded]);
     await expireTokens(client, user.id);
+    const notification = await queueSecurityNotice(client, user, 'password_changed', notice);
+    await writeSecurityAudit(client, user.id, user.id, 'auth.password_reset', { notification_status: notification });
     return true;
   });
 }

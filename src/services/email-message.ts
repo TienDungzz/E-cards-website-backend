@@ -5,7 +5,10 @@ const securityMessages: Readonly<Record<string, string>> = Object.freeze({
   mfa_reset: 'MFA setup was authorized for your account. Previous sessions and passkeys were revoked. Contact support immediately if you did not request this.',
   mfa_setup_completed: 'A new MFA passkey was registered for your account. Sign in again using MFA. Contact support immediately if you did not request this.',
   mfa_credential_revoked: 'A passkey was revoked for your account and all sessions were signed out. MFA remains required. Contact support immediately if you did not request this.',
-  password_changed: 'Your E-cards password was changed and all sessions were signed out. Contact support immediately if you did not request this.'
+  password_changed: 'Your E-cards password was changed and all sessions were signed out. Contact support immediately if you did not request this.',
+  session_revoked: 'An E-cards sign-in session was revoked for your account. Contact support immediately if you did not request this.',
+  sessions_revoked: 'All E-cards sign-in sessions were revoked for your account. Sign in again. Contact support immediately if you did not request this.',
+  refresh_replay: 'Reuse of a sign-in refresh token was detected. The affected session was revoked. Contact support immediately if this was unexpected.'
 });
 
 export function emailMessage(intent: ClaimedIntent, settings: EnabledEmail): EmailMessage {

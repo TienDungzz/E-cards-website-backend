@@ -6,6 +6,7 @@ import { hashPassword } from '../../utils/auth/passwords.js';
 import { hashToken } from '../../utils/auth/tokens.js';
 import { SessionError } from '../../utils/auth/errors.js';
 import { sealPayload } from '../../utils/email-payload.js';
+import { securityNotice } from '../security-notification.js';
 
 function resetProof(user: UserRow, settings: EnabledEmail) {
   const token = randomBytes(32).toString('base64url'), tokenId = randomUUID(), intentId = randomUUID();
@@ -23,7 +24,7 @@ export function passwordResetService(repository: ReturnType<typeof passwordReset
       const hash = hashToken(token), target = await repository.findTarget(hash);
       if (!target) throw new SessionError('AUTH_TOKEN_INVALID', 400);
       const encoded = await hashPassword(password);
-      if (!await repository.reset(target.user_id, hash, encoded)) throw new SessionError('AUTH_TOKEN_INVALID', 400);
+      if (!await repository.reset(target.user_id, hash, encoded, securityNotice(settings))) throw new SessionError('AUTH_TOKEN_INVALID', 400);
     }
   };
 }

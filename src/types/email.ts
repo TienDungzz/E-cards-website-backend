@@ -2,7 +2,8 @@ import type { SqlRow, OutboxRow } from '../types.js';
 import type { UserRow } from './auth.js';
 
 export interface SecurityNotice {
-  id: string; userId: string; purpose: 'mfa_reset' | 'mfa_setup_completed' | 'mfa_credential_revoked' | 'password_changed'; ciphertext: string;
+  id: string; userId: string; purpose: 'mfa_reset' | 'mfa_setup_completed' | 'mfa_credential_revoked' | 'password_changed' |
+    'session_revoked' | 'sessions_revoked' | 'refresh_replay'; ciphertext: string;
 }
 export type PrepareSecurityNotice = (user: UserRow, purpose: SecurityNotice['purpose']) => SecurityNotice | undefined;
 
