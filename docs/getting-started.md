@@ -20,6 +20,8 @@ Main có health/readiness, catalog đọc PostgreSQL, Redis và worker nền t�
 
 ## Kiểm tra
 
+Routes, migration và npm scripts của nhánh đang đọc có trong [bản kê runtime](backend/runtime-inventory.md). Khi thay các nguồn này, chạy `npm run docs:runtime`; `npm run check:runtime` và gate runtime của `npm run check` phát hiện bản kê lệch code hoặc API chuẩn còn thiếu route.
+
 Chạy npm run check:config và npm run check để kiểm tra cấu hình, tài liệu, cấu trúc, kiểu TypeScript, lint và unit tests. npm run build compile src/ sang dist/ và không xuất artifact khi có lỗi kiểu. npm test tự build rồi kiểm thử dist/. Chạy npm run build trước các script staging/production, bao gồm worker và migration; npm run start:local và npm run db:migrate tự build. Xem [TypeScript migration](backend/typescript-migration.md).
 
 Xem [API](backend/api.md), [kiến trúc](backend/README.md) và [lưu trữ](backend/storage.md).

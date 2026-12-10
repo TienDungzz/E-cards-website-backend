@@ -17,6 +17,8 @@
     "start:production": "node scripts/start.mjs production",
     "start": "node scripts/start.mjs production",
     "docs:generate": "node scripts/generate-schema-docs.mjs",
+    "docs:runtime": "node scripts/generate-runtime-docs.mjs",
+    "check:runtime": "node scripts/generate-runtime-docs.mjs --check",
     "docs:images": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/render-db-diagrams.ps1",
     "check": "node scripts/check-project.mjs --run",
     "check:static": "node scripts/check-project.mjs",
