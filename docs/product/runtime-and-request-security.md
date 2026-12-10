@@ -37,7 +37,7 @@ Nguồn policy: [rate-limit.ts](../../src/middlewares/rate-limit.ts). Redis coun
 
 Vượt ngưỡng trả 429 + Retry-After; Redis lỗi không bị coi là 429. Read fallback không còn là giới hạn toàn hệ thống. `/ready` vẫn kiểm tra DB và Redis, nên dependency lỗi trả 503 dù read fallback cho phép request. Các ngưỡng đang hard-code trong policy, không có env tự chỉnh window/threshold.
 
-Giới hạn bổ sung đã có: scrypt tối đa 2 tác vụ đồng thời/process; reset request cooldown 60 giây/user trong PostgreSQL; challenge/setup/grant có TTL/attempt cap theo purpose, không reset budget bằng renewal trái policy. Đây không phải per-user Redis rate limit. Tuning/ngưỡng riêng theo user/email/session, proxy tin cậy và load test còn cần chốt trước phát hành; xem task 3.10 và giai đoạn 9.
+Giới hạn bổ sung đã có: scrypt tối đa 2 tác vụ đồng thời/process; reset request cooldown 60 giây/user trong PostgreSQL; challenge/setup/grant có TTL/attempt cap theo purpose, không reset budget bằng renewal trái policy. Đây không phải per-user Redis rate limit. Tuning/ngưỡng riêng theo user/email/session, proxy tin cậy và load test còn cần chốt trước phát hành; xem giai đoạn 9.
 
 ## Queue và worker
 

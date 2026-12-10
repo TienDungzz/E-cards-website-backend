@@ -55,7 +55,7 @@ Login sai trả 401 AUTHENTICATION_FAILED chung; MFA pending trả 202, xác min
 
 ## Bằng chứng cần có
 
-Integration test đã có cho JWT sai/hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay/đồng thời, logout không phụ thuộc access, cookie/CORS/CSRF, WebAuthn login/enrollment, bootstrap/recovery, generic reauth với ba consumer và owner session management. Bằng chứng theo [JWT runtime](../backend/jwt-sessions.md), [MFA login](../backend/webauthn-login.md), [bootstrap/recovery](../backend/mfa-bootstrap-recovery.md), [reauth runtime](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Task 3.10 còn nghiệm thu bảo mật tổng thể; docs checker không thay kiểm thử bảo mật.
+Bộ unit và integration test bao phủ JWT sai/hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay/đồng thời, logout không phụ thuộc access, cookie/CORS/CSRF, WebAuthn login/enrollment, bootstrap/recovery, generic reauth với ba consumer và owner session management. Bằng chứng theo [JWT runtime](../backend/jwt-sessions.md), [MFA login](../backend/webauthn-login.md), [bootstrap/recovery](../backend/mfa-bootstrap-recovery.md), [reauth runtime](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Xem kết quả tại [ma trận nghiệm thu 3.10](../backend/phase-3-authentication.md#ma-tran-310).
 
 Tham chiếu: [OWASP JWT](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html), [RFC 9700 — refresh token protection](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 

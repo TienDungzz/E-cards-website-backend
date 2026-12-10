@@ -1,6 +1,6 @@
 # Kế hoạch triển khai E-cards
 
-Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Code nhánh phase 3 đã có nền tảng và auth đến task 3.9; routes/migration/scripts được kê tự động tại [runtime inventory](../backend/runtime-inventory.md). Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
+Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Nhánh phase 3 đã nghiệm thu phần đăng nhập và phân quyền trên backend dev. Các routes/migration/scripts được kê tự động tại [runtime inventory](../backend/runtime-inventory.md). Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
 
 Chuyển TypeScript được tách thành nhánh chore/typescript-migration từ main, sau đó tích hợp main vào phase 3 theo workflow. Auth/JWT/MFA/email được chuyển tiếp trên nhánh phase 3; không tăng số task sản phẩm chỉ vì đổi ngôn ngữ. Xem [ADR 0006](../decisions/0006-typescript-runtime.md) và [báo cáo kiểm chứng](../backend/typescript-migration.md).
 
@@ -18,7 +18,7 @@ Chuyển TypeScript được tách thành nhánh chore/typescript-migration từ
 | --- | --- | --- | --- |
 | [1. Chốt phạm vi và quyết định triển khai](#giai-doan-1) | 7/7 | Hoàn thành | — |
 | [2. Nền tảng backend và môi trường](#giai-doan-2) | 9/9 | Hoàn thành (dev local) | GĐ 1 |
-| [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 9/10 | Đang làm | GĐ 2 |
+| [3. Đăng nhập phân quyền và bảo vệ tài khoản](#giai-doan-3) | 10/10 | Hoàn thành (backend dev) | GĐ 2 |
 | [4. Danh mục mẫu và quyền sử dụng](#giai-doan-4) | 0/8 | Chưa bắt đầu | GĐ 3 |
 | [5. Thiệp media và chia sẻ](#giai-doan-5) | 0/10 | Chưa bắt đầu | GĐ 4 |
 | [6. Giá giỏ hàng discount và quote](#giai-doan-6) | 0/9 | Chưa bắt đầu | GĐ 4, worker GĐ 2 |
@@ -26,7 +26,7 @@ Chuyển TypeScript được tách thành nhánh chore/typescript-migration từ
 | [8. Quản trị và analytics](#giai-doan-8) | 0/9 | Chưa bắt đầu | GĐ 7; admin danh mục có thể làm sớm |
 | [9. Kiểm chứng bảo mật và phát hành](#giai-doan-9) | 0/10 | Chưa bắt đầu | GĐ 8 |
 
-Tiến độ: **25/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 có register/verify, JWT/session, password reset, authorization, [WebAuthn MFA login](../backend/webauthn-login.md), [customer enrollment](../backend/passkey-enrollment.md), [bootstrap/recovery qua hỗ trợ](../backend/mfa-bootstrap-recovery.md), [reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Task 3.9 hoàn thành trong phạm vi backend dev cho các luồng auth đã triển khai; nghiệm thu bảo mật tổng thể 3.10 còn tiếp tục. Chưa gửi email thật, chưa có UI/hardware test hoặc xác nhận CI remote xanh; staging/production chưa nghiệm thu.
+Tiến độ: **26/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạm vi dev local. Giai đoạn 3 có register/verify, JWT/session, password reset, authorization, [WebAuthn MFA login](../backend/webauthn-login.md), [customer enrollment](../backend/passkey-enrollment.md), [bootstrap/recovery qua hỗ trợ](../backend/mfa-bootstrap-recovery.md), [reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Các tiêu chí kiểm thử và bằng chứng được ghi trong [ma trận nghiệm thu 3.10](../backend/phase-3-authentication.md#ma-tran-310). Chưa gửi email thật, chưa có UI/hardware test hoặc xác nhận CI remote xanh; staging/production chưa nghiệm thu.
 
 <a id="giai-doan-1"></a>
 
@@ -77,7 +77,7 @@ Tiến độ: **25/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạ
 - [x] **3.7** Customer enrollment, bootstrap admin qua vận hành và support reset bằng fresh WebAuthn proof; capability setup một lần, trạng thái backend điều khiển recovery form, revoke phiên/credential cũ và audit/outbox atomically. Không cấp business token trước khi enroll và login MFA lại; thêm credential qua generic reauth thuộc task 3.8.
 - [x] **3.8** Reauth grant một lần gắn user/sid/action/resource/version/origin và HMAC payload; nối thêm/thu hồi passkey, đổi mật khẩu, WebAuthn bắt buộc khi có MFA và thu hồi mọi phiên sau mutation. Audit/outbox cùng transaction, TTL/attempt/replay và rollback đã test; commerce/admin action chưa mở.
 - [x] **3.9** Danh sách phiên active phân trang và thu hồi từng phiên theo owner; cookie/refresh/proof invalidation, audit login/logout/logout-all/replay/reset và notification intent/outbox khi email bật, disabled ghi rõ. Concurrency/rollback/privacy đã test; SendGrid thật và UI chưa nghiệm thu.
-- [ ] **3.10** Kiểm thử JWT sai/hết hạn, MFA challenge/replay, refresh đồng thời, CSRF và thay role.
+- [x] **3.10** Kiểm thử JWT sai/hết hạn, MFA challenge/replay, refresh đồng thời, CSRF và thay role.
 
 **Nghiệm thu:** Không cấp quyền đặc quyền trước MFA; sid bị thu hồi không gọi API được; user A không truy cập tài nguyên B.
 
@@ -223,7 +223,7 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 3.7 | Hoàn thành (backend/dev, 2026-12-07) | Codex | — | [Bootstrap/recovery](../backend/mfa-bootstrap-recovery.md), [customer enrollment](../backend/passkey-enrollment.md) | 42 unit/64 integration test/subtest đạt; capability/TTL/attempt/replay/sid/payload, rollback/audit/notification và CLI output; thêm thiết bị còn ở 3.8, email thật/UI/hardware chưa nghiệm thu |
 | 3.8 | Hoàn thành (backend/dev, 2026-12-07) | Codex | — | [Reauth runtime](../backend/reauthentication.md) | 45 unit/82 integration test/subtest đạt; 3 consumer, HMAC binding, SQL provenance/immutability, TTL/attempt/replay/sid/owner/payload và rollback/audit/notification; smoke HTTP thật và worker đạt; email thật/UI/hardware chưa nghiệm thu |
 | 3.9 | Hoàn thành (backend/dev, 2026-12-08) | Codex | — | [Session management](../backend/session-management.md) | 46 unit/94 integration test/subtest đạt; owner-only pagination/revoke, self-cookie, permanent SQL revocation, refresh race và audit/outbox/reset rollback; smoke HTTP/worker đạt; email thật/UI chưa nghiệm thu |
-| 3.10 | Đang làm | Codex | — | Auth/session tests | JWT/refresh/CSRF/role-change, WebAuthn login/enrollment/bootstrap/recovery, reauth và session management có test; còn rà soát ma trận bảo mật và chốt nghiệm thu tổng thể giai đoạn 3 |
+| 3.10 | Hoàn thành (backend/dev, 2026-12-10) | Codex | — | [ma trận nghiệm thu 3.10](../backend/phase-3-authentication.md#ma-tran-310) | 46 unit và 94 integration test/subtest đạt. Đã kiểm tra JWT hết hạn, MFA replay, refresh đồng thời, CSRF, thay role, phiên bị thu hồi và quyền sở hữu. |
 
 ## Tài liệu thực hiện
 

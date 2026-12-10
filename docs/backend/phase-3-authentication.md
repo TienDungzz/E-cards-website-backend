@@ -1,6 +1,6 @@
 # Giai đoạn 3 Đăng nhập, phân quyền và bảo vệ tài khoản
 
-Nhánh `phase/03-authentication-and-security`, bắt đầu sau giai đoạn 2 ngày 2026-12-03. Trạng thái rà soát ngày 2026-12-10: task 3.1–3.9 đã hoàn thành phạm vi backend/dev; task 3.10 còn rà soát kiểm thử bảo mật tổng thể. Chức năng phase 3 chưa merge vào main. [Kế hoạch](../product/implementation-plan.md) giữ checkbox/tiến độ; [bản kê code](runtime-inventory.md) giữ danh sách routes/migration/scripts thực tế.
+Nhánh `phase/03-authentication-and-security`, bắt đầu sau giai đoạn 2 ngày 2026-12-03. Trạng thái rà soát ngày 2026-12-10: cả 10 task đã hoàn thành trong phạm vi backend dev. Chức năng phase 3 chưa merge vào main. [Kế hoạch](../product/implementation-plan.md) giữ checkbox/tiến độ; [bản kê code](runtime-inventory.md) giữ danh sách routes/migration/scripts thực tế.
 
 ## Tổng quan hiện tại
 
@@ -14,8 +14,24 @@ Nhánh `phase/03-authentication-and-security`, bắt đầu sau giai đoạn 2 n
 | 3.7 | Customer enrollment, bootstrap admin và support recovery | [Enrollment](passkey-enrollment.md), [bootstrap/recovery](mfa-bootstrap-recovery.md) |
 | 3.8 | One-use reauth, thêm/thu hồi passkey, đổi mật khẩu | [Reauth](reauthentication.md) |
 | 3.9 | Owner session list/revoke, audit và notification outbox | [Session management](session-management.md) |
+| 3.10 | Kiểm thử bảo mật và phân quyền trên backend dev | [Ma trận nghiệm thu](#ma-tran-310) |
 
 Chưa có recovery codes, CRUD quản trị, card/media/billing/analytics. SendGrid thật, frontend/hardware passkey, staging/production chưa nghiệm thu. Có schema/API thiết kế không đồng nghĩa endpoint đã mở.
+
+<a id="ma-tran-310"></a>
+
+## Ma trận nghiệm thu task 3.10
+
+| Điều kiện | Kết quả cần đạt | Bài kiểm thử |
+| --- | --- | --- |
+| JWT sai hoặc hết hạn | Từ chối chữ ký sai, issuer/audience sai và token ký đúng nhưng đã qua `exp`, kể cả khi tuổi token dưới 10 phút. | [JWT codec](../../tests/auth-session.test.mjs) |
+| MFA bắt buộc và challenge dùng một lần | Trước MFA, admin/staff chưa nhận JWT hoặc refresh cookie. Hai lần xác minh cùng assertion chỉ một lần thành công. Challenge hết hạn và assertion sai origin/RP bị từ chối. | [WebAuthn login](../../tests/integration/mfa.test.mjs) |
+| Refresh đồng thời và sid bị thu hồi | Hai request dùng cùng refresh cookie nhận 200 và 401. Sau khi phát hiện replay, access token vừa cấp bị từ chối và số refresh token còn dùng được của phiên bằng 0. | [Session rotation](../../tests/integration/sessions.test.mjs) |
+| CSRF | Login từ origin ngoài allowlist bị từ chối. Logout chỉ có cookie trả 403 và phiên vẫn hoạt động. Logout hợp lệ thu hồi phiên. | [Browser auth](../../tests/auth-session.test.mjs), [logout](../../tests/integration/sessions.test.mjs) |
+| Thay role | Sau khi chuyển customer sang staff rồi trả về customer trong DB, access token ban đầu vẫn nhận 401. Staff đã qua MFA được vào khu vực admin nhưng guard chặn quyền release mẫu. | [Identity change](../../tests/integration/sessions.test.mjs), [staff policy](../../tests/integration/mfa.test.mjs) |
+| Quyền sở hữu | Guard cho phép chủ sở hữu, trả 404 cho người khác kể cả khi body khai ID của chủ sở hữu. API quản lý phiên cũng kiểm tra owner khi thu hồi. | [Ownership guard](../../tests/integration/authorization.test.mjs), [owner sessions](../../tests/integration/session-management.test.mjs) |
+
+Ngày 2026-12-10, `npm run check:config` và `npm run check` đạt với 46 unit test. Suite integration đạt 94 test/subtest trên PostgreSQL và Redis trong Docker Compose riêng. MFA dùng passkey kiểm thử và xác minh chữ ký qua backend. Ca kiểm thử release mẫu dùng route kiểm thử gọi guard của ứng dụng.
 
 ## Đăng ký và xác minh email — task 3.1
 
@@ -54,7 +70,7 @@ Mặc định EMAIL_PROVIDER=disabled; register trả 503 khi thiếu email ho�
 
 Mốc task 3.1 ban đầu có 31 unit tests và 14 integration test/subtest; task 3.2–3.3 ngày 2026-12-04 có 35 unit/26 integration theo [JWT/session](jwt-sessions.md). Đây là bằng chứng lịch sử. Mốc task 3.9 ngày 2026-12-08 có 46 unit/94 integration test/subtest trên Docker cô lập và smoke HTTP/worker. Gateway vẫn fake có kiểm soát, không gọi SendGrid thật; rà soát docs ngày 2026-12-10 không phải một lần chạy integration mới.
 
-Chạy bộ kiểm tra theo [Docker](docker.md). Authorization, MFA, bootstrap/recovery, reauth và owner session management đã có đến 3.9; task 3.10 tiếp tục rà soát ma trận JWT/MFA/replay/concurrency/CSRF/role. Admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
+Chạy bộ kiểm tra theo [Docker](docker.md). Authorization, MFA, bootstrap/recovery, reauth và owner session management đã có đến 3.9; kết quả kiểm thử tổng thể ở [ma trận 3.10](#ma-tran-310). Admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
 
 Task 3.4 đã có [reset mật khẩu](password-reset.md); MFA vẫn bắt buộc theo policy.
 

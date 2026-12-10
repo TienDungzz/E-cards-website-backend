@@ -47,7 +47,7 @@ Notice qua [gateway email](../product/email-gateway.md), mặc định SendGrid 
 
 Reset password chỉ expire email verify/reset cũ; giữ thông báo bảo mật pending khác và tạo notice hoàn tất sau mutation. Security notice được phép gửi sau suspension, auth-action email vẫn cần user active. Lỗi audit hoặc ghi outbox rollback mutation, grant/challenge invalidation và intent. API trả lỗi dependency an toàn; caller có thể thử lại khi DB/queue intent hoạt động. Lỗi provider xảy ra sau commit do worker xử lý, không mở lại phiên.
 
-Phạm vi audit là các luồng backend đã triển khai. CRUD role/status/giá/discount/refund và API đọc audit của admin chưa mở; kiểm thử bảo mật tổng thể vẫn thuộc task 3.10. Chưa nghiệm thu SendGrid thật, UI quản lý thiết bị hoặc passkey phần cứng.
+Phạm vi audit là các luồng backend đã triển khai. CRUD role/status/giá/discount/refund và API đọc audit của admin chưa mở; kết quả kiểm thử nằm trong [ma trận 3.10](phase-3-authentication.md#ma-tran-310). Chưa nghiệm thu SendGrid thật, UI quản lý thiết bị hoặc passkey phần cứng.
 
 ## Kiểm chứng
 
