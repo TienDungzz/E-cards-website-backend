@@ -10,13 +10,15 @@ Trước khi báo hoàn thành chỉnh sửa, phải chạy check:config và che
 | npm run check:docs | File bắt buộc và liên kết nội bộ |
 | npm run check:structure | Tooling và HTTP server đã có |
 | npm run check:schema | Kiểu FK đơn/cột/PK trong schema thiết kế và artifact tự sinh không lệch nguồn |
+| npm run check:runtime | Bản kê routes/migration/npm scripts khớp checkout và endpoint có trong API chuẩn |
+| npm run docs:runtime | Sinh lại bản kê runtime từ code; không đọc env hoặc kết nối dịch vụ |
 | npm test | Build rồi chạy foundation/infrastructure/catalog tests trên dist/: HTTP inject/config và fake DB, không dùng .env thật |
 | npm run typecheck | TypeScript strict cho toàn bộ src/, không sinh artifact |
 | npm run build | Compile src/ sang dist/, xóa output cũ và dừng khi có lỗi kiểu |
 | npm run audit:deps | Advisory scan qua npm registry, cần mạng; không thay security tests |
 | npm run lint | TypeScript/JavaScript ESM, ranh giới lớp, format và tối đa 60 dòng/hàm |
-| npm run check:quality | Chạy typecheck, lint, schema và foundation tests |
-| npm run check | Docs, cấu trúc và typecheck/lint/schema/build/test |
+| npm run check:quality | Chạy typecheck, lint, schema, runtime inventory và tests |
+| npm run check | Docs, cấu trúc và typecheck/lint/schema/runtime/build/test |
 | npm run check:static | Kiểm tra tĩnh, quality gate chưa thực thi |
 | npm run docs:generate | Sinh database.md, Mermaid và layouts.json từ schema.json |
 | npm run docs:images | Xuất PNG trên Windows bằng System.Drawing |

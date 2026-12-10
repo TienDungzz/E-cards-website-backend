@@ -10,6 +10,7 @@ Main có health/readiness, catalog PostgreSQL và Redis/outbox/worker nền tả
 | [Sản phẩm](product/README.md) | Phạm vi, quyền, cart/billing/analytics và điểm chưa chốt |
 | [Database](product/database.md) | Tự sinh từ [schema.json](product/schema.json) |
 | [API](product/api.md) | Danh sách endpoint chuẩn |
+| [Bản kê runtime](backend/runtime-inventory.md) | Tự sinh từ routes, SQL migration và npm scripts trên nhánh đang đọc |
 | [Sơ đồ ảnh](product/diagrams/README.md) | PNG và nguồn Mermaid được sinh đồng bộ |
 | [Backend](backend/README.md) | Phân chia trách nhiệm và tích hợp |
 | [TypeScript](backend/typescript-migration.md) | Dev/build, kiểm tra kiểu và tích hợp phase 3 |
