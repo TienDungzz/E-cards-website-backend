@@ -18,6 +18,8 @@ test('JWT validates signature algorithm issuer audience lifetime type kid and ID
   const cases = [
     { claims: { ...claims, iss: 'wrong' } }, { claims: { ...claims, aud: 'wrong' } },
     { claims: { ...claims, sid: 'not-a-uuid' } }, { claims: { ...claims, exp: claims.iat - 1 } },
+    // Valid lifetime and recent issuance isolate expiration from the maximum-age check.
+    { claims: { ...claims, iat: claims.iat - 120, exp: claims.iat - 60 } },
     { claims: { ...claims, iat: claims.iat + 60, exp: claims.iat + 660 } },
     { claims: { ...claims, jti: undefined } }, { claims: { ...claims, exp: claims.iat + 3600 } },
     { header: { ...header, kid: 'unknown' } }, { header: { ...header, typ: 'JWT' } },
