@@ -102,6 +102,7 @@ Tài khoản và lựa chọn mẫu miễn phí cố định
 - MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên.
 - Runtime mfa_state: active/bootstrap_pending/recovery_pending. Pending setup never permits password-only login, JWT use or refresh; mfa_enabled stays true.
 - Runtime mfa_version increments on identity changes and explicit reset; sessions, setup capabilities and support proofs are invalidated atomically.
+- free_template_id remains a planned product column for phase 4 and is not present in runtime SQL through migration 012. Other runtime auth/MFA user fields already have migrations; read runtime-inventory and SQL rather than assuming all design columns are deployed.
 
 ### sessions
 
@@ -996,10 +997,7 @@ Challenge WebAuthn theo mục đích và một lần
 | `session_id` | `uuid` | Có | FK → sessions.id |
 | `purpose` | `text` | Không | — |
 | `challenge` | `text` | Không | UK |
-| `capability_hash` | `text` | Có | UK |
-| `action` | `text` | Có | — |
-| `resource_id` | `text` | Có | — |
-| `payload_hash` | `text` | Có | — |
+| `capability_hash` | `text` | Không | UK |
 | `attempts` | `integer` | Không | — |
 | `expires_at` | `timestamptz` | Không | — |
 | `consumed_at` | `timestamptz` | Có | — |
@@ -1013,8 +1011,8 @@ Challenge WebAuthn theo mục đích và một lần
 | `setup_request_id` | `uuid` | Có | FK → mfa_setup_requests.id |
 | `reauth_grant_id` | `uuid` | Có | FK → reauth_grants.id |
 
-- purpose: login/enroll/reauth/recovery; challenge có entropy cao, TTL và attempt cap; capability chỉ cấp hạn chế, không phải business JWT.
-- Composite FK(session_id,user_id) cùng chủ khi session khác NULL; purpose/action/resource/payload không được client thay.
+- Runtime purpose: login/enroll/setup, capability_hash NOT NULL. Generic reauth uses reauth_challenges/reauth_grants; support proof uses mfa_support_challenges. These are separate tables, not additional purposes or payload-binding columns on mfa_challenges.
+- Composite FK(session_id,user_id) enforces the same owner for enroll; login/setup forbid business sid. Setup and additional-device enrollment bind their own setup_request_id/reauth_grant_id through composite FKs.
 - Xác minh library challenge/origin/RP/UV và credential cùng user trước consume; replay không tạo session/grant thêm.
 - Runtime login challenge: five minute deadline, five attempts; capability hash and password/role snapshot; no business JWT before assertion succeeds.
 - Runtime enrollment: verified customer with no credential history; JWT session plus fresh password proof, five minute deadline and five attempts. Enroll requires session and label; login forbids both.

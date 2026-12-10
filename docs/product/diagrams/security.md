@@ -46,9 +46,9 @@ erDiagram
         text purpose
         text challenge UK
         text capability_hash UK
-        text action
-        text resource_id
-        text payload_hash
+        integer attempts
+        timestamptz expires_at
+        timestamptz consumed_at
     }
     mfa_recovery_codes {
         uuid id PK
