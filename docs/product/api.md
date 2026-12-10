@@ -7,11 +7,11 @@
 - JWT Bearer cho API bảo vệ; auth refresh/logout dùng cookie và CSRF theo [JWT](authentication.md). Role/status/ownership/entitlement kiểm tra hiện tại, không nhận user_id/role từ client.
 - JSON snake_case, success dạng {"data":...}, danh sách phân trang có meta.next_cursor; danh mục occasions/card-styles trả toàn bộ danh sách active nhỏ, không nhận filter hoặc pagination. DELETE 204 không body, ngoại trừ giỏ trả 200 với giỏ mới và media DELETE trả 202.
 - /health hiện trả {"status":"ok"}, là ngoại lệ envelope duy nhất đã triển khai.
-- Money bigint gửi chuỗi số nguyên, currency riêng; version/limit là integer an toàn. Timestamp ISO 8601 UTC, date YYYY-MM-DD.
+- Money bigint gửi chuỗi số nguyên, currency riêng; version nghiệp vụ theo từng contract. Runtime reauth dùng resource_version/version dạng chuỗi bigint; pagination limit là query string được kiểm tra và đổi sang số an toàn. Timestamp ISO 8601 UTC, date YYYY-MM-DD.
 - Pagination limit mặc định 20/tối đa 100; cursor opaque ổn định theo (thời gian,id). Analytics có filter riêng.
-- Lỗi gồm error.code, error.message, error.request_id và error.fields khi phù hợp, không có stack trace. X-Request-Id được server tạo/validate và dùng để đối chiếu.
+- Lỗi runtime gồm error.code, error.message, error.request_id, không có stack trace; error.fields là khả năng thiết kế chưa được error handler hiện tại trả. Server tự sinh request ID và trả X-Request-Id, không tin header ID của client.
 - PATCH yêu cầu version; DELETE card/cart dùng If-Match quoted integer. Thiếu/sai version trả 400, version cũ 409; resource không thuộc quyền trả 404. Body field lạ bị từ chối.
-- Idempotency-Key gắn user, endpoint và payload hash; cùng key/cùng payload trả cùng kết quả, khác payload 409. Không dùng signature/secret nhúng browser làm auth.
+- Idempotency-Key cho API nghiệp vụ tương lai phải gắn user, endpoint và payload hash; cùng key/cùng payload trả cùng kết quả khi quyền hiện tại còn hợp lệ, khác payload 409. Runtime auth/session chưa có contract Idempotency-Key; dùng replay/one-use policy riêng. Không dùng signature/secret nhúng browser làm auth.
 
 | HTTP | Mã tiêu biểu |
 | --- | --- |

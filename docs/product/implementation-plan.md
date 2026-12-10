@@ -1,6 +1,6 @@
 # Kế hoạch triển khai E-cards
 
-Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Hiện có HTTP /health và /ready, script local/staging/production, stack Docker local, migration/worker nền tảng và docs/schema checker. Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
+Theo dõi triển khai backend qua 9 giai đoạn, 83 task. Code nhánh phase 3 đã có nền tảng và auth đến task 3.9; routes/migration/scripts được kê tự động tại [runtime inventory](../backend/runtime-inventory.md). Checkbox bên dưới thể hiện các task đã nghiệm thu; phần còn lại tiếp tục theo phụ thuộc.
 
 Chuyển TypeScript được tách thành nhánh chore/typescript-migration từ main, sau đó tích hợp main vào phase 3 theo workflow. Auth/JWT/MFA/email được chuyển tiếp trên nhánh phase 3; không tăng số task sản phẩm chỉ vì đổi ngôn ngữ. Xem [ADR 0006](../decisions/0006-typescript-runtime.md) và [báo cáo kiểm chứng](../backend/typescript-migration.md).
 
@@ -55,7 +55,7 @@ Tiến độ: **25/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạ
 - [x] **2.3** Kết nối PostgreSQL Docker qua TLS; cấu hình pool, query/transaction timeout và test pool phục hồi sau timeout.
 - [x] **2.4** Thiết lập migration theo module, seed danh mục và database test riêng.
 - [x] **2.5** Chuẩn hóa response, error handler, request ID và logging đã che dữ liệu nhạy cảm.
-- [x] **2.6** Kết nối Redis và rate limit theo IP/nhóm endpoint; per-user bổ sung cùng JWT ở giai đoạn 3.
+- [x] **2.6** Kết nối Redis và rate limit theo IP/nhóm endpoint; per-user/email/session Redis budget chưa triển khai, còn là yêu cầu hardening trước phát hành, không nằm trong nghiệm thu dev 2.6.
 - [x] **2.7** Tạo worker BullMQ, outbox dispatcher có lease, recovery job và graceful shutdown.
 - [x] **2.8** Thiết lập integration test PostgreSQL/Redis/worker và workflow CI cơ bản; chưa chạy CI remote.
 - [x] **2.9** Bổ sung readiness bên cạnh /health; kiểm thử lỗi DB/Redis và stop/restart Redis thật.
@@ -71,7 +71,7 @@ Tiến độ: **25/83 task hoàn thành**; giai đoạn 1–2 hoàn thành phạ
 - [x] **3.1** Đăng ký customer, scrypt, SendGrid gateway qua outbox và xác minh email một lần; có test contract và integration fake provider, chưa gửi email thật.
 - [x] **3.2** Login customer verified, JWT RS256 và session metadata; admin/staff/MFA-enabled chỉ cấp token qua MFA ở task 3.6.
 - [x] **3.3** Refresh rotation/replay detection, logout/logout-all, CSRF/CORS và thu hồi session theo trạng thái DB.
-- [x] **3.4** Reset password một lần qua email; thu hồi sessions/refresh/auth token hiện có. Nối thêm challenge/grant khi tạo các bảng ở task 3.6–3.8.
+- [x] **3.4** Reset password một lần qua email; thu hồi sessions/refresh/auth token hiện có. Các challenge/setup/support/reauth grant đã nối identity invalidation qua các migration chức năng đến task 3.9.
 - [x] **3.5** Guard/capability/ownership dùng chung, policy staff không release/cấp admin; guard đọc identity và assurance MFA từ DB, kết hợp login task 3.6.
 - [x] **3.6** WebAuthn MFA login cho credential đã enroll tin cậy; admin/staff bắt buộc, pending không có JWT. Enrollment/bootstrap ở task 3.7.
 - [x] **3.7** Customer enrollment, bootstrap admin qua vận hành và support reset bằng fresh WebAuthn proof; capability setup một lần, trạng thái backend điều khiển recovery form, revoke phiên/credential cũ và audit/outbox atomically. Không cấp business token trước khi enroll và login MFA lại; thêm credential qua generic reauth thuộc task 3.8.
@@ -226,6 +226,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 | 3.10 | Đang làm | Codex | — | Auth/session tests | JWT/refresh/CSRF/role-change, WebAuthn login/enrollment/bootstrap/recovery, reauth và session management có test; còn rà soát ma trận bảo mật và chốt nghiệm thu tổng thể giai đoạn 3 |
 
 ## Tài liệu thực hiện
+
+- [Bản kê code tự sinh](../backend/runtime-inventory.md) và [rà soát tài liệu 2026-12-10](../backend/documentation-review.md): đối chiếu routes/SQL/scripts, sửa mô tả cũ và giữ rõ phạm vi nghiệm thu; lần chỉnh docs không tự đóng task 3.10.
 
 - [Đầu vào giai đoạn 1](phase-1-inputs.md): provider đã chọn, giá trị giá quản lý trong admin và domain public chốt sau; dev chạy local.
 

@@ -11,7 +11,7 @@ SendGrid, Cloudinary và sandbox MoMo/PayPal vẫn là dịch vụ bên ngoài; 
 - `npm run dev` chạy stack Docker với `.env.dev` và Compose Watch; lưu src/ tự restart API/worker. Node trực tiếp dùng `npm run dev:api` và `.env`. Docker dùng credential local riêng theo [hướng dẫn Docker](../backend/docker.md); không tự chuyển dữ liệu/credential giữa hai cách chạy.
 - Dùng nhất quán hostname giữa frontend và API khi thử auth. `localhost` và `127.0.0.1` là các hostname khác nhau; chuyển hostname cần cập nhật origin và đăng nhập lại.
 
-## Contract cần triển khai cùng auth
+## Contract auth hiện tại và phần cần nghiệm thu
 
 Allowlist CORS theo origin đầy đủ gồm scheme, hostname và port frontend thực tế. Không dùng wildcard với credentials, không tự phản chiếu Origin bất kỳ và không suy frontend origin từ cổng API. CORS/auth đã triển khai và có integration test; truy cập health thành công vẫn không chứng minh frontend đã gọi được API có cookie từ origin thực tế.
 

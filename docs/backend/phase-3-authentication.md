@@ -1,12 +1,27 @@
-# Giai đoạn 3 Đăng ký và xác minh email
+# Giai đoạn 3 Đăng nhập, phân quyền và bảo vệ tài khoản
 
-Nhánh `phase/03-authentication-and-security`, bắt đầu sau khi push/merge giai đoạn 2 vào main remote ngày 2026-12-03. Task 3.1 có register/verify-email; ngày 2026-12-04 đã sửa lease recovery email và bổ sung task 3.2–3.3 theo [JWT/session runtime](jwt-sessions.md). MFA/reauth và quản trị chưa hoàn thành.
+Nhánh `phase/03-authentication-and-security`, bắt đầu sau giai đoạn 2 ngày 2026-12-03. Trạng thái rà soát ngày 2026-12-10: task 3.1–3.9 đã hoàn thành phạm vi backend/dev; task 3.10 còn rà soát kiểm thử bảo mật tổng thể. Chức năng phase 3 chưa merge vào main. [Kế hoạch](../product/implementation-plan.md) giữ checkbox/tiến độ; [bản kê code](runtime-inventory.md) giữ danh sách routes/migration/scripts thực tế.
 
-## Runtime đã có
+## Tổng quan hiện tại
+
+| Task | Phạm vi runtime | Hợp đồng và bằng chứng |
+| --- | --- | --- |
+| 3.1 | Register và xác minh email một lần | Phần đăng ký/email bên dưới |
+| 3.2–3.3 | JWT, sid, refresh rotation/replay, logout/logout-all | [JWT/session](jwt-sessions.md) |
+| 3.4 | Password reset, thu hồi phiên và giữ yêu cầu MFA | [Password reset](password-reset.md) |
+| 3.5 | Role/capability/ownership guard, staff không release mẫu | [Authorization](authorization.md) |
+| 3.6 | WebAuthn MFA login, pending không có business token | [MFA login](webauthn-login.md) |
+| 3.7 | Customer enrollment, bootstrap admin và support recovery | [Enrollment](passkey-enrollment.md), [bootstrap/recovery](mfa-bootstrap-recovery.md) |
+| 3.8 | One-use reauth, thêm/thu hồi passkey, đổi mật khẩu | [Reauth](reauthentication.md) |
+| 3.9 | Owner session list/revoke, audit và notification outbox | [Session management](session-management.md) |
+
+Chưa có recovery codes, CRUD quản trị, card/media/billing/analytics. SendGrid thật, frontend/hardware passkey, staging/production chưa nghiệm thu. Có schema/API thiết kế không đồng nghĩa endpoint đã mở.
+
+## Đăng ký và xác minh email — task 3.1
 
 - POST `/api/v1/auth/register`: email/password/display_name, từ chối role/status/field lạ. Server tạo customer, mật khẩu tối thiểu 15/tối đa 128 ký tự, không cắt ngắn. Response 201 chung `data.status=verification_pending`, kể cả email đã tồn tại; không trả user ID, token hoặc hash.
 - POST `/api/v1/auth/verify-email`: token 256 bit ngẫu nhiên, dùng một lần trong 30 phút; thành công 204, sai/hết hạn/đã dùng 400 AUTH_TOKEN_INVALID. Hai request đồng thời chỉ một thành công; user suspended không được xác minh.
-- Migration 002 tạo users/auth_tokens/email intents; 003 tách sending lease; 004 thêm sessions/refresh và trigger revoke. Các bảng auth khác và free_template_id/FK tới template bổ sung cùng module; không coi 53 bảng thiết kế đều đã tạo.
+- Migration 002 tạo users/auth_tokens/email intents; 003 tách sending lease; 004 thêm sessions/refresh; 005–012 bổ sung reset/MFA/setup/reauth/session management. users.free_template_id và FK template vẫn thuộc module danh mục/quyền thương mại. Số file/bảng SQL hiện tại ở [bản kê](runtime-inventory.md), không suy từ toàn bộ schema thiết kế.
 - Register ghi user, hash token, ciphertext email và outbox cùng transaction; failure rollback toàn bộ. Chưa có resend xác minh hoặc UI frontend; login/JWT hiện có cho customer verified. Đường dẫn `/auth/verify-email#token=...` là contract frontend cần tích hợp.
 
 ## Mật khẩu và email
@@ -37,9 +52,9 @@ Mặc định EMAIL_PROVIDER=disabled; register trả 503 khi thiếu email ho�
 
 ## Kiểm thử và phạm vi tiếp theo
 
-Mốc task 3.1 ban đầu có 31 unit tests và 14 integration test/subtest. Sau bản sửa lease và task 3.2–3.3, kết quả mới là 35 unit/26 integration theo [JWT/session](jwt-sessions.md). Có kiểm tra password, AEAD, gateway, duplicate registration, verify đồng thời/replay/hết hạn, rollback, backoff, BullMQ và lease recovery. Gateway vẫn fake có kiểm soát, không gọi SendGrid thật.
+Mốc task 3.1 ban đầu có 31 unit tests và 14 integration test/subtest; task 3.2–3.3 ngày 2026-12-04 có 35 unit/26 integration theo [JWT/session](jwt-sessions.md). Đây là bằng chứng lịch sử. Mốc task 3.9 ngày 2026-12-08 có 46 unit/94 integration test/subtest trên Docker cô lập và smoke HTTP/worker. Gateway vẫn fake có kiểm soát, không gọi SendGrid thật; rà soát docs ngày 2026-12-10 không phải một lần chạy integration mới.
 
-Chạy bộ kiểm tra theo [Docker](docker.md). Task 3.2–3.3 đã có theo [JWT/session](jwt-sessions.md); tiếp theo authorization, MFA và reauth. Customer có thể login khi đủ điều kiện; admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
+Chạy bộ kiểm tra theo [Docker](docker.md). Authorization, MFA, bootstrap/recovery, reauth và owner session management đã có đến 3.9; task 3.10 tiếp tục rà soát ma trận JWT/MFA/replay/concurrency/CSRF/role. Admin/staff không được cấp token trước MFA. Chưa sẵn sàng phục vụ production.
 
 Task 3.4 đã có [reset mật khẩu](password-reset.md); MFA vẫn bắt buộc theo policy.
 

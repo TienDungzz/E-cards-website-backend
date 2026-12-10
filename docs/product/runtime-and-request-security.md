@@ -1,92 +1,58 @@
 # Rate limit, Redis worker, Supervisor và xác thực request
 
-## Quyết định và hiện trạng
+## Hiện trạng trên nhánh phase 3
 
-Dự án lưu lượng nhỏ nhưng vẫn có rate limit, worker dùng Redis và quản lý tiến trình bằng Supervisor. Đề xuất chọn BullMQ cho queue Node.js. Hiện runtime có Fastify HTTP, /health và DB /ready; đã có Redis client/limiter, worker bootstrap và Supervisor example; chưa kiểm chứng dịch vụ thật hoặc deploy Supervisor. Không coi tài liệu này là tính năng đã triển khai.
+Redis limiter dùng Lua nguyên tử, worker BullMQ/outbox và PostgreSQL đã có runtime và integration Docker local. API/worker là hai container riêng khi chạy `npm run dev`; Docker quản lý process. Supervisor có [cấu hình ví dụ](../../deploy/supervisor/ecards.conf.example) cho Linux, chưa nghiệm thu deployment. Không chạy Supervisor bên trong Docker local.
 
-## Browser không giữ được secret trước người dùng
+Routes/migration/scripts thực tế ở [bản kê tự sinh](../backend/runtime-inventory.md); tiến độ ở [kế hoạch](implementation-plan.md). Email gateway đã có nhưng mặc định disabled; SendGrid thật, Cloudinary, thanh toán và GA4 chưa nghiệm thu/tích hợp đầy đủ theo từng module.
 
-Mọi giá trị JavaScript có thể dùng để gửi request đều nằm trong môi trường người dùng kiểm soát. Người dùng có thể xem request, headers, body và token của chính họ bằng DevTools. Obfuscation, biến VITE_, SHA256 hoặc mã hóa payload phía browser không làm secret trở thành bí mật với chủ trình duyệt.
+## Browser và secret
 
-Cookie HttpOnly ngăn JavaScript trên trang đọc cookie, không ẩn cookie khỏi chủ trình duyệt/DevTools. HTTPS bảo vệ đường truyền, không che request khỏi máy gửi. CORS/Origin không chứng minh request đến từ ứng dụng chính chủ: client ngoài browser có thể tự gửi header. Không thể đảm bảo chỉ frontend của mình gọi được public API bằng secret nhúng trong bundle.
+JavaScript/browser request nằm trong môi trường người dùng kiểm soát: chủ trình duyệt có thể xem headers, body và token của mình trong DevTools. Obfuscation, biến VITE_, SHA256 hoặc mã hóa body phía browser không tạo secret ẩn với người dùng. Cookie HttpOnly ngăn JavaScript đọc cookie, không ẩn cookie khỏi chủ trình duyệt; HTTPS bảo vệ đường truyền. CORS/Origin không thay xác thực vì client ngoài browser có thể tự đặt header.
 
-Backend xác thực danh tính và quyền, không tin client. Dùng [JWT](authentication.md), validation, quyền ownership/role/entitlement hiện tại, CSRF cho các endpoint dùng cookie và rate limit. Không thiết kế X-Secret-Key bắt buộc ở browser hoặc dùng chữ ký SHA256 browser để thay kiểm tra quyền.
+Backend dùng JWT Bearer, session/user/role hiện tại từ DB, ownership và validation. Refresh/logout dùng cookie HttpOnly + Origin/CSRF/JSON; các POST/DELETE MFA/reauth/quản lý credential/phiên có policy tương ứng trong [API](api.md). Không có X-Secret-Key/X-Signature browser hoặc timestamp client để thay authorization.
 
-## Frontend cần gửi gì
-
-| Request | Dữ liệu cần gửi |
+| Luồng | Frontend gửi theo contract runtime |
 | --- | --- |
-| Login | JSON email/password qua HTTPS; Origin browser, Content-Type và header CSRF theo policy auth |
-| API bảo vệ | Authorization: Bearer access_token; Content-Type: application/json khi có JSON body |
-| Refresh/logout | Refresh cookie HttpOnly tự gửi với credentials phù hợp, X-CSRF-Protection: 1 và origin được allowlist |
-| Checkout/thao tác cần chống trùng | Idempotency-Key ngẫu nhiên theo một thao tác; backend ràng buộc user/payload/result |
-| Sửa dữ liệu | version/If-Match đúng contract để chống ghi đè |
+| Login | email/password JSON, Origin allowlist, X-CSRF-Protection: 1 |
+| API bảo vệ | Authorization: Bearer access_token; JSON Content-Type khi có body |
+| Refresh/logout | Cookie với credentials phù hợp, Origin, JSON `{}`, X-CSRF-Protection: 1 |
+| MFA | Challenge/capability và response WebAuthn theo purpose; pending chưa có business JWT |
+| Thêm/thu hồi passkey, đổi mật khẩu | JWT + fresh reauth grant ở X-Reauth-Token, Origin/CSRF và đúng payload/version |
+| Thu hồi phiên của mình | JWT + Origin/CSRF, JSON `{}`; không yêu cầu reauth grant |
 
-Các giá trị trên không cần và không thể ẩn hoàn toàn khỏi người dùng. JWT của user A không cấp quyền tài nguyên user B. Header timestamp/nonce do browser gửi không chứng minh quyền hoặc tính chính chủ; không bắt buộc chúng cho browser chỉ để tạo cảm giác bảo mật.
+[Reauth](../backend/reauthentication.md) đã dùng HMAC-SHA256 với key riêng chỉ ở API để bind payload, không yêu cầu browser biết key hoặc tự ký request. Key đó khác chữ ký server-to-server/webhook. Chữ ký server-to-server tùy chọn vẫn chưa có endpoint/canonicalization/nonce contract; webhook tương lai phải dùng xác minh riêng của provider. Timestamp đơn lẻ không chống replay.
 
-Nếu cần giữ credential tích hợp không tới browser, dùng server/BFF giữ credential và gọi dịch vụ nội bộ. Browser vẫn có thể xem request browser→BFF; BFF phải xác thực người dùng, chống CSRF, rate limit và kiểm tra quyền riêng. Đây là phương án tùy chọn, chưa thay kiến trúc JWT trực tiếp hiện tại.
+## Rate limit đang áp dụng
 
-## X-Timestamp và X-Signature
+Nguồn policy: [rate-limit.ts](../../src/middlewares/rate-limit.ts). Redis counter chia sẻ theo APP_ENV + nhóm route + IP đã HMAC bằng secret server; tăng counter/TTL trong một Lua call. `trustProxy=false`, không tin X-Forwarded-For do client đặt. Hiện **chưa có** budget Redis theo user/email/session; không mô tả ngưỡng dự kiến như tính năng đã chạy.
 
-Header thường được đặt tên X-Signature nhưng không có tên chuẩn chung cho mọi hệ thống. SHA256 là hàm băm, không phải mã hóa. Với server-to-server có shared secret thực sự được giữ ở hai server, có thể thiết kế HMAC-SHA256 kèm key id, timestamp, nonce, method, path/query và hash của raw body.
-
-Đây chỉ là hướng tích hợp server-to-server tùy chọn, chưa có endpoint hoặc contract canonicalization. Không triển khai công thức SHA256(timestamp + body + secret) cho browser. Nếu dùng HMAC sau này phải chốt raw bytes/canonicalization, cửa sổ thời gian, nonce dùng một lần lưu nguyên tử, constant-time comparison, rotation và chống replay. Timestamp đơn lẻ không ngăn gửi lại trong cửa sổ hợp lệ. Webhook thanh toán/Cloudinary tuân thủ chữ ký riêng của provider, không thay bằng chữ ký browser tự chế.
-
-## Rate limit dùng Redis
-
-Đề xuất một Redis dùng chung counter để khi tăng số API process vẫn có giới hạn toàn hệ thống. Dùng thuật toán/câu lệnh Lua nguyên tử cho tăng counter và TTL, không INCR rồi EXPIRE rời rạc. Key gồm môi trường + route class + danh tính tin cậy. Chỉ tin forwarded IP từ reverse proxy đã cấu hình; không lấy user_id client gửi làm khóa.
-
-Ngưỡng dưới đây là cấu hình khởi đầu đề xuất cho lưu lượng nhỏ, cần đo và điều chỉnh, chưa áp dụng runtime:
-
-| Nhóm | Ngưỡng đề xuất | Khóa |
+| Nhóm policy | Ngưỡng hiện tại | Khi Redis lỗi |
 | --- | --- | --- |
-| API đọc công khai | 60 request/phút | IP |
-| API đã đăng nhập | 120 request/phút | user id và trần IP bổ sung |
-| Login thất bại | 10 lần/15 phút/IP + 5 lần/15 phút/cặp email-IP | IP và email đã chuẩn hóa/hash; không khóa toàn cục tài khoản chỉ từ email |
-| Refresh | 20 request/phút | session đã xác minh; IP chặn sớm token rác |
-| Reset/verify email | 3 request/15 phút | IP + định danh hash, response không tiết lộ email |
-| Quote/checkout/upload-intent | 10 request/phút | user và IP |
+| `/api/v1/auth/*`, gồm login/refresh/MFA/reauth và GET auth/me | 10 request / 15 phút / IP | 503 |
+| GET/HEAD/OPTIONS khác, gồm catalog và me/sessions | 60 request / phút / IP | Read fallback cục bộ 10/phút có giới hạn số key |
+| POST/DELETE và request ghi khác, gồm me/password/credential/session revoke | 10 request / phút / IP | 503 |
+| Webhook billing | Policy 300/phút/IP đã định nghĩa; chưa có route webhook runtime | 503 khi áp dụng |
+| GET/HEAD `/health` | Bỏ qua limiter để giữ liveness | Vẫn có liveness |
 
-Vượt quota trả 429 + Retry-After; lỗi Redis không được báo nhầm 429. Khi Redis down: auth nhạy cảm, checkout/upload và endpoint ghi trả 503 nếu không thể thực thi limiter; API đọc được fallback limiter cục bộ có trần thấp với cảnh báo, không tuyên bố còn giới hạn toàn hệ thống. Có cap sớm theo IP và timeout dependency để request rác không kéo dài kết nối Redis/DB.
+Vượt ngưỡng trả 429 + Retry-After; Redis lỗi không bị coi là 429. Read fallback không còn là giới hạn toàn hệ thống. `/ready` vẫn kiểm tra DB và Redis, nên dependency lỗi trả 503 dù read fallback cho phép request. Các ngưỡng đang hard-code trong policy, không có env tự chỉnh window/threshold.
 
-Webhook dùng route/budget riêng, xác minh provider trước xử lý nghiệp vụ; không chia sẻ hạn mức browser có thể làm nghẽn webhook. Khi quá tải/không ghi được event+outbox, trả lỗi phù hợp để provider retry; không trả thành công rồi bỏ event. /health là liveness và có thể được kiểm tra nội bộ; bổ sung readiness cho DB/Redis trước production, không đổi /health thành kiểm tra mọi dependency.
+Giới hạn bổ sung đã có: scrypt tối đa 2 tác vụ đồng thời/process; reset request cooldown 60 giây/user trong PostgreSQL; challenge/setup/grant có TTL/attempt cap theo purpose, không reset budget bằng renewal trái policy. Đây không phải per-user Redis rate limit. Tuning/ngưỡng riêng theo user/email/session, proxy tin cậy và load test còn cần chốt trước phát hành; xem task 3.10 và giai đoạn 9.
 
-## Queue và worker Redis
+## Queue và worker
 
-Topology ban đầu: một API process, một worker process; concurrency worker khởi đầu 2, điều chỉnh theo giới hạn PostgreSQL/Cloudinary/provider. Redis là broker, worker là process Node riêng. PostgreSQL trong Docker giữ dữ liệu nghiệp vụ và outbox bền vững.
+Runtime có dispatcher trong worker, lease outbox, job ID ổn định, kiểm tra idempotency và khôi phục job đã mất khỏi Redis. API ghi business intent/outbox cùng transaction; enqueue không đồng nghĩa completed. Worker đọc ID rồi xử lý trạng thái trong PostgreSQL, không nhận JWT/password/nội dung thiệp từ Redis để quyết định quyền. `WORKER_CONCURRENCY` mặc định 2; config giới hạn tối đa 10.
 
-Luồng: API ghi dữ liệu + outbox cùng transaction → dispatcher có lease đọc outbox và enqueue BullMQ với job id ổn định từ outbox id → worker xử lý → ghi kết quả/idempotency vào PostgreSQL. Dispatcher có thể là vòng lặp trong worker ban đầu, không nằm trong vòng đời request HTTP. Khóa/lease DB bảo vệ khi vô tình chạy hai dispatcher.
+Handler hiện có: `system.probe` và `email.send` khi email được cấu hình. Handler thanh toán/fulfillment, Cloudinary, quota cleanup và analytics chưa có. BullMQ có retry/backoff hữu hạn; email có claim/finalize/lease riêng, không gọi SendGrid trong row-lock transaction. Kết quả không rõ là unknown, không tự gửi lại hoặc đổi provider. Chi tiết tại [email gateway](email-gateway.md) và [vận hành nền tảng](../backend/foundation-operations.md).
 
-Enqueue Redis thành công không đồng nghĩa tác vụ nghiệp vụ completed. Lưu dispatched_at/last_enqueued_at riêng; chỉ completed khi kết quả nghiệp vụ đã commit. Có reconciliation cho outbox chưa completed bị mất Redis/job đã bị remove. Job id chống trùng trong queue không thay thế unique/idempotency trong PostgreSQL; worker có thể chạy lại sau crash.
+SIGTERM/SIGINT ngừng poll và đóng worker/queue/DB với deadline 30 giây; Compose cho worker 35 giây. Redis Docker dùng TLS, noeviction và AOF, không publish cổng. PostgreSQL giữ outbox bền vững; mất Redis không được làm mất sự thật nghiệp vụ. Production còn cần ACL/quyền DB tách riêng, backup ngoài host và diễn tập khôi phục.
 
-Các job dự kiến: xử lý webhook đã lưu, xóa/đối soát media Cloudinary, dọn upload/quota reservation và đối soát thanh toán. Job gửi email chỉ bật khi chọn provider và policy gửi. Không chạy cấp license/quota hoặc trạng thái paid chỉ từ payload job; worker đọc bản ghi DB và xác minh provider theo contract.
+## Cấu hình và kiểm chứng
 
-Đề xuất tối đa 5 lần retry transient error với exponential backoff + jitter; permanent validation error không retry vô hạn. Job hết retry giữ dấu vết failed và cảnh báo để xử lý có audit. Timeout SDK/provider có giới hạn; SIGTERM ngừng nhận job mới, chờ job đang chạy có deadline rồi thoát. Retry phải idempotent, không cam kết exactly-once.
+`.env.example` có REDIS_URL, REDIS_CA_CERT_PATH, REDIS_TIMEOUT_MS, RATE_LIMIT_KEY_SECRET, QUEUE_PREFIX và WORKER_CONCURRENCY; Docker dùng environment/secrets tại [compose.yaml](../../compose.yaml), không tự inject mọi field từ `.env.dev`. Reauth có REAUTH_BINDING_SECRET hoặc biến _FILE riêng; worker không mount key reauth hoặc JWT signing key.
 
-Job payload chỉ chứa id và metadata tối thiểu, không JWT, refresh token, mật khẩu hoặc toàn bộ dữ liệu thiệp. Redis dùng auth/TLS khi qua mạng và không public trực tiếp. Queue Redis dùng noeviction và persistence/backup phù hợp; counter rate-limit có TTL. Có thể dùng chung Redis lúc đầu nhưng prefix/DB index không cách ly RAM: theo dõi memory, queue lag, failed jobs và outbox age; tách instance khi cần. Mất Redis không được mất sự thật thanh toán/license vì PostgreSQL còn outbox và ledger.
+Đã có integration cho Lua counter đồng thời, 429/Retry-After, forwarded-IP spoof, Redis outage/reconnect, outbox/job recovery/idempotency, queue và SQL rollback; auth/MFA/reauth/session có replay, owner isolation và audit/notification tests. Bằng chứng gần nhất task 3.9: 46 unit/94 integration test/subtest ngày 2026-12-08. Việc rà soát docs không tự tạo một lần chạy integration mới.
 
-## Supervisor
+SendGrid thật, browser/hardware MFA, duplicate webhook/provider crash recovery thương mại, tải thực tế, Supervisor deploy và backup restore vẫn chưa nghiệm thu. Notification runtime cho passkey/password/reset/revoke/replay dùng intent/outbox, email disabled ghi rõ; thay role qua admin API và notification tương ứng chưa mở. [Session management](../backend/session-management.md) và [security controls](security-controls.md) ghi phạm vi cụ thể.
 
-Supervisor quản lý API/worker trên Linux/Unix; Windows local hiện tại dùng các terminal/process riêng hoặc WSL/Linux container khi cần thử Supervisor. Không cài Supervisor như dependency npm và không thêm script trỏ worker chưa tồn tại.
-
-Khi có worker runtime, tạo cấu hình deploy riêng cho staging/production với hai program: API và worker, mỗi program numprocs=1. Supervisor chạy Node trực tiếp bằng absolute path, không chạy dev/watch hoặc đặt chồng một process manager khác. Env lấy từ secret/config hệ thống; giữ biến môi trường riêng từng môi trường.
-
-Cấu hình cần autostart, autorestart=unexpected, startretries có giới hạn, stopsignal=TERM, stopasgroup/killasgroup và stopwaitsecs dài hơn deadline shutdown worker. Chạy bằng user không đặc quyền, directory đúng release, log rotation và không ghi secret. Dùng Unix socket có quyền phù hợp cho supervisorctl; không mở giao diện quản trị ra Internet.
-
-Supervisor khởi động lại process bị crash, không thay thế retry job, database transaction, Redis persistence hoặc health monitoring. Chỉ tạo file cấu hình chạy thật sau khi có entrypoint worker và đường dẫn deploy được xác nhận.
-
-## Biến cấu hình dự kiến và kiểm thử
-
-Khi triển khai thêm REDIS_URL, QUEUE_PREFIX, WORKER_CONCURRENCY, limiter window/threshold và timeout. Không có browser shared secret. Hiện chưa thêm biến giả vào .env.example vì runtime chưa đọc Redis/worker.
-
-Test bắt buộc: counter nguyên tử nhiều process, 429/Retry-After, IP spoof, Redis down/reconnect, queue mất/replay, worker crash sau provider thành công trước DB commit, outbox enqueue lại, duplicate webhook, SIGTERM giữa job và restart Supervisor. Kiểm tra credential không xuất hiện trong frontend/job/log; token của một user không truy cập được user khác. Chưa có các test này.
-
-Nguồn: [browser là public client](https://datatracker.ietf.org/doc/html/rfc6749#section-2.1), [BullMQ idempotent jobs](https://docs.bullmq.io/patterns/idempotent-jobs), [Supervisor](https://supervisord.org/introduction.html).
-
-## Worker analytics
-
-Worker có thể làm mới GA cache 15 phút và đối soát financial events cho [dashboard analytics](analytics.md). Không dùng cache làm nguồn sự thật tiền; cache thiếu/hỏng không sửa ledger. Giới hạn GA concurrency/quota và deduplicate job theo property/query/window. Không cấp quyền cho worker chỉ từ payload report.
-
-## Giới hạn và thông báo bảo mật
-
-MFA/options/verification/reauth/recovery có rate limit theo user/challenge/IP và TTL/attempt cap; Redis lỗi không được cho bypass MFA. Đề xuất 5 lần xác minh sai/challenge và 10 request tạo challenge/phút/user, cần đo/chốt trước phát hành. Cảnh báo refresh replay/thay credential/role qua outbox idempotent với dữ liệu tối thiểu; provider email chưa chốt thì không tuyên bố đã gửi thông báo. Xem [security controls](security-controls.md).
+Nguồn tham chiếu: [browser là public client](https://datatracker.ietf.org/doc/html/rfc6749#section-2.1), [BullMQ idempotent jobs](https://docs.bullmq.io/patterns/idempotent-jobs), [Supervisor](https://supervisord.org/introduction.html). Hướng dẫn deployment chi tiết nằm ở [Docker](../backend/docker.md) và [foundation operations](../backend/foundation-operations.md).

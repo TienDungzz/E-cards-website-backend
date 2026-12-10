@@ -2,7 +2,7 @@
 
 ## Quyết định
 
-Ngày 2026-12-03 chọn SendGrid là provider email đầu tiên, tích hợp qua gateway có thể thay adapter. Task 3.1 đã có register/verify và gateway/worker theo [trạng thái runtime](../backend/phase-3-authentication.md); JWT/MFA chưa triển khai, chưa gửi email thật.
+Ngày 2026-12-03 chọn SendGrid là provider email đầu tiên, tích hợp qua gateway có thể thay adapter. Task 3.1 đã có register/verify và gateway/worker theo [trạng thái runtime](../backend/phase-3-authentication.md); JWT/MFA, recovery/reauth và session security notifications đã có đến task 3.9; chưa gửi email thật.
 
 Gateway là lớp nội bộ backend, không phải dịch vụ proxy public hoặc endpoint cho phép client tự gửi email. Luồng nghiệp vụ không import SDK SendGrid hoặc biết payload/template ID riêng của provider.
 

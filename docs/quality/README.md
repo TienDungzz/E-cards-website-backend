@@ -15,7 +15,7 @@ Trước khi hoàn thành chỉnh sửa, bắt buộc chạy npm run check:confi
 | npm test | Build rồi chạy unit/core/auth tests trên dist/: HTTP inject/config, JWT/guards/crypto và fake DB, không dùng .env thật |
 | npm run typecheck | TypeScript strict cho toàn bộ src/, không sinh artifact |
 | npm run build | Xóa riêng dist/ cũ rồi compile; lỗi kiểu chặn sinh artifact |
-| npm run test:integration | PostgreSQL/Redis/auth/MFA/email/worker thật trong môi trường Docker test riêng |
+| npm run test:integration | PostgreSQL/Redis/worker thật, auth/MFA với verifier thật và email gateway giả trong Docker test riêng |
 | npm run audit:deps | Advisory scan qua npm registry, cần mạng; không thay security tests |
 | npm run lint | TypeScript/JavaScript ESM, format, tối đa 60 dòng/hàm; chặn SQL trong route/controller/service và import sai ranh giới giữa các lớp |
 | npm run check:quality | Chạy typecheck, lint, schema, runtime inventory và tests |
@@ -30,10 +30,10 @@ Quy ước format nằm tại [.editorconfig](../../.editorconfig), [.gitattribu
 
 Các checker nhận --root, --config, --json; quality hỗ trợ --gate và structure hỗ trợ --scope. Bộ điều phối thực thi quality command khi có --run; npm run check đã bao gồm cờ này. Exit code 0 là không có lỗi trong phần đã chạy, 1 là lỗi kiểm tra, 2 là lỗi CLI/cấu hình.
 
-CI Docker build target test chạy npm run check:config và npm run check, rồi chạy integration trong database riêng và smoke/outage API. Workflow tại [.github/workflows/check.yml](../../.github/workflows/check.yml); chưa xác nhận CI remote xanh. JavaScript chạy trực tiếp; Docker build cài dependency và đóng gói runtime. Kiểm tra service thật theo [Docker](../backend/docker.md); không chạy npm run test:integration trực tiếp với database người dùng vì entrypoint chỉ chấp nhận môi trường test cô lập.
+CI Docker build target test chạy npm run check:config và npm run check, rồi chạy integration trong database riêng và smoke/outage API. Workflow tại [.github/workflows/check.yml](../../.github/workflows/check.yml); chưa xác nhận CI remote xanh. Ứng dụng TypeScript được build thành dist/ trước runtime; tooling/test harness .mjs chạy trực tiếp, dev dùng tsx. Docker runtime không chứa compiler/source. Kiểm tra service thật theo [Docker](../backend/docker.md); không chạy npm run test:integration trực tiếp với database người dùng vì entrypoint chỉ chấp nhận môi trường test cô lập.
 
 ## Security gates chưa triển khai
 
-[Security controls](../product/security-controls.md) định nghĩa secret/dependency scan, auth/authorization/MFA integration, payment/DB concurrency, content security và backup/recovery trước phát hành. Auth/authorization/MFA và transaction/outbox đã có test; recovery/reauth, thanh toán, upload/content và diễn tập backup chưa hoàn tất. Chỉ thêm command vào quality.required khi có công cụ/test thật; không tạo lệnh giả hoặc coi lint là security test.
+[Security controls](../product/security-controls.md) định nghĩa secret/dependency scan, auth/authorization/MFA integration, payment/DB concurrency, content security và backup/recovery trước phát hành. Auth/authorization/MFA và transaction/outbox đã có test; bootstrap/recovery, reauth và owner session management đã có test đến task 3.9. Task 3.10 còn rà soát ma trận bảo mật; thanh toán, upload/content, scan tự động và diễn tập backup chưa hoàn tất. Chỉ thêm command vào quality.required khi có công cụ/test thật; không tạo lệnh giả hoặc coi lint là security test.
 
 Redis limiter, SQL migration và worker theo [hướng dẫn vận hành](../backend/foundation-operations.md). Email handler có integration fake provider; chưa gửi SendGrid thật, chưa có handler payment/Cloudinary/fulfillment. Ranh giới code tại [backend README](../backend/README.md), tiến độ tại [implementation plan](../product/implementation-plan.md).

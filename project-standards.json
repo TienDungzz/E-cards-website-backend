@@ -19,6 +19,7 @@
       "docs/backend/storage.md",
       "docs/conventions.md",
       "docs/backend/runtime-inventory.md",
+      "docs/backend/documentation-review.md",
       "docs/decisions/0001-backend-stack.md",
       "docs/getting-started.md",
       "docs/product/README.md",

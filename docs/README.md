@@ -11,6 +11,7 @@ Runtime có API catalog/auth/session/MFA, bootstrap/recovery qua hỗ trợ, [re
 | [Database](product/database.md) | Tự sinh từ [schema.json](product/schema.json) |
 | [API](product/api.md) | Danh sách endpoint chuẩn |
 | [Bản kê runtime](backend/runtime-inventory.md) | Tự sinh từ routes, SQL migration và npm scripts trên nhánh đang đọc |
+| [Rà soát docs 2026-12-10](backend/documentation-review.md) | Các sai lệch đã sửa và phạm vi bằng chứng |
 | [Sơ đồ ảnh](product/diagrams/README.md) | PNG và nguồn Mermaid được sinh đồng bộ |
 | [Backend](backend/README.md) | Phân chia trách nhiệm và tích hợp |
 | [TypeScript](backend/typescript-migration.md) | Dev/build, kiểm tra kiểu và tích hợp phase 3 |

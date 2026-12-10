@@ -49,7 +49,7 @@ Khi thêm/sửa route, migration hoặc npm script: cập nhật API chuẩn và
 
 ## Phân biệt trạng thái
 
-Đã triển khai: HTTP/config, PostgreSQL/Redis Docker đã kiểm chứng, migration/outbox/worker, register/verify-email, JWT/session, password reset, authorization, WebAuthn login và enrollment đầu tiên cho customer. Email thật chưa bật; bootstrap/recovery/reauth, card/media/billing/analytics còn theo [kế hoạch](product/implementation-plan.md). Không ghi check docs thành công là đã chứng minh an toàn thanh toán/JWT/database.
+Nhánh phase 3 có các luồng auth đến task 3.9, gồm WebAuthn enrollment/bootstrap/recovery, reauth/passkey/password change và owner session management/audit/notification. [Bản kê tự sinh](backend/runtime-inventory.md) phản ánh code checkout; [kế hoạch](product/implementation-plan.md) ghi tiến độ và giới hạn nghiệm thu. main vẫn giữ nền tảng khi phase chưa merge; SendGrid thật/UI/hardware/staging/production chưa nghiệm thu, card/media/billing/analytics còn theo thiết kế. Check docs không chứng minh an toàn thanh toán/JWT/database.
 
 ## Cấu trúc code
 

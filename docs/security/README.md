@@ -100,7 +100,7 @@ Mặc định nội bộ: chặn secret thật chưa xử lý, test kiểm soát
 
 Ngoại lệ nêu finding/version cụ thể, lý do, biện pháp thay thế, người duyệt và ngày hết hạn; review lại khi điều kiện thay đổi. Scanner không chứng minh dependency vô hại; tham khảo quy trình đánh giá và khắc phục của [OWASP Vulnerable Dependency Management](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html).
 
-Gắn lệnh thật vào `quality.required` và `quality.commands` theo [hướng dẫn checker](../quality/README.md). Checker chỉ xác nhận tài liệu/đường dẫn/cấu hình và kết quả command được gọi. Repo hiện có HTTP/config/DB adapter và foundation tests; các API sản phẩm và hạ tầng mới ở mức thiết kế, phải có kiểm thử riêng khi triển khai.
+Gắn lệnh thật vào `quality.required` và `quality.commands` theo [hướng dẫn checker](../quality/README.md). Checker chỉ xác nhận tài liệu/đường dẫn/cấu hình và kết quả command được gọi. Repo có foundation và auth/MFA/bootstrap/recovery/reauth/session management tests đến task 3.9 trên nhánh phase 3. Card/media/commerce/analytics và hạ tầng production còn theo thiết kế; từng phần cần nghiệm thu riêng, không suy từ check docs.
 
 ## 8. Phát hiện sự cố và phục hồi
 
@@ -125,4 +125,4 @@ Xem thêm [kiến trúc backend](../backend/README.md), [quy chuẩn chịu tả
 
 ## Áp dụng cho E-cards
 
-Yêu cầu cụ thể và điều kiện phát hành nằm tại [product/security-controls.md](../product/security-controls.md): MFA admin/staff, reauth request nhạy cảm, authorization A/B, thanh toán/quota, upload/Editor.js, tách quyền DB/secret, backup restore, audit và security gates. JWT/authorization/MFA login và customer enrollment đã có runtime/test; các phần còn lại theo [kế hoạch](../product/implementation-plan.md). Không đánh dấu toàn bộ đạt từ kết quả docs/schema/lint.
+Yêu cầu cụ thể và điều kiện phát hành nằm tại [product/security-controls.md](../product/security-controls.md): MFA admin/staff, reauth request nhạy cảm, authorization A/B, thanh toán/quota, upload/Editor.js, tách quyền DB/secret, backup restore, audit và security gates. JWT/authorization/MFA enrollment/bootstrap/recovery, reauth/passkey/password change và owner session management/audit/notification đã có runtime/test đến 3.9; task 3.10 và các module còn lại theo [kế hoạch](../product/implementation-plan.md). Không đánh dấu toàn bộ đạt từ kết quả docs/schema/lint.
