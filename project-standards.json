@@ -18,6 +18,7 @@
       "docs/backend/reliability.md",
       "docs/backend/storage.md",
       "docs/conventions.md",
+      "docs/backend/runtime-inventory.md",
       "docs/decisions/0001-backend-stack.md",
       "docs/getting-started.md",
       "docs/product/README.md",
@@ -493,11 +494,13 @@
       "typecheck",
       "lint",
       "schema",
+      "runtime",
       "test"
     ],
     "commands": {
       "lint": "npm run lint",
       "schema": "npm run check:schema",
+      "runtime": "npm run check:runtime",
       "test": "npm test",
       "typecheck": "npm run typecheck"
     }

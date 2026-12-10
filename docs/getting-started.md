@@ -22,6 +22,8 @@ Fastify server có GET /health trả 200 liveness. GET /ready thực hiện SELE
 
 ## Kiểm tra
 
+Routes, migration và npm scripts của nhánh đang đọc có trong [bản kê runtime](backend/runtime-inventory.md). Khi thay các nguồn này, chạy `npm run docs:runtime`; `npm run check:runtime` và gate runtime của `npm run check` phát hiện bản kê lệch code hoặc API chuẩn còn thiếu route.
+
 Chạy npm run check:config và npm run check để kiểm tra cấu hình, tài liệu, cấu trúc, TypeScript strict, lint, build và unit tests. npm run build compile toàn bộ src/ sang dist/ và dừng khi có lỗi kiểu. npm test và test:integration tự build, sau đó kiểm thử dist/. Chạy build trong CI/deploy trước API, worker và migration staging/production; local start:local và db:migrate tự build. Docker build tự compile; dev API/worker dùng tsx. Xem [TypeScript migration](backend/typescript-migration.md).
 
 Xem [API](backend/api.md), [kiến trúc](backend/README.md) và [lưu trữ](backend/storage.md).
