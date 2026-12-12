@@ -29,7 +29,7 @@ export async function startEnrollment(database: Database, identity: Identity, sn
     await client.query(`INSERT INTO public.mfa_challenges(id,user_id,session_id,purpose,challenge,capability_hash,
       auth_role,password_fingerprint,expected_origin,rp_id,credential_label)
       VALUES($1,$2,$3,'enroll',$4,$5,$6,$7,$8,$9,$10)`, [id, user.id, identity.sid, options.challenge,
-      hashToken(capability), user.role, hashToken(user.password_hash), origin, policy.rpId, input.label || 'Passkey']);
+      hashToken(capability), user.role, hashToken(user.password_hash), origin, policy.rpId, input.label?.trim() || 'Passkey']);
     return { challenge_id: id, enrollment_token: capability, public_key: options };
   });
 }

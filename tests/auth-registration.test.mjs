@@ -6,6 +6,7 @@ import { sealPayload, openPayload } from '../dist/utils/email-payload.js';
 import { createEmailGateway } from '../dist/gateways/email.js';
 import { loadConfig } from '../dist/config/index.js';
 import { buildApp } from '../dist/app.js';
+import { claimDelivery } from '../dist/repositories/email.js';
 
 test('password hashes use salted bounded scrypt and verify without plaintext persistence', async () => {
   const password = 'correct horse battery staple';
@@ -78,4 +79,33 @@ test('password reset refuses unavailable email and rejects client-controlled acc
   assert.equal((await request({ email: 'user@example.com', user_id: 'other-user' })).statusCode, 400);
   assert.equal((await app.inject({ method: 'POST', url: '/api/v1/auth/password-resets',
     payload: { token: 'A'.repeat(43), password: 'short' } })).statusCode, 400);
+});
+
+test('registration and email verification map database outages to 503 SERVICE_UNAVAILABLE', async t => {
+  const emailEnv = { APP_ENV: 'test', EMAIL_PROVIDER: 'sendgrid', EMAIL_FROM_ADDRESS: 'sender@example.com',
+    EMAIL_ACTION_BASE_URL: 'http://localhost:5173', SENDGRID_API_KEY: 'test-only', EMAIL_PAYLOAD_KEY: randomBytes(32).toString('base64') };
+  const failing = { query: async () => { throw new Error('db down'); }, transaction: async () => { throw new Error('db down'); }, close: async () => {} };
+  const app = buildApp({ config: loadConfig(emailEnv), logger: false, database: failing, rateStore: { consume: async () => ({ allowed: true }) } });
+  t.after(() => app.close());
+  const reg = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { email: 'user@example.com', password: 'correct horse battery staple' } });
+  assert.equal(reg.statusCode, 503);
+  assert.equal(reg.json().error.code, 'SERVICE_UNAVAILABLE');
+  const verify = await app.inject({ method: 'POST', url: '/api/v1/auth/verify-email', payload: { token: 'A'.repeat(43) } });
+  assert.equal(verify.statusCode, 503);
+  assert.equal(verify.json().error.code, 'SERVICE_UNAVAILABLE');
+});
+
+test('email claimDelivery reconciles outbox status when intent is already finalized', async () => {
+  for (const [intentStatus, expectedOutbox] of [['accepted', 'completed'], ['rejected', 'failed'], ['unknown', 'failed']]) {
+    const updates = [];
+    const database = { transaction: callback => callback({ query: async (sql, values) => {
+      if (sql.includes('FROM public.outbox_jobs')) return { rows: [{ id: 'job-1', type: 'email.send', aggregate_id: 'intent-1', status: 'pending', attempts: 1, available: true }] };
+      if (sql.includes('FROM public.email_delivery_intents')) return { rows: [{ id: 'intent-1', purpose: 'verify_email', status: intentStatus, expired: false, sending_leased: false, used_at: null, user_status: 'active' }] };
+      updates.push({ sql, values });
+      return { rows: [] };
+    } }) };
+    assert.equal(await claimDelivery(database, 'job-1'), undefined);
+    assert.equal(updates.length, 1);
+    assert.deepEqual(updates[0].values, ['job-1', expectedOutbox]);
+  }
 });

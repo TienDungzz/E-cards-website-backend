@@ -19,7 +19,7 @@ export async function setupOptions(database: Database, input: SetupOptionsInput,
     await client.query(`INSERT INTO public.mfa_challenges(id,user_id,purpose,setup_request_id,challenge,capability_hash,
       auth_role,password_fingerprint,expected_origin,rp_id,credential_label)
       VALUES($1,$2,'setup',$3,$4,$5,$6,$7,$8,$9,$10)`, [id, user.id, request.id, options.challenge,
-      hashToken(token), user.role, hashToken(user.password_hash), origin, policy.rpId, input.label || 'Passkey']);
+      hashToken(token), user.role, hashToken(user.password_hash), origin, policy.rpId, input.label?.trim() || 'Passkey']);
     return { challenge_id: id, enrollment_token: token, public_key: options };
   });
 }

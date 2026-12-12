@@ -26,7 +26,12 @@ export async function claimDelivery(database: Database, id: string): Promise<Cla
       return;
     }
     if (intent.status === 'sending') { await terminal(client, job, intent, 'unknown'); return; }
-    if (intent.status !== 'pending') return;
+    if (intent.status !== 'pending') {
+      // Intent already finalized: reconcile the outbox status so the dispatcher does not re-enqueue it forever.
+      await client.query(`UPDATE public.outbox_jobs SET status=$2,locked_until=NULL,updated_at=clock_timestamp()
+        WHERE id=$1`, [job.id, intent.status === 'accepted' ? 'completed' : 'failed']);
+      return;
+    }
     if (job.attempts >= 5) { await terminal(client, job, intent, 'rejected'); return; }
     const attemptId = randomUUID();
     await client.query(`UPDATE public.email_delivery_intents SET status='sending',attempt_id=$2,

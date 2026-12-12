@@ -32,7 +32,7 @@ node --env-file=.env.operations scripts/mfa-setup.mjs --input .docker-local/boot
 
 CLI giữ advisory lock để hai bootstrap đồng thời không tạo hai admin. Chỉ chạy khi chưa tồn tại bất kỳ admin nào. Trong một transaction: đổi target sang admin/bootstrap_pending, bật yêu cầu MFA, thu hồi phiên/proof cũ, tạo capability và audit. Chưa có quyền business trước WebAuthn. Output được tạo bằng wx, mode 0600 trên Linux, không ghi đè file cũ và không in token. Trên Windows phải giới hạn NTFS ACL cho người vận hành. Không truyền token trong command line hoặc commit output.
 
-Output được ghi/fsync trước commit; ghi output lỗi làm rollback. Nếu commit/kết nối trả lỗi, file có thể tồn tại nhưng chưa dùng được: kiểm tra trạng thái qua endpoint giới hạn và hồ sơ vận hành, không tự ghi đè hoặc lặp bootstrap mù. Trường hợp admin cuối mất MFA dùng purpose=recovery/reason=lost_device với một hồ sơ xác minh mới; CLI từ chối nếu còn admin khác active có credential phù hợp RP, khi đó dùng hỗ trợ trong admin. Không tự tạo phiên hoặc hạ yêu cầu MFA.
+Output được ghi/fsync trước commit; ghi output lỗi làm rollback. Nếu lần chạy lỗi trước khi ghi nội dung (DB lỗi, account hoặc trạng thái bị từ chối), CLI xóa file rỗng do chính nó vừa tạo để có thể chạy lại; file đã tồn tại từ trước vẫn không bị chạm tới. Nếu commit/kết nối trả lỗi sau khi đã ghi, file có thể tồn tại nhưng chưa dùng được: kiểm tra trạng thái qua endpoint giới hạn và hồ sơ vận hành, không tự ghi đè hoặc lặp bootstrap mù. Trường hợp admin cuối mất MFA dùng purpose=recovery/reason=lost_device với một hồ sơ xác minh mới; CLI từ chối nếu còn admin khác active có credential phù hợp RP, khi đó dùng hỗ trợ trong admin. Không tự tạo phiên hoặc hạ yêu cầu MFA.
 
 ## Reset từ hỗ trợ
 

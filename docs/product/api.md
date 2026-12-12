@@ -44,14 +44,14 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 
 | Method | Path | Quyền | HTTP | Mục đích |
 | --- | --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; customer do server gán; response chung verification_pending, không trả token/user ID, kể cả email trùng; 503 nếu email chưa cấu hình |
+| POST | `/api/v1/auth/register` | Public + rate limit | 201 | email/password/display_name; customer do server gán; response chung verification_pending, không trả token/user ID, kể cả email trùng; 503 nếu email chưa cấu hình hoặc database lỗi |
 | POST | `/api/v1/auth/login` | CSRF policy + rate limit | 200/202 | Customer không MFA nhận token; account cần MFA đã enroll nhận challenge 202, không cookie/JWT; chưa cấu hình/enroll trả 403 |
 | POST | `/api/v1/auth/refresh` | Refresh cookie + CSRF | 200 | Rotate refresh, access JWT mới |
 | POST | `/api/v1/auth/logout` | Refresh cookie + CSRF | 204 | Idempotent, thu hồi sid, không cần access còn hạn |
 | POST | `/api/v1/auth/logout-all` | JWT | 204 | Thu hồi mọi session user |
 | GET | `/api/v1/auth/me` | JWT | 200 | Profile/role/status hiện tại |
 | POST | `/api/v1/auth/verification-requests` | JWT + rate limit | 202 | Yêu cầu email, chỉ bật khi có provider |
-| POST | `/api/v1/auth/verify-email` | Token một lần | 204 | Token có hạn, dùng một lần |
+| POST | `/api/v1/auth/verify-email` | Token một lần | 204 | Token có hạn, dùng một lần; 503 nếu database lỗi |
 | POST | `/api/v1/auth/password-reset-requests` | Public + rate limit | 202 | Response chung không dò email |
 | POST | `/api/v1/auth/password-resets` | Token một lần | 204 | Đổi password, thu hồi mọi session |
 
