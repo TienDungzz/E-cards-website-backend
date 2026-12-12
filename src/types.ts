@@ -57,8 +57,25 @@ export interface AppOptions {
 
 export type CatalogKind = 'occasions' | 'styles';
 export interface CatalogRow extends SqlRow { id: number; code: string; label_vi: string; label_en: string }
-export interface CatalogRepository { list(kind: CatalogKind): Promise<CatalogRow[]> }
-export interface CatalogService { list(kind: CatalogKind): Promise<CatalogRow[]> }
+export interface TemplateMetadata extends SqlRow {
+  id: string;
+  code: string;
+  name: string;
+  occasion_id: number | null;
+  style_id: number | null;
+}
+export interface TemplateRow extends TemplateMetadata { created_at: Date }
+export interface TemplateCursor { createdAt: string; id: string }
+export interface CatalogRepository {
+  list(kind: CatalogKind): Promise<CatalogRow[]>;
+  listTemplates(limit: number, cursor?: TemplateCursor): Promise<TemplateRow[]>;
+  findTemplate(id: string): Promise<TemplateMetadata | undefined>;
+}
+export interface CatalogService {
+  list(kind: CatalogKind): Promise<CatalogRow[]>;
+  listTemplates(limit: number, cursor?: string): Promise<{ data: TemplateMetadata[]; meta: { next_cursor: string | null } }>;
+  findTemplate(id: string): Promise<TemplateMetadata | undefined>;
+}
 
 export interface Migration { name: string; sql: string; checksum: string }
 export type OutboxPayload = Record<string, unknown>;
