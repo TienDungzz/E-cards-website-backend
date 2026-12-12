@@ -1,6 +1,6 @@
 # Giai đoạn 3 Đăng nhập, phân quyền và bảo vệ tài khoản
 
-Nhánh `phase/03-authentication-and-security`, bắt đầu sau giai đoạn 2 ngày 2026-12-03. Trạng thái rà soát ngày 2026-12-10: cả 10 task đã hoàn thành trong phạm vi backend dev. Chức năng phase 3 chưa merge vào main. [Kế hoạch](../product/implementation-plan.md) giữ checkbox/tiến độ; [bản kê code](runtime-inventory.md) giữ danh sách routes/migration/scripts thực tế.
+Nhánh `phase/03-authentication-and-security`, bắt đầu sau giai đoạn 2 ngày 2026-12-03. Trạng thái rà soát ngày 2026-12-10: cả 10 task đã hoàn thành trong phạm vi backend dev. Phase 3 đã merge vào main ngày 2026-12-12. [Kế hoạch](../product/implementation-plan.md) giữ checkbox/tiến độ; [bản kê code](runtime-inventory.md) giữ danh sách routes/migration/scripts thực tế.
 
 ## Tổng quan hiện tại
 

@@ -229,6 +229,8 @@ Dùng một dòng cho mỗi task đang thực hiện; chưa có người phụ t
 
 - [Bản kê code tự sinh](../backend/runtime-inventory.md) và [rà soát tài liệu 2026-12-10](../backend/documentation-review.md): đối chiếu routes/SQL/scripts, sửa mô tả cũ và giữ rõ phạm vi nghiệm thu; lần chỉnh docs không tự đóng task 3.10.
 
+- [CHANGELOG](../../CHANGELOG.md): nhật ký thay đổi theo ngày (mới nhất ở trên). Ngày 2026-12-12 rà soát lỗi tiềm ẩn: parse env số nguyên chặt, dừng API/worker an toàn khi nhận tín hiệu lặp, register/verify-email trả 503 khi DB lỗi, đồng bộ outbox email đã có kết quả cuối, trim label passkey nhất quán và CLI MFA không để lại file output rỗng. Không đổi API contract, migration hay tiến độ task.
+
 - [Đầu vào giai đoạn 1](phase-1-inputs.md): provider đã chọn, giá trị giá quản lý trong admin và domain public chốt sau; dev chạy local.
 
 - [Cấu trúc backend](../backend/README.md) và [ADR 0005](../decisions/0005-layered-backend-structure.md): tách routes/controllers/validation/services/repositories/gateways/middlewares theo yêu cầu chủ dự án, giữ nguyên tiến độ task và contract API. Trước khi hoàn thành chỉnh sửa phải chạy check theo [conventions](../conventions.md).

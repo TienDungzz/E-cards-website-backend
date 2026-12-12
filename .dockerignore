@@ -8,6 +8,7 @@
 !eslint.config.mjs
 !project-standards.json
 !README.md
+!CHANGELOG.md
 !AGENTS.md
 !.editorconfig
 !.gitattributes

@@ -38,6 +38,7 @@ npm run dev
 
 - [Tổng quan tài liệu](docs/README.md) và [hướng dẫn chạy](docs/getting-started.md).
 - [Kế hoạch triển khai](docs/product/implementation-plan.md): theo dõi giai đoạn và task.
+- [CHANGELOG](CHANGELOG.md): nhật ký thay đổi theo ngày, mục mới nhất ở trên cùng.
 - [Sản phẩm](docs/product/README.md), [database](docs/product/database.md), [API](docs/product/api.md) và [ảnh sơ đồ](docs/product/diagrams/README.md).
 - [Quy ước thống nhất](docs/conventions.md) và [yêu cầu bảo mật](docs/product/security-controls.md).
 
