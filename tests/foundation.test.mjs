@@ -5,7 +5,7 @@ import { loadConfig } from '../dist/config/index.js';
 import { createDatabase, databaseOptions } from '../dist/infrastructure/database.js';
 
 test('configuration rejects unsafe values without echoing secrets', () => {
-  for (const env of [{ PORT: '-1' }, { PORT: '1.5' }, { APP_ENV: 'invalid' }, { APP_ENV: 'production' }]) {
+  for (const env of [{ PORT: '-1' }, { PORT: '1.5' }, { PORT: '1e3' }, { PORT: '0x10' }, { PORT: ' 3000' }, { PORT: '3000.0' }, { APP_ENV: 'invalid' }, { APP_ENV: 'production' }]) {
     assert.throws(() => loadConfig(env));
   }
   assert.throws(() => loadConfig({ DATABASE_URL: 'secret-value' }), error => !error.message.includes('secret-value'));

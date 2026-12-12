@@ -5,8 +5,10 @@ import { sessionSettings } from './auth.js';
 import { reauthSecret } from './reauth.js';
 
 function integer(value: string | undefined, fallback: number, name: string, max = 65535) {
-  const result = value === undefined || value === '' ? fallback : Number(value);
-  if (!/^\d+$/.test(String(result)) || !Number.isSafeInteger(result) || result < 1 || result > max) {
+  // Validate the raw text so values such as "1e3", "0x10" or " 5" are not silently coerced.
+  const raw = value === undefined || value === '' ? String(fallback) : value;
+  const result = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(result) || result < 1 || result > max) {
     throw new Error(`${name} must be a positive integer no greater than ${max}.`);
   }
   return result;

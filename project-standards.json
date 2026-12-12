@@ -12,6 +12,7 @@
   "documentation": {
     "required": [
       "README.md",
+      "CHANGELOG.md",
       "docs/README.md",
       "docs/backend/README.md",
       "docs/backend/api.md",
@@ -83,6 +84,7 @@
     ],
     "scan": [
       "README.md",
+      "CHANGELOG.md",
       "docs",
       "AGENTS.md"
     ]
