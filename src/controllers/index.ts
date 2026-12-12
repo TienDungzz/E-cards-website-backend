@@ -12,6 +12,8 @@ import { beginEnrollment } from '../services/auth/mfa/enrollment-options.js';
 import { finishEnrollment } from '../services/auth/mfa/enrollment-verification.js';
 import { catalogService } from '../services/catalog.js';
 import { catalogRepository } from '../repositories/catalog.js';
+import { plansService } from '../services/plans.js';
+import { plansRepository } from '../repositories/plans.js';
 import { registrationController } from './auth/registration.js';
 import { sessionController } from './auth/sessions.js';
 import { refreshController } from './auth/refresh.js';
@@ -19,6 +21,7 @@ import { passwordResetController } from './auth/password-reset.js';
 import { mfaController } from './auth/mfa.js';
 import { enrollmentController } from './auth/enrollment.js';
 import { catalogController } from './catalog.js';
+import { plansController } from './plans.js';
 import { healthController } from './health.js';
 import { setupService } from '../services/auth/mfa/setup.js';
 import { supportService } from '../services/auth/mfa/support.js';
@@ -53,6 +56,7 @@ export function createControllers(database: Database | undefined, redis: RedisPo
       finish: (identity, input, origin) => finish(settings, identity, input, origin)
     }, settings),
     catalog: catalogController(catalogService(catalogRepository(database))),
+    plans: plansController(plansService(plansRepository(database))),
     health: healthController(database, redis)
   };
 }

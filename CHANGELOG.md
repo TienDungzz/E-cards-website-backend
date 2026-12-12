@@ -4,6 +4,15 @@ Nhật ký thay đổi của backend E-cards, ghi theo ngày. **Ngày mới nh�
 
 ## 2026-12-12
 
+### Phase 4 · Task 4.2 Phiên bản gói, feature và danh mục mẫu được cấp
+
+Nhánh: `phase/04-catalog-and-entitlements`. Triển khai dữ liệu và API công khai cho phiên bản gói bất biến, danh mục feature và tập mẫu được cấp theo [kế hoạch](docs/product/implementation-plan.md) và [cấu hình sản phẩm](docs/product/admin-product-configuration.md).
+
+- **Migration `014_plan_versions.sql`**: tạo bảng `plans`, `plan_versions`, `features` (đăng ký sẵn feature backend `max_distinct_templates`), `plan_features` và `plan_templates`; không seed gói/giá giả. Thêm trigger khóa bất biến sau publish, kiểm tra nhất quán `value_type`/`enabled`/`limit_value`, chặn gắn hoặc phát hành mẫu chưa release (`is_active=false`) và bắt buộc `max_distinct_templates` nguyên dương không vượt tập mẫu cho gói Plus.
+- **Module phân lớp `plans`**: thêm `src/types/plans.ts`, `src/repositories/plans.ts`, `src/services/plans.ts`, `src/validation/plans.ts`, `src/controllers/plans.ts` và `src/routes/plans.ts`; mở `GET /api/v1/plans` (trả gói active với phiên bản published mới nhất, feature và metadata mẫu active) cùng phương thức đọc snapshot phiên bản đã publish cho entitlement service ở task 4.3.
+- **Kiểm thử & tài liệu**: bổ sung unit test (`tests/plans.test.mjs`), integration PostgreSQL (`tests/integration/plan-versions.test.mjs`), cập nhật `project-standards.json`, `docs/backend/runtime-inventory.md`, [product API](docs/product/api.md), [backend API](docs/backend/api.md), [backend README](docs/backend/README.md) và [kế hoạch triển khai](docs/product/implementation-plan.md).
+- **Kiểm tra**: `npm run check:config` đạt (0 lỗi); `npm run check` đạt (51/51 unit tests); Docker integration suite (`ecards-task42-verify`) đạt 96/96 integration test/subtest trên stack cô lập.
+
 ### Phase 2 · Tách Email Gateway & thêm Resend
 
 Nhánh: `phase/02-backend-foundation` (đã merge `main` trước khi thực hiện, sau đó tích hợp vào `main` và `phase/04-catalog-and-entitlements`). Tách rõ cấu trúc lớp gateway email và bổ sung adapter Resend dùng chung contract `EmailGateway`. Không thay đổi API HTTP hay SQL migration.

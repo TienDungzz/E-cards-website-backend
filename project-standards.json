@@ -230,6 +230,18 @@
           "required": true
         },
         {
+          "name": "plans-module",
+          "paths": [
+            "routes/plans.ts",
+            "controllers/plans.ts",
+            "validation/plans.ts",
+            "services/plans.ts",
+            "repositories/plans.ts",
+            "types/plans.ts"
+          ],
+          "required": true
+        },
+        {
           "name": "registration-and-email",
           "paths": [
             "routes/auth/registration.ts",

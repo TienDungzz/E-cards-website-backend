@@ -6,7 +6,7 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 
 ## Routes khai báo trực tiếp
 
-32 route từ src/routes/. Không liệt kê HEAD tự sinh, CORS OPTIONS ở middleware hoặc route chỉ có trong test. Bộ đọc AST hỗ trợ TypeScript generic; route động cần bổ sung hỗ trợ, không tự bỏ qua.
+33 route từ src/routes/. Không liệt kê HEAD tự sinh, CORS OPTIONS ở middleware hoặc route chỉ có trong test. Bộ đọc AST hỗ trợ TypeScript generic; route động cần bổ sung hỗ trợ, không tự bỏ qua.
 
 | Method | Path | Nguồn |
 | --- | --- | --- |
@@ -40,12 +40,13 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 | GET | `/api/v1/me/sessions` | [src/routes/auth/session-management.ts](../../src/routes/auth/session-management.ts#L8) |
 | DELETE | `/api/v1/me/sessions/:id` | [src/routes/auth/session-management.ts](../../src/routes/auth/session-management.ts#L9) |
 | GET | `/api/v1/occasions` | [src/routes/catalog.ts](../../src/routes/catalog.ts#L7) |
+| GET | `/api/v1/plans` | [src/routes/plans.ts](../../src/routes/plans.ts#L6) |
 | GET | `/health` | [src/routes/health.ts](../../src/routes/health.ts#L4) |
 | GET | `/ready` | [src/routes/health.ts](../../src/routes/health.ts#L5) |
 
 ## SQL migration có trong checkout
 
-13 file; 16 bảng khai báo CREATE TABLE. Không đếm ledger schema_migrations do runner tạo. Danh sách không xác nhận database nào đã áp dụng migration; đọc SQL là nguồn chính cho cột/FK/index/trigger runtime. [Schema sản phẩm](../product/database.md) còn chứa phần thiết kế chưa triển khai.
+14 file; 21 bảng khai báo CREATE TABLE. Không đếm ledger schema_migrations do runner tạo. Danh sách không xác nhận database nào đã áp dụng migration; đọc SQL là nguồn chính cho cột/FK/index/trigger runtime. [Schema sản phẩm](../product/database.md) còn chứa phần thiết kế chưa triển khai.
 
 | Migration | Bảng khai báo CREATE TABLE |
 | --- | --- |
@@ -62,6 +63,7 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 | [011_account_security_notifications.sql](../../migrations/011_account_security_notifications.sql) | — (ALTER/function/trigger) |
 | [012_session_management.sql](../../migrations/012_session_management.sql) | — (ALTER/function/trigger) |
 | [013_card_templates.sql](../../migrations/013_card_templates.sql) | `card_templates` |
+| [014_plan_versions.sql](../../migrations/014_plan_versions.sql) | `plans`, `plan_versions`, `features`, `plan_features`, `plan_templates` |
 
 ## Npm scripts
 

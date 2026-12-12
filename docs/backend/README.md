@@ -19,21 +19,26 @@ src/
 │   ├── index.ts                # Đăng ký routes toàn ứng dụng
 │   ├── health.ts
 │   ├── catalog.ts
+│   ├── plans.ts
 │   └── auth/                    # Registration, sessions, refresh, reset, MFA
 ├── controllers/                 # Nhận request, gọi service, trả response
 │   ├── index.ts                # Tạo dependency và ghép controller
 │   ├── health.ts
 │   ├── catalog.ts
+│   ├── plans.ts
 │   └── auth/
 ├── validation/                  # JSON Schema request
 │   ├── catalog.ts
+│   ├── plans.ts
 │   └── auth/
 ├── services/                    # Nghiệp vụ và điều phối use case
 │   ├── catalog.ts
+│   ├── plans.ts
 │   ├── email.ts
 │   └── auth/                    # Có mfa/ cho proof/options/verification
 ├── repositories/                # SQL, transaction, lock và persistence
 │   ├── catalog.ts
+│   ├── plans.ts
 │   ├── email.ts
 │   └── auth/
 ├── gateways/
