@@ -2,7 +2,27 @@
 
 Nhật ký thay đổi của backend E-cards, ghi theo ngày. **Ngày mới nhất luôn ở trên cùng.** Mỗi mục ghi nhánh, phạm vi thay đổi, file chính và kết quả kiểm tra; không ghi secret hoặc dữ liệu khách hàng. Tiến độ task vẫn theo [kế hoạch triển khai](docs/product/implementation-plan.md).
 
-## 2026-12-12
+## 2026-12-12 (Tách Email Gateway & thêm Resend)
+
+Nhánh: `phase/02-backend-foundation` (đã merge `main` trước khi thực hiện). Tách rõ cấu trúc lớp gateway email và bổ sung adapter Resend dùng chung contract `EmailGateway`. Không thay đổi API HTTP hay SQL migration.
+
+### Thay đổi kiến trúc & tính năng
+
+- **Phân tách lớp gateway email**:
+  - `src/gateways/email.ts`: giữ vai trò factory `createEmailGateway` chọn adapter theo allowlist `EMAIL_PROVIDER`, fail-closed khi provider không hợp lệ.
+  - `src/gateways/email/http.ts`: gom helper HTTP chung (`postJson` timeout 5 giây, `redirect: 'error'`, `parseRetryAfter` sửa lỗi thiếu header bị rơi về 5 giây thay vì 30 giây, và `readBoundedJson` giới hạn 4 KB).
+  - `src/gateways/email/sendgrid.ts`: tách riêng adapter SendGrid Mail Send v3 (`createSendGridAdapter`).
+  - `src/gateways/email/resend.ts`: bổ sung adapter Resend REST API (`POST https://api.resend.com/emails`, `Idempotency-Key` theo `message.id`, map `200`/`201` → `accepted`, `429` → `retry`, `409`/5xx/lỗi mạng → `unknown`, 4xx khác → `rejected`, không lộ response body).
+- **Cấu hình & kiểu dữ liệu**: cập nhật `src/types/email.ts`, `src/config/email.ts` và `.env.example` để hỗ trợ `EMAIL_PROVIDER=resend` với `RESEND_API_KEY` / `RESEND_API_KEY_FILE` tách biệt hoàn toàn với `SENDGRID_API_KEY`.
+- **Chuẩn cấu trúc & kiểm thử**: cập nhật `project-standards.json` (`gateway-layer`), bổ sung unit test contract cho Resend, SendGrid và cấu hình provider trong `tests/auth-registration.test.mjs`, cập nhật [backend README](docs/backend/README.md), [email gateway](docs/product/email-gateway.md), [phase 3 auth](docs/backend/phase-3-authentication.md) và [payment providers](docs/product/payment-providers.md).
+
+### Kiểm tra
+
+- `npm run check:config`: đạt (0 lỗi).
+- `npm run check`: đạt (0 lỗi — docs, structure, typecheck, lint, schema, runtime, build và 49 unit tests).
+- Docker integration suite (`ecards-email-gateway-verify`): target `test` build đạt (49/49 unit tests) và 94/94 integration test/subtest đạt; đã dọn container/volume cô lập sau khi chạy.
+
+## 2026-12-12 (Rà soát lỗi tiềm ẩn)
 
 Nhánh: `phase/03-authentication-and-security`. Rà soát toàn bộ mã `src/` và script runtime để tìm lỗi tiềm ẩn. Không đổi API contract, migration SQL, rate limit hay policy bảo mật đã ghi trong tài liệu.
 

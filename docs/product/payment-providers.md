@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Thanh toán | MoMo test và PayPal | Đã chọn; chưa tích hợp |
 | PayPal ban đầu | Sandbox để phát triển/kiểm thử | Không mặc định bật live |
-| Email | SendGrid qua [EmailGateway](email-gateway.md) | Adapter/worker register/verify đã có; sender/credential chưa cấu hình, email mặc định disabled |
+| Email | SendGrid và Resend qua [EmailGateway](email-gateway.md) | Factory + adapter SendGrid/Resend và worker đã có; sender/credential chưa cấu hình, email mặc định disabled |
 | Redis | Tự quản lý trong Docker | Local có TLS, AOF/noeviction và BullMQ; production cần auth/ACL |
 
 Task 1.4 đã chốt MoMo test, PayPal, SendGrid qua gateway và Redis Docker. Chưa đăng ký merchant, tạo credential, mở tunnel hoặc thực hiện giao dịch/gửi email. MoMo production và PayPal live cần cấu hình riêng và nghiệm thu trước bật.

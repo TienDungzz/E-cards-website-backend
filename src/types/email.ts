@@ -7,8 +7,9 @@ export interface SecurityNotice {
 }
 export type PrepareSecurityNotice = (user: UserRow, purpose: SecurityNotice['purpose']) => SecurityNotice | undefined;
 
+export type EmailProvider = 'sendgrid' | 'resend';
 export type EmailSettings = { enabled: false } | {
-  enabled: true; provider: 'sendgrid'; apiKey: string; payloadKey: string; from: string; actionOrigin: string;
+  enabled: true; provider: EmailProvider; apiKey: string; payloadKey: string; from: string; actionOrigin: string;
 };
 export type EnabledEmail = Extract<EmailSettings, { enabled: true }>;
 export interface EmailMessage { id: string; to: string; subject: string; text: string }
