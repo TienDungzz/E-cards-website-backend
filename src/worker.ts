@@ -10,6 +10,7 @@ let consumer: ReturnType<typeof createWorker> | undefined;
 let stopped = false;
 let pending: Promise<void> | undefined;
 let timer: NodeJS.Timeout | undefined;
+let closing: Promise<void> | undefined;
 try {
   const config = loadConfig();
   if (!config.redisUrl || !config.databaseUrl) throw new Error('Worker dependencies are required.');
@@ -32,11 +33,17 @@ try {
     if (!stopped) timer = setTimeout(() => { pending = tick(); }, 1000);
   };
   pending = tick();
-  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, shutdown);
+  // Keep handlers registered: a repeated signal must not trigger Node's default immediate exit.
+  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { void requestShutdown(); });
 } catch {
   process.stderr.write('Worker startup failed; verify dependencies and migrations.\n');
   process.exitCode = 1;
-  await shutdown();
+  await requestShutdown();
+}
+
+function requestShutdown() {
+  closing ??= shutdown();
+  return closing;
 }
 
 async function shutdown() {
