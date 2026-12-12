@@ -2,13 +2,13 @@
 
 ## Quyết định
 
-Ngày 2026-12-03 chọn SendGrid là provider email đầu tiên, tích hợp qua gateway có thể thay adapter. Task 3.1 đã có register/verify và gateway/worker theo [trạng thái runtime](../backend/phase-3-authentication.md); JWT/MFA, recovery/reauth và session security notifications đã có đến task 3.9; chưa gửi email thật.
+Ngày 2026-12-03 chọn SendGrid là provider email đầu tiên, tích hợp qua gateway có thể thay adapter; ngày 2026-12-12 tách rõ lớp gateway/adapter (`src/gateways/email.ts` + `src/gateways/email/{http,sendgrid,resend}.ts`) và bổ sung adapter Resend dùng chung contract. Task 3.1 đã có register/verify và gateway/worker theo [trạng thái runtime](../backend/phase-3-authentication.md); JWT/MFA, recovery/reauth và session security notifications đã có đến task 3.9; chưa gửi email thật.
 
-Gateway là lớp nội bộ backend, không phải dịch vụ proxy public hoặc endpoint cho phép client tự gửi email. Luồng nghiệp vụ không import SDK SendGrid hoặc biết payload/template ID riêng của provider.
+Gateway là lớp nội bộ backend, không phải dịch vụ proxy public hoặc endpoint cho phép client tự gửi email. Luồng nghiệp vụ không import SDK SendGrid/Resend hoặc biết payload/template ID riêng của provider.
 
 ## Ranh giới
 
-`Auth/notification service → PostgreSQL email intent + outbox → worker → EmailGateway → SendGridAdapter → SendGrid API`.
+`Auth/notification service → PostgreSQL email intent + outbox → worker → EmailGateway (src/gateways/email.ts) → SendGridAdapter | ResendAdapter → Provider REST API`.
 
 - Nghiệp vụ chọn purpose, người nhận đã được kiểm tra, template key/version nội bộ và dữ liệu được allowlist. Không nhận tùy ý from, subject, HTML, callback URL hoặc provider URL từ frontend.
 - Gateway nhận message ID nội bộ ổn định, recipient, nội dung đã render và metadata tối thiểu; trả kết quả chuẩn hóa `accepted`, `rejected` hoặc `unknown` cùng provider message ID nếu có. Không trả nguyên response/lỗi SDK lên API công khai.
@@ -24,6 +24,14 @@ Runtime hỗ trợ `EMAIL_PROVIDER=sendgrid`, `EMAIL_FROM_ADDRESS`, `EMAIL_ACTIO
 
 HTTP 202 từ SendGrid chỉ là provider nhận yêu cầu, không chứng minh thư đã tới inbox. Không dùng kết quả gửi để đặt email_verified_at; chỉ token/challenge được xác minh mới đổi trạng thái tài khoản. Delivery/bounce/suppression cần trạng thái riêng khi triển khai; nếu nhận event webhook phải xác minh chữ ký và chống xử lý trùng.
 
+## Resend adapter
+
+Adapter gọi `POST https://api.resend.com/emails` theo [tài liệu Resend](https://resend.com/docs/api-reference/emails/send-email) với timeout 5 giây, chặn redirect (`redirect: 'error'`) và gửi header `Idempotency-Key` bằng `message.id` nội bộ (tối đa 256 ký tự) để tránh gửi trùng khi retry an toàn.
+
+Runtime hỗ trợ `EMAIL_PROVIDER=resend`, `EMAIL_FROM_ADDRESS`, `EMAIL_ACTION_BASE_URL`, `RESEND_API_KEY` hoặc `RESEND_API_KEY_FILE`, `EMAIL_PAYLOAD_KEY` hoặc `EMAIL_PAYLOAD_KEY_FILE`. Key giữa SendGrid và Resend tách biệt, không tự fallback chéo provider.
+
+HTTP 200/201 từ Resend đọc JSON có giới hạn kích thước (tối đa 4 KB) để lấy `id` làm `providerMessageId` và map sang `accepted` (không đồng nghĩa `delivered`). HTTP 429 map sang `retry` kèm `Retry-After` giới hạn 5–300 giây (mặc định 30 giây khi thiếu header); HTTP 409 map sang `unknown`; các lỗi 4xx khác map sang `rejected`; 5xx/lỗi mạng/timeout map sang `unknown` và không làm lộ nội dung phản hồi provider.
+
 ## Outbox, retry và secret
 
 - Transaction nghiệp vụ ghi email intent cùng outbox; worker chỉ xử lý intent đã commit. Payload BullMQ/outbox chỉ chứa ID cần thiết, không chứa token thô, email body hoặc API key.
@@ -35,6 +43,6 @@ HTTP 202 từ SendGrid chỉ là provider nhận yêu cầu, không chứng minh
 
 ## Điều kiện nghiệm thu
 
-Kiểm thử cùng contract bằng fake và SendGrid adapter: payload mapping, sender không cho client sửa, accepted khác delivered, timeout/unknown, 429, lỗi xác thực, retry giới hạn và job trùng. Kiểm tra recipient thuộc intent, token hết hạn/đã dùng không phát hành quyền lại, không lộ secret trong log/queue. Kiểm thử provider thật chỉ khi có sender/credential và địa chỉ nhận test được chỉ định.
+Kiểm thử cùng contract bằng fake, SendGrid adapter và Resend adapter: payload mapping, sender không cho client sửa, accepted khác delivered, idempotency, timeout/unknown, 429, lỗi xác thực, retry giới hạn và job trùng. Kiểm tra recipient thuộc intent, token hết hạn/đã dùng không phát hành quyền lại, không lộ secret trong log/queue. Kiểm thử provider thật chỉ khi có sender/credential và địa chỉ nhận test được chỉ định.
 
-Provider đã chọn không đồng nghĩa tài khoản SendGrid/sender/domain đã cấu hình; chưa tự gửi email ra ngoài. Xem [auth](authentication.md), [provider](payment-providers.md) và [kế hoạch](implementation-plan.md).
+Provider đã chọn không đồng nghĩa tài khoản SendGrid/Resend, sender hoặc domain đã cấu hình; chưa tự gửi email ra ngoài. Xem [auth](authentication.md), [provider](payment-providers.md) và [kế hoạch](implementation-plan.md).

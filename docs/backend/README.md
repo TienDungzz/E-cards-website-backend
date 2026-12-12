@@ -37,7 +37,8 @@ src/
 │   ├── email.ts
 │   └── auth/
 ├── gateways/
-│   └── email.ts                # Contract gửi email, adapter SendGrid
+│   ├── email.ts                # Factory chọn adapter EmailGateway theo cấu hình
+│   └── email/                  # HTTP helper chung và adapter SendGrid/Resend
 ├── middlewares/                 # Auth, authorization, CSRF/CORS, rate limit,
 │                                # error handler và security headers
 ├── config/                      # Tổng hợp/validate env, email, JWT, WebAuthn

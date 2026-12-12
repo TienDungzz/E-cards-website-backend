@@ -46,23 +46,24 @@ Dùng scrypt built-in Node với N=131072, r=8, p=1, salt ngẫu nhiên 16 byte,
 
 Payload email dùng AES-256-GCM, nonce mới mỗi intent, AAD gắn intent/user/purpose; token thô không vào Redis/outbox/log. Worker đọc payload mã hóa ngắn hạn từ PostgreSQL, xóa ciphertext khi terminal hoặc hết hạn; expired payload cleanup chạy mỗi tick kể cả provider đang disabled. Thay key phải drain/expire payload cũ trước; hiện chưa có keyring nhiều version, đổi key sớm làm intent cũ không giải mã được và fail closed.
 
-Gateway SendGrid dùng fetch với timeout 5 giây và chặn redirect; response 202 là accepted, chưa phải delivered. 429 retry có durable backoff 5–300 giây, tối đa 5 lần; kết quả không rõ ghi unknown, không gửi lại hoặc failover tự động. Khi process chết sau khi đánh dấu sending, hết lease sẽ chuyển unknown thay vì gửi lại. Cần bổ sung luồng resend có kiểm soát ở phần auth tiếp theo; chưa có thao tác replay unknown công khai.
+Gateway email tách riêng factory (`src/gateways/email.ts`) và các adapter theo provider (`src/gateways/email/sendgrid.ts`, `src/gateways/email/resend.ts`, helper `http.ts`). Các adapter dùng fetch với timeout 5 giây và chặn redirect; SendGrid 202 và Resend 200/201 là accepted, chưa phải delivered. Resend gửi thêm `Idempotency-Key` theo message ID nội bộ. 429 retry có durable backoff 5–300 giây (mặc định 30 giây khi thiếu Retry-After), tối đa 5 lần; kết quả không rõ ghi unknown, không gửi lại hoặc failover tự động. Khi process chết sau khi đánh dấu sending, hết lease sẽ chuyển unknown thay vì gửi lại. Cần bổ sung luồng resend có kiểm soát ở phần auth tiếp theo; chưa có thao tác replay unknown công khai.
 
-Network SendGrid luôn ngoài row-lock transaction. Worker chỉ nhận outbox ID; external handler tự claim/finalize bằng transaction ngắn và attempt ID. Không đưa provider I/O vào processOutbox SQL handler.
+Network provider email luôn ngoài row-lock transaction. Worker chỉ nhận outbox ID; external handler tự claim/finalize bằng transaction ngắn và attempt ID. Không đưa provider I/O vào processOutbox SQL handler.
 
 ## Cấu hình local khi cần thử provider thật
 
 `.env.example` chỉ có giá trị rỗng/an toàn; không đọc hoặc thay `.env` thật trong bước phát triển. Khi chủ dự án tự cấu hình, Node local hỗ trợ:
 
 ```dotenv
-EMAIL_PROVIDER=sendgrid
+EMAIL_PROVIDER=sendgrid # hoặc resend
 EMAIL_FROM_ADDRESS=
 EMAIL_ACTION_BASE_URL=
 SENDGRID_API_KEY=
+RESEND_API_KEY=
 EMAIL_PAYLOAD_KEY=
 ```
 
-EMAIL_PAYLOAD_KEY là 32 byte ngẫu nhiên, base64 chuẩn. SENDGRID_API_KEY_FILE và EMAIL_PAYLOAD_KEY_FILE cũng được hỗ trợ thay giá trị inline; không khai cả hai cách cho một secret. EMAIL_ACTION_BASE_URL là origin frontend chính xác, không path/query/fragment; HTTPS ngoài local/test. From phải là sender đã xác minh; API key chỉ có quyền Mail Send theo [SendGrid](https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send).
+EMAIL_PAYLOAD_KEY là 32 byte ngẫu nhiên, base64 chuẩn. `SENDGRID_API_KEY_FILE`, `RESEND_API_KEY_FILE` và `EMAIL_PAYLOAD_KEY_FILE` cũng được hỗ trợ thay giá trị inline; không khai cả hai cách cho một secret và chỉ đọc key đúng theo `EMAIL_PROVIDER` đã chọn. EMAIL_ACTION_BASE_URL là origin frontend chính xác, không path/query/fragment; HTTPS ngoài local/test. From phải là sender/domain đã xác minh; API key chỉ có quyền gửi email theo [SendGrid](https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send) hoặc [Resend](https://resend.com/docs/api-reference/emails/send-email).
 
 Mặc định EMAIL_PROVIDER=disabled; register trả 503 khi thiếu email hoặc DB, không tạo account giả thành công. Compose không tự đọc .env thật và giữ email disabled; muốn thử thật trong Docker cần override môi trường/mount secret riêng cho cả API/worker. Chưa có credential, sender hoặc địa chỉ nhận test được chỉ định, nên chưa gửi thư thật.
 
