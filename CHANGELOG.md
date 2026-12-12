@@ -4,6 +4,19 @@ Nhật ký thay đổi của backend E-cards, ghi theo ngày. **Ngày mới nh�
 
 ## 2026-12-12
 
+### Phase 2 · Tách Email Gateway & thêm Resend
+
+Nhánh: `phase/02-backend-foundation` (đã merge `main` trước khi thực hiện, sau đó tích hợp vào `main` và `phase/04-catalog-and-entitlements`). Tách rõ cấu trúc lớp gateway email và bổ sung adapter Resend dùng chung contract `EmailGateway`. Không thay đổi API HTTP hay SQL migration.
+
+- **Phân tách lớp gateway email**:
+  - `src/gateways/email.ts`: giữ vai trò factory `createEmailGateway` chọn adapter theo allowlist `EMAIL_PROVIDER`, fail-closed khi provider không hợp lệ.
+  - `src/gateways/email/http.ts`: gom helper HTTP chung (`postJson` timeout 5 giây, `redirect: 'error'`, `parseRetryAfter` sửa lỗi thiếu header bị rơi về 5 giây thay vì 30 giây, và `readBoundedJson` giới hạn 4 KB).
+  - `src/gateways/email/sendgrid.ts`: tách riêng adapter SendGrid Mail Send v3 (`createSendGridAdapter`).
+  - `src/gateways/email/resend.ts`: bổ sung adapter Resend REST API (`POST https://api.resend.com/emails`, `Idempotency-Key` theo `message.id`, map `200`/`201` → `accepted`, `429` → `retry`, `409`/5xx/lỗi mạng → `unknown`, 4xx khác → `rejected`, không lộ response body).
+- **Cấu hình & kiểu dữ liệu**: cập nhật `src/types/email.ts`, `src/config/email.ts` và `.env.example` để hỗ trợ `EMAIL_PROVIDER=resend` với `RESEND_API_KEY` / `RESEND_API_KEY_FILE` tách biệt hoàn toàn với `SENDGRID_API_KEY`.
+- **Chuẩn cấu trúc & kiểm thử**: cập nhật `project-standards.json` (`gateway-layer`), bổ sung unit test contract cho Resend, SendGrid và cấu hình provider trong `tests/auth-registration.test.mjs`, cập nhật [backend README](docs/backend/README.md), [email gateway](docs/product/email-gateway.md), [phase 3 auth](docs/backend/phase-3-authentication.md) và [payment providers](docs/product/payment-providers.md).
+- **Kiểm tra**: `npm run check:config` đạt (0 lỗi); `npm run check` đạt (49/49 unit tests); Docker integration suite (`ecards-email-gateway-verify`) đạt 94/94 integration test/subtest trên stack cô lập.
+
 ### Phase 4 · Danh mục mẫu thiệp
 
 Nhánh `phase/04-catalog-and-entitlements` bắt đầu từ main sau khi merge phase 3. Migration 013 thêm bảng mẫu với khóa ngoại tới dịp và kiểu thiệp. Frontend có thể phân trang danh mục và đọc metadata của một mẫu đã phát hành. Database mới khởi tạo có danh mục mẫu trống. Dữ liệu mẫu dùng cho kiểm thử chỉ được tạo trong database cô lập. Xem [hợp đồng API](docs/product/api.md) và [kế hoạch](docs/product/implementation-plan.md).

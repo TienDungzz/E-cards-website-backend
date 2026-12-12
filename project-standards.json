@@ -365,7 +365,10 @@
         {
           "name": "gateway-layer",
           "paths": [
-            "gateways/email.ts"
+            "gateways/email.ts",
+            "gateways/email/http.ts",
+            "gateways/email/sendgrid.ts",
+            "gateways/email/resend.ts"
           ],
           "required": true
         },
