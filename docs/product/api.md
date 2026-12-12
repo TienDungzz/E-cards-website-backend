@@ -1,6 +1,6 @@
 # API E-cards
 
-Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles, register/verify-email, password reset, JWT/session, WebAuthn MFA login, customer enrollment, bootstrap/recovery qua hỗ trợ, [reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Recovery codes và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [bootstrap/recovery runtime](../backend/mfa-bootstrap-recovery.md).
+Đây là danh sách endpoint chuẩn của thiết kế. Runtime có health/readiness, occasions/card-styles/card-templates, register/verify-email, password reset, JWT/session, WebAuthn MFA login, customer enrollment, bootstrap/recovery qua hỗ trợ, [reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Register cần DB/email config; login/session cần key/origin cấu hình; tài khoản cần MFA chỉ được cấp token sau assertion hợp lệ. Recovery codes và các API nghiệp vụ còn theo kế hoạch. Xem [JWT/session](../backend/jwt-sessions.md) và [bootstrap/recovery runtime](../backend/mfa-bootstrap-recovery.md).
 
 ## Quy ước chung
 
@@ -36,9 +36,11 @@ Các bảng dùng đường dẫn đầy đủ, không cần ghép prefix ngầm
 | GET | `/ready` | Public, hạn chế ở hạ tầng khi deploy | 200/503 | PostgreSQL+Redis readiness; chưa kiểm tra provider |
 | GET | `/api/v1/occasions` | Public | 200 | Danh mục dịp active |
 | GET | `/api/v1/card-styles` | Public | 200 | Kiểu hiển thị active |
-| GET | `/api/v1/card-templates` | Public/optional JWT | 200 | Danh mục/preview, quyền khi có danh tính |
-| GET | `/api/v1/card-templates/:id` | Public/optional JWT | 200 | Metadata/giá, không lộ thiết kế bị khóa |
+| GET | `/api/v1/card-templates` | Public/optional JWT | 200 | Metadata mẫu active, phân trang theo created_at và id |
+| GET | `/api/v1/card-templates/:id` | Public/optional JWT | 200 | Metadata mẫu active. Mẫu nháp hoặc ID không tồn tại trả 404 |
 | GET | `/api/v1/plans` | Public | 200 | Phiên bản gói/giá đang bán |
+
+Trong task 4.1, mỗi mẫu công khai trả `id`, `code`, `name`, `occasion_id` và `style_id`. Hai ID phân loại có thể là `null`. Danh sách sắp xếp theo `created_at DESC, id DESC`. Gọi `GET /api/v1/card-templates?limit=20`, rồi truyền lại `meta.next_cursor` vào query `cursor` cho trang kế tiếp. Giá trị `null` đánh dấu trang cuối. Giới hạn cho phép từ 1 đến 100. Mẫu mới mặc định là nháp và chỉ xuất hiện sau khi phát hành. API đọc hiện trả cùng metadata cho guest và người đã đăng nhập. Giá, quyền sử dụng và giao diện phát hành thuộc các task sau.
 
 ### Đăng nhập
 

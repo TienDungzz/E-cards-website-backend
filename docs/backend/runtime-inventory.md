@@ -6,7 +6,7 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 
 ## Routes khai báo trực tiếp
 
-30 route từ src/routes/. Không liệt kê HEAD tự sinh, CORS OPTIONS ở middleware hoặc route chỉ có trong test. Bộ đọc AST hỗ trợ TypeScript generic; route động cần bổ sung hỗ trợ, không tự bỏ qua.
+32 route từ src/routes/. Không liệt kê HEAD tự sinh, CORS OPTIONS ở middleware hoặc route chỉ có trong test. Bộ đọc AST hỗ trợ TypeScript generic; route động cần bổ sung hỗ trợ, không tự bỏ qua.
 
 | Method | Path | Nguồn |
 | --- | --- | --- |
@@ -30,6 +30,8 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 | POST | `/api/v1/auth/register` | [src/routes/auth/registration.ts](../../src/routes/auth/registration.ts#L8) |
 | POST | `/api/v1/auth/verify-email` | [src/routes/auth/registration.ts](../../src/routes/auth/registration.ts#L9) |
 | GET | `/api/v1/card-styles` | [src/routes/catalog.ts](../../src/routes/catalog.ts#L8) |
+| GET | `/api/v1/card-templates` | [src/routes/catalog.ts](../../src/routes/catalog.ts#L9) |
+| GET | `/api/v1/card-templates/:id` | [src/routes/catalog.ts](../../src/routes/catalog.ts#L10) |
 | GET | `/api/v1/me/mfa/credentials` | [src/routes/auth/credentials.ts](../../src/routes/auth/credentials.ts#L10) |
 | DELETE | `/api/v1/me/mfa/credentials/:id` | [src/routes/auth/credentials.ts](../../src/routes/auth/credentials.ts#L13) |
 | POST | `/api/v1/me/mfa/credentials/registration-options` | [src/routes/auth/credentials.ts](../../src/routes/auth/credentials.ts#L11) |
@@ -43,7 +45,7 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 
 ## SQL migration có trong checkout
 
-12 file; 15 bảng khai báo CREATE TABLE. Không đếm ledger schema_migrations do runner tạo. Danh sách không xác nhận database nào đã áp dụng migration; đọc SQL là nguồn chính cho cột/FK/index/trigger runtime. [Schema sản phẩm](../product/database.md) còn chứa phần thiết kế chưa triển khai.
+13 file; 16 bảng khai báo CREATE TABLE. Không đếm ledger schema_migrations do runner tạo. Danh sách không xác nhận database nào đã áp dụng migration; đọc SQL là nguồn chính cho cột/FK/index/trigger runtime. [Schema sản phẩm](../product/database.md) còn chứa phần thiết kế chưa triển khai.
 
 | Migration | Bảng khai báo CREATE TABLE |
 | --- | --- |
@@ -59,6 +61,7 @@ Bản kê phản ánh **code của checkout hiện tại**, không phải trạn
 | [010_reauthentication.sql](../../migrations/010_reauthentication.sql) | `reauth_challenges`, `reauth_grants` |
 | [011_account_security_notifications.sql](../../migrations/011_account_security_notifications.sql) | — (ALTER/function/trigger) |
 | [012_session_management.sql](../../migrations/012_session_management.sql) | — (ALTER/function/trigger) |
+| [013_card_templates.sql](../../migrations/013_card_templates.sql) | `card_templates` |
 
 ## Npm scripts
 

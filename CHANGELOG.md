@@ -4,6 +4,12 @@ Nhật ký thay đổi của backend E-cards, ghi theo ngày. **Ngày mới nh�
 
 ## 2026-12-12
 
+### Phase 4 · Danh mục mẫu thiệp
+
+Nhánh `phase/04-catalog-and-entitlements` bắt đầu từ main sau khi merge phase 3. Migration 013 thêm bảng mẫu với khóa ngoại tới dịp và kiểu thiệp. Frontend có thể phân trang danh mục và đọc metadata của một mẫu đã phát hành. Database mới khởi tạo có danh mục mẫu trống. Dữ liệu mẫu dùng cho kiểm thử chỉ được tạo trong database cô lập. Xem [hợp đồng API](docs/product/api.md) và [kế hoạch](docs/product/implementation-plan.md).
+
+### Phase 3 · Rà soát trước khi merge
+
 Nhánh: `phase/03-authentication-and-security`. Rà soát toàn bộ mã `src/` và script runtime để tìm lỗi tiềm ẩn. Không đổi API contract, migration SQL, rate limit hay policy bảo mật đã ghi trong tài liệu.
 
 ### Sửa lỗi
