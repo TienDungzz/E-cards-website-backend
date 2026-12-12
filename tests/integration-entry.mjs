@@ -11,3 +11,4 @@ await import('./integration/enrollment.test.mjs');
 await import('./integration/mfa-setup.test.mjs');
 await import('./integration/reauth.test.mjs');
 await import('./integration/session-management.test.mjs');
+await import('./integration/template-catalog.test.mjs');
