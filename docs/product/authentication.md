@@ -4,7 +4,7 @@
 
 Recovery MFA theo [policy đã chốt](retention-backup-recovery.md): staff xác minh hỗ trợ, reset trong admin cấp capability đăng ký lại MFA; UI chỉ hiển thị khi backend cho phép. Reset không tạo phiên business hoặc bỏ qua MFA.
 
-Backend cấp JWT access token sau password và MFA nếu policy tài khoản yêu cầu. Admin/staff bắt buộc WebAuthn/passkey có user verification; customer có thể enroll tùy chọn. Refresh token là chuỗi ngẫu nhiên opaque, không phải JWT, được gửi qua cookie HttpOnly. Đây là thiết kế đã chọn; runtime hiện có /health và /ready, chưa có endpoint auth, migration hay thư viện JWT.
+JWT cấp access token sau password và MFA khi policy yêu cầu. Runtime có [JWT/session](../backend/jwt-sessions.md), [WebAuthn MFA login](../backend/webauthn-login.md), [customer enrollment](../backend/passkey-enrollment.md), [bootstrap/recovery qua hỗ trợ](../backend/mfa-bootstrap-recovery.md) và [generic reauth/thêm-thu hồi passkey/đổi mật khẩu](../backend/reauthentication.md). Bật/reset/thêm/thu hồi MFA hoặc đổi mật khẩu thu hồi phiên cũ, phải login lại. Pending MFA/setup không có business token; thiếu cấu hình/enrollment thì vẫn bị chặn. Register/verify-email theo [bằng chứng triển khai](../backend/phase-3-authentication.md).
 
 JWT là định dạng token có chữ ký, không tự an toàn hơn server session. Cookie là phương tiện lưu/gửi token, không phải đối thủ của JWT. JWT ký thông thường không mã hóa payload. Không đưa email người nhận, nội dung thiệp, mật khẩu hoặc thông tin thanh toán vào token.
 
@@ -12,7 +12,7 @@ JWT là định dạng token có chữ ký, không tự an toàn hơn server ses
 
 Đề xuất access token sống 10 phút. Response login/refresh gồm data.access_token, data.token_type=Bearer, data.expires_in=600 và user projection tối thiểu. Frontend giữ access token trong bộ nhớ, gửi Authorization: Bearer <token>; không lưu localStorage/sessionStorage, URL hoặc log. Response auth dùng Cache-Control: no-store.
 
-JWT chứa sub=user id, sid=session id, jti ngẫu nhiên, iss, aud, iat, exp; nbf nếu dùng phải được kiểm tra. Dùng typ dành cho access token và allowlist RS256 với khóa server quản lý; không cho client/header chọn thuật toán hoặc URL lấy khóa. kid chỉ tra trong keyring tin cậy. Kiểm tra chữ ký, issuer, audience, hạn và kiểu claim, không chỉ decode. Chưa chọn SDK; khi triển khai dùng thư viện JWT được duy trì, không tự viết crypto.
+JWT chứa sub=user id, sid=session id, jti ngẫu nhiên, iss, aud, iat, exp; nbf nếu dùng được jose kiểm tra. Runtime dùng jose 6.2.19, typ ecards-access+jwt và allowlist RS256 với key pair cấu hình cố định; không cho client/header chọn key URL. Kiểm tra chữ ký, issuer, audience, hạn và kiểu claim. Multi-key rotation còn là yêu cầu vận hành tiếp theo.
 
 Role có thể trả trong user projection cho UI; quyền thực tế đọc từ user đang active. Plus, license, discount và quota luôn kiểm tra trạng thái hiện tại trong database, không đóng gói quyền vĩnh viễn trong JWT. API bảo vệ kiểm tra sid chưa thu hồi và user active để logout/khóa tài khoản có hiệu lực ngay; có DB read nên thiết kế này không phải hoàn toàn stateless. DB không sẵn sàng phải từ chối có kiểm soát, không bỏ qua kiểm tra quyền.
 
@@ -36,7 +36,7 @@ Cookie HttpOnly giảm khả năng JavaScript đọc refresh token, không làm 
 
 Logout hiện tại thu hồi session sid. Logout-all, reset mật khẩu và suspend user thu hồi mọi session. Đổi role thu hồi phiên cũ và yêu cầu login lại theo MFA policy mới; mỗi request vẫn đọc quyền hiện tại. Cơ chế đổi mật khẩu phải thu hồi phiên và có audit. Khi khóa ký bị lộ, ngừng chấp nhận kid đó và yêu cầu đăng nhập lại theo quy trình incident.
 
-Khóa ký riêng chỉ ở backend/secret manager; keyring xác minh giữ khóa cũ trong giai đoạn rotation có kiểm soát, không quá policy TTL cộng clock skew. Không đặt private key hoặc refresh token vào biến VITE_. Chưa thêm biến khóa thực vào .env vì runtime chưa đọc; khi triển khai phải validate cấu hình và không tự sinh khóa production mỗi lần restart.
+Khóa ký riêng chỉ ở API/secret manager, không ở worker hoặc biến VITE_. Runtime đọc AUTH_PRIVATE_KEY_FILE/AUTH_PUBLIC_KEY_FILE, validate matching RSA key trước khởi động; Docker local sinh key một lần và giữ lại qua restart. Rotation nhiều key chưa triển khai; không tự sinh lại key production mỗi lần khởi động.
 
 ## Contract đăng nhập
 
@@ -55,7 +55,7 @@ Login sai trả 401 AUTHENTICATION_FAILED chung; MFA pending trả 202, xác min
 
 ## Bằng chứng cần có
 
-Integration test cho token sửa chữ ký/alg=none, sai iss/aud/typ, hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay, hai tab refresh song song, rollback khi tạo token mới lỗi, logout bằng access hết hạn, cookie flags và CORS/CSRF từ origin lạ. Chưa có các test này; docs checker không kiểm tra bảo mật JWT.
+Bộ unit và integration test bao phủ JWT sai/hết hạn, revoked sid, user suspended, đổi role, refresh rotation/replay/đồng thời, logout không phụ thuộc access, cookie/CORS/CSRF, WebAuthn login/enrollment, bootstrap/recovery, generic reauth với ba consumer và owner session management. Bằng chứng theo [JWT runtime](../backend/jwt-sessions.md), [MFA login](../backend/webauthn-login.md), [bootstrap/recovery](../backend/mfa-bootstrap-recovery.md), [reauth runtime](../backend/reauthentication.md) và [quản lý phiên/audit/notification](../backend/session-management.md). Xem kết quả tại [ma trận nghiệm thu 3.10](../backend/phase-3-authentication.md#ma-tran-310).
 
 Tham chiếu: [OWASP JWT](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html), [RFC 9700 — refresh token protection](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 

@@ -1,6 +1,6 @@
 # Sản phẩm E-cards
 
-Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có Fastify foundation, `GET /health`, DB readiness `GET /ready` và 21 foundation/infrastructure tests; toàn bộ schema/API sản phẩm dưới đây là thiết kế, chưa có migration hoặc integration test PostgreSQL/Redis thật.
+Backend phục vụ tạo/chia sẻ thiệp điện tử. Hiện có PostgreSQL/Redis/worker, danh mục, đăng ký/xác minh email, [JWT/login/session/refresh/logout](../backend/jwt-sessions.md), MFA bootstrap/recovery và [reauth/quản lý passkey/đổi mật khẩu](../backend/reauthentication.md). Đã có migration và integration test trên database Docker cô lập; SendGrid vẫn fake trong test. [Quản lý phiên/audit/notification](../backend/session-management.md) đã có cho luồng hiện tại; quản trị và các module thương mại chưa hoàn thành.
 
 ## Quy tắc đã xác nhận
 
@@ -45,3 +45,5 @@ Giỏ hỗn hợp Plus+mẫu và gia hạn quyền từng thiệp là cách tri�
 Bắt đầu từ [quy ước](../conventions.md), [cài đặt](../getting-started.md) và [kiến trúc](../backend/README.md).
 
 Redis limiter, SQL migration và worker foundation hiện có theo [hướng dẫn vận hành](../backend/foundation-operations.md). Service integration và handler nghiệp vụ vẫn chưa hoàn thành.
+
+Task 3.4 đã có [reset mật khẩu](../backend/password-reset.md); MFA vẫn bắt buộc theo policy.

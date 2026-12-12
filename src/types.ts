@@ -1,6 +1,8 @@
 import type { QueryResult } from 'pg';
 import type { Redis } from 'ioredis';
 import type { FastifyServerOptions } from 'fastify';
+import type { AuthSettings } from './types/auth.js';
+import type { EmailSettings } from './types/email.js';
 
 export type Environment = 'local' | 'test' | 'staging' | 'production';
 export type LogLevel = 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
@@ -16,6 +18,9 @@ export interface RedisSettings {
 }
 
 export interface AppConfig extends RedisSettings {
+  reauthBindingSecret: string | undefined;
+  auth: AuthSettings;
+  email: EmailSettings;
   environment: Environment;
   host: string;
   port: number;

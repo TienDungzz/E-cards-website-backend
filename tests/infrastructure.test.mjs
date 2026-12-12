@@ -72,7 +72,7 @@ test('Redis configuration rejects plaintext remote URLs and short secrets', () =
 
 test('migration runner detects drift before applying new SQL', async () => {
   const files = readMigrations(new URL('../migrations', import.meta.url));
-  assert.equal(files.length, 1);
+  assert.ok(files.some(file => file.name === '002_registration_email.sql'));
   const queries = [];
   const database = { transaction: callback => callback({ query: async sql => {
     queries.push(sql);

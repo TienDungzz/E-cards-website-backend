@@ -2,7 +2,7 @@
 
 Nguồn: [schema.json](../schema.json). File tự sinh; sửa nguồn rồi chạy `npm run docs:generate`.
 
-[Mở ảnh PNG](operations.png). Sơ đồ chỉ hiển thị cột chính; constraint đầy đủ xem [database](../database.md) và [tính toàn vẹn](../data-integrity.md). Schema chưa triển khai.
+[Mở ảnh PNG](operations.png). Sơ đồ chỉ hiển thị cột chính; constraint đầy đủ xem [database](../database.md) và [tính toàn vẹn](../data-integrity.md). Mô hình đầy đủ dự kiến; runtime theo SQL migrations và [kế hoạch](../implementation-plan.md).
 
 ```mermaid
 erDiagram
@@ -71,12 +71,24 @@ erDiagram
         timestamptz received_at
         timestamptz processed_at
     }
+    email_delivery_intents {
+        uuid id PK
+        uuid user_id FK
+        uuid auth_token_id UK, FK
+        text purpose
+        timestamptz expires_at
+        text payload_ciphertext
+        text status
+        uuid attempt_id
+        text provider_message_id
+    }
     users ||--o{ upload_intents : user_id
     users ||--o{ usage_counters : user_id
     features ||--o{ usage_counters : feature_code
     upload_intents ||--o{ usage_reservations : upload_intent_id
     users ||--o{ usage_reservations : user_id
     features ||--o{ usage_reservations : feature_code
+    users ||--o{ email_delivery_intents : user_id
 ```
 
 PK: khóa chính; UK: khóa duy nhất; FK: khóa ngoại. Khóa ghép/partial index và số dòng tối thiểu cần đọc cùng quy tắc nghiệp vụ. [Tất cả sơ đồ](README.md).

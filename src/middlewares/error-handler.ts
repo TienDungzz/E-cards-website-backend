@@ -1,9 +1,17 @@
 import type { FastifyInstance, FastifyError } from 'fastify';
+import { SessionError } from '../utils/auth/errors.js';
+
 export function installErrorHandling(app: FastifyInstance) {
   app.setNotFoundHandler((request, reply) => {
     reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found', request_id: request.id } });
   });
   app.setErrorHandler<FastifyError>((error, request, reply) => {
+    if (error instanceof SessionError) {
+      return reply.code(error.authStatus).send({ error: { code: error.authCode, message: 'Authentication rejected', request_id: request.id } });
+    }
+    if (error.code === 'AUTH_TOKEN_INVALID') {
+      return reply.code(400).send({ error: { code: 'AUTH_TOKEN_INVALID', message: 'Invalid or expired token', request_id: request.id } });
+    }
     if (error.code === 'DEPENDENCY_UNAVAILABLE') {
       return reply.code(503).send({ error: { code: 'SERVICE_UNAVAILABLE', message: 'Dependency unavailable', request_id: request.id } });
     }

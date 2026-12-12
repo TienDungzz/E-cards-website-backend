@@ -1,6 +1,6 @@
 # Database E-cards
 
-Thiết kế PostgreSQL trong Docker; **migration nền tảng đã kiểm chứng local, toàn bộ schema nghiệp vụ bên dưới chưa được triển khai**.
+Mô hình PostgreSQL đầy đủ dự kiến; **runtime chỉ có các bảng đã được áp dụng qua SQL trong migrations/**. Catalog/auth/session/MFA/outbox đã có migration và kiểm thử local; các phần còn lại theo [kế hoạch](implementation-plan.md).
 File này được sinh từ [schema.json](schema.json); sửa nguồn rồi chạy `npm run docs:generate`.
 
 ## Quy ước chung
@@ -69,7 +69,11 @@ File này được sinh từ [schema.json](schema.json); sửa nguồn rồi ch�
 | [webauthn_credentials](#webauthn_credentials) | identity | Passkey public credential, không chứa private key |
 | [mfa_challenges](#mfa_challenges) | identity | Challenge WebAuthn theo mục đích và một lần |
 | [mfa_recovery_codes](#mfa_recovery_codes) | identity | Recovery code hash dùng một lần |
+| [reauth_challenges](#reauth_challenges) | identity | Fresh proof bound to a server-validated sensitive intent |
 | [reauth_grants](#reauth_grants) | identity | Quyền một lần cho request nhạy cảm |
+| [email_delivery_intents](#email_delivery_intents) | identity | Payload email mã hóa ngắn hạn và trạng thái gửi qua provider |
+| [mfa_setup_requests](#mfa_setup_requests) | identity | One-time operator or support authorization to enroll a replacement passkey |
+| [mfa_support_challenges](#mfa_support_challenges) | identity | Fresh WebAuthn proof for one supported MFA reset operation |
 
 ## Schema hợp nhất
 
@@ -90,10 +94,15 @@ Tài khoản và lựa chọn mẫu miễn phí cố định
 | `created_at` | `timestamptz` | Không | — |
 | `updated_at` | `timestamptz` | Không | — |
 | `mfa_enabled` | `boolean` | Không | — |
+| `mfa_state` | `text` | Không | — |
+| `mfa_version` | `bigint` | Không | — |
 
 - UNIQUE(lower(email)); role: admin/staff/customer, mặc định customer; status: active/suspended.
 - Trigger cấm đổi/reset free_template_id sau lần tạo free thành công; chỉ luồng quản trị thay thế mẫu có audit được phép ngoại lệ.
 - MFA bắt buộc admin/staff; nâng role đòi credential đã xác minh và thu hồi phiên cũ. mfa_enabled là policy projection, không phải bằng chứng đã MFA ở phiên.
+- Runtime mfa_state: active/bootstrap_pending/recovery_pending. Pending setup never permits password-only login, JWT use or refresh; mfa_enabled stays true.
+- Runtime mfa_version increments on identity changes and explicit reset; sessions, setup capabilities and support proofs are invalidated atomically.
+- free_template_id remains a planned product column for phase 4 and is not present in runtime SQL through migration 012. Other runtime auth/MFA user fields already have migrations; read runtime-inventory and SQL rather than assuming all design columns are deployed.
 
 ### sessions
 
@@ -109,9 +118,15 @@ Metadata phiên dùng làm sid trong JWT
 | `password_verified_at` | `timestamptz` | Không | — |
 | `mfa_verified_at` | `timestamptz` | Có | — |
 | `user_agent_label` | `text` | Có | — |
+| `auth_role` | `text` | Không | — |
+| `mfa_credential_id` | `uuid` | Có | FK → webauthn_credentials.id |
 
 - UNIQUE(id,user_id); expires_at > created_at; không lưu access token thô.
 - Chỉ tạo phiên business sau đủ yếu tố; role đặc quyền yêu cầu mfa_verified_at và credential policy. Refresh không tự nâng mức MFA hoặc làm mới thời điểm xác thực lại.
+- auth_role snapshots the login role; identity changes revoke sessions and refresh tokens using a database trigger.
+- MFA login binds mfa_credential_id to user via composite FK; MFA timestamp and credential ID must both be NULL or both present.
+- Runtime migration 012: permanent revocation and owner/created_at/id partial active index. Revocation invalidates refresh family and session-bound MFA/support challenges; reauth grants/challenges use migration 010 triggers.
+- Runtime GET /me/sessions lists only currently valid owner sessions with keyset pagination using the exact PostgreSQL created_at/id tuple. DELETE owner sid is atomic with safe audit and notification; no admin cross-owner bypass.
 
 ### refresh_tokens
 
@@ -131,6 +146,7 @@ Refresh token opaque có rotation
 - UNIQUE(id,session_id); FK(parent_token_id,session_id) cùng session.
 - Partial UNIQUE(session_id) WHERE used_at IS NULL AND revoked_at IS NULL; token hết hạn phải đổi trạng thái trước khi thay.
 - Hạn token không vượt sessions.expires_at; replay thu hồi session; giữ lịch sử hash theo retention.
+- Runtime FK(session_id,expires_at) references sessions(id,expires_at), binding refresh expiry to the absolute session deadline.
 
 ### auth_tokens
 
@@ -147,6 +163,8 @@ Xác minh email và reset mật khẩu
 | `created_at` | `timestamptz` | Không | — |
 
 - purpose: verify_email/reset_password; expires_at > created_at; token dùng một lần.
+- UNIQUE(id,user_id,purpose,expires_at) làm nguồn composite FK của email_delivery_intents; chỉ lưu token_hash, không lưu token thô.
+- Password reset consumes all outstanding auth tokens and revokes sessions without changing role or MFA; identity changes invalidate pending email proofs.
 
 ### audit_logs
 
@@ -163,6 +181,8 @@ Audit đã lọc thông tin nhạy cảm
 | `created_at` | `timestamptz` | Không | — |
 
 - target_type/target_id là tham chiếu logic, không phải FK đa bảng.
+- Runtime migration 008: append-only audit, UPDATE/DELETE/TRUNCATE rejected. MFA operations record action, target, safe ticket/reason/operator reference and notification status; never raw capability or proof.
+- Runtime task 3.9 audits password/WebAuthn session creation, owner revoke/logout/logout-all/refresh replay and password reset in the same transaction as effects. Metadata is limited to IDs/method/role/reason/count/notification status; no raw credentials, password/token hash, email/IP/assertion.
 
 ### occasions
 
@@ -960,6 +980,8 @@ Passkey public credential, không chứa private key
 | `created_at` | `timestamptz` | Không | — |
 | `last_used_at` | `timestamptz` | Có | — |
 | `revoked_at` | `timestamptz` | Có | — |
+| `rp_id` | `text` | Không | — |
+| `device_type` | `text` | Không | — |
 
 - UNIQUE(id,user_id); credential_id base64url canonical; sign_count >= 0, synced passkey không luôn tăng nên dùng policy thư viện.
 - Public key/credential/user mapping bất biến; thêm/xóa cần reauth/audit, không xóa credential cuối admin/staff.
@@ -975,18 +997,28 @@ Challenge WebAuthn theo mục đích và một lần
 | `session_id` | `uuid` | Có | FK → sessions.id |
 | `purpose` | `text` | Không | — |
 | `challenge` | `text` | Không | UK |
-| `capability_hash` | `text` | Có | UK |
-| `action` | `text` | Có | — |
-| `resource_id` | `text` | Có | — |
-| `payload_hash` | `text` | Có | — |
+| `capability_hash` | `text` | Không | UK |
 | `attempts` | `integer` | Không | — |
 | `expires_at` | `timestamptz` | Không | — |
 | `consumed_at` | `timestamptz` | Có | — |
 | `created_at` | `timestamptz` | Không | — |
+| `auth_role` | `text` | Không | — |
+| `password_fingerprint` | `text` | Không | — |
+| `password_verified_at` | `timestamptz` | Không | — |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Không | — |
+| `credential_label` | `text` | Có | — |
+| `setup_request_id` | `uuid` | Có | FK → mfa_setup_requests.id |
+| `reauth_grant_id` | `uuid` | Có | FK → reauth_grants.id |
 
-- purpose: login/enroll/reauth/recovery; challenge có entropy cao, TTL và attempt cap; capability chỉ cấp hạn chế, không phải business JWT.
-- Composite FK(session_id,user_id) cùng chủ khi session khác NULL; purpose/action/resource/payload không được client thay.
+- Runtime purpose: login/enroll/setup, capability_hash NOT NULL. Generic reauth uses reauth_challenges/reauth_grants; support proof uses mfa_support_challenges. These are separate tables, not additional purposes or payload-binding columns on mfa_challenges.
+- Composite FK(session_id,user_id) enforces the same owner for enroll; login/setup forbid business sid. Setup and additional-device enrollment bind their own setup_request_id/reauth_grant_id through composite FKs.
 - Xác minh library challenge/origin/RP/UV và credential cùng user trước consume; replay không tạo session/grant thêm.
+- Runtime login challenge: five minute deadline, five attempts; capability hash and password/role snapshot; no business JWT before assertion succeeds.
+- Runtime enrollment: verified customer with no credential history; JWT session plus fresh password proof, five minute deadline and five attempts. Enroll requires session and label; login forbids both.
+- Successful enrollment inserts a unique public credential and enables MFA atomically, revoking all old sessions. Privileged bootstrap/recovery and additional devices require a separate trusted flow.
+- Runtime setup purpose binds a one-time setup_request_id and user through a composite FK, requires label and forbids business session_id. Existing login/enroll purposes remain separate.
+- Runtime additional-device enroll requires composite FK(reauth_grant_id,user_id,session_id); first enrollment rejects these challenges, setup/login purposes cannot use this grant. Deadline is capped by grant and session.
 
 ### mfa_recovery_codes
 
@@ -1003,6 +1035,35 @@ Recovery code hash dùng một lần
 
 - Hash có entropy đủ mạnh; chỉ hiển thị code thô một lần; dùng code không bỏ qua policy phục hồi admin/staff.
 
+### reauth_challenges
+
+Fresh proof bound to a server-validated sensitive intent
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `user_id` | `uuid` | Không | FK → users.id |
+| `session_id` | `uuid` | Không | FK → sessions.id |
+| `identity_version` | `bigint` | Không | — |
+| `action` | `text` | Không | — |
+| `resource_id` | `text` | Không | — |
+| `payload_hash` | `text` | Không | — |
+| `binding_key_id` | `text` | Không | — |
+| `method` | `text` | Không | — |
+| `challenge` | `text` | Không | UK |
+| `token_hash` | `text` | Không | UK |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Có | — |
+| `attempts` | `integer` | Không | — |
+| `created_at` | `timestamptz` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `consumed_at` | `timestamptz` | Có | — |
+
+- Runtime migration 010: methods password/webauthn; password is allowed only for account.password.change by customer without MFA. Other roles and enabled MFA require WebAuthn.
+- Composite FK(session_id,user_id), one unconsumed challenge per sid; at most five minutes and five attempts. New challenge supersedes the old one.
+- Immutable action/resource/identity_version/origin/key-id binding; payload_hash is server-side HMAC-SHA256, never an unkeyed password digest or plaintext payload.
+- Successful verification consumes once and creates a provenance-bound grant atomically with safe audit; identity/session/credential invalidation consumes outstanding challenges.
+
 ### reauth_grants
 
 Quyền một lần cho request nhạy cảm
@@ -1012,17 +1073,113 @@ Quyền một lần cho request nhạy cảm
 | `id` | `uuid` | Không | PK |
 | `user_id` | `uuid` | Không | FK → users.id |
 | `session_id` | `uuid` | Không | FK → sessions.id |
-| `token_hash` | `text` | Không | UK |
+| `identity_version` | `bigint` | Không | — |
 | `action` | `text` | Không | — |
 | `resource_id` | `text` | Không | — |
 | `payload_hash` | `text` | Không | — |
+| `binding_key_id` | `text` | Không | — |
+| `source_challenge_id` | `uuid` | Không | UK; FK → reauth_challenges.id |
 | `verified_method` | `text` | Không | — |
+| `credential_id` | `uuid` | Có | FK → webauthn_credentials.id |
+| `token_hash` | `text` | Không | UK |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Có | — |
+| `attempts` | `integer` | Không | — |
+| `created_at` | `timestamptz` | Không | — |
+| `verified_at` | `timestamptz` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `consumed_at` | `timestamptz` | Có | — |
+| `revoked_at` | `timestamptz` | Có | — |
+
+- Runtime migration 010: composite source FK binds challenge/user/sid/version/method/action/resource/payload_hash/key-id/origin; credential and session composite FKs enforce the same owner.
+- Only mfa.credentials.add, mfa.credentials.revoke and account.password.change are implemented. Grant token has 256 random bits; only its SHA256 hash is persisted.
+- TTL at most five minutes capped by live sid; partial UNIQUE sid/action/resource for open grants, replacement revokes old grant. Fresh proof never extends session or JWT lifetime.
+- Consume under row locks with mutation/audit/outbox in the same transaction. Binding cannot be changed, expiry extended, attempts lowered, consumption or revocation reversed.
+- Additional enrollment shares five attestation attempts per grant across renewed challenges. Add/revoke/password change invalidate all old sessions and require fresh login; retries with revoked sid return 401 rather than resurrecting authorization.
+- Identity version change, session revocation and passkey revocation invalidate unused grants. HMAC key rotation rejects outstanding grants at the application boundary.
+
+### email_delivery_intents
+
+Payload email mã hóa ngắn hạn và trạng thái gửi qua provider
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `user_id` | `uuid` | Không | FK → users.id |
+| `auth_token_id` | `uuid` | Có | UK; FK → auth_tokens.id |
+| `purpose` | `text` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `payload_ciphertext` | `text` | Có | — |
+| `status` | `text` | Không | — |
+| `attempt_id` | `uuid` | Có | — |
+| `provider_message_id` | `text` | Có | — |
+| `created_at` | `timestamptz` | Không | — |
+| `updated_at` | `timestamptz` | Không | — |
+| `lease_until` | `timestamptz` | Có | — |
+
+- Composite FK(auth_token_id,user_id,purpose,expires_at) tham chiếu auth_tokens(id,user_id,purpose,expires_at).
+- purpose=verify_email/reset_password; pending/sending bắt buộc ciphertext; trạng thái terminal xóa ciphertext. Không lưu token/body thô vào outbox/Redis.
+- unknown không tự gửi lại; provider accepted không đồng nghĩa delivered hoặc email đã xác minh.
+- Sending lease is independent from dispatcher outbox lock; status=sending requires lease_until, other states clear it.
+- Runtime migration 009: mfa_reset/mfa_setup_completed notifications have no auth_token_id and carry an encrypted recipient only; verify_email/reset_password still require the composite auth-token FK. Existing leases/backoff and unknown-delivery policy apply.
+- MFA notifications do not include capability, password, ticket or assertion; queue only when email is configured. Disabled delivery is recorded explicitly; MFA identity changes expire auth-action emails without suppressing security notices.
+- Runtime migration 011 adds password_changed/mfa_credential_revoked, recipient-only encrypted notices without auth token. Security notices may still send after suspension; auth-action emails remain blocked.
+- Runtime migration 012 adds session_revoked/sessions_revoked/refresh_replay, encrypted recipient-only security notices without auth token. Reset password preserves pending security notices while expiring auth-action emails.
+
+### mfa_setup_requests
+
+One-time operator or support authorization to enroll a replacement passkey
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `user_id` | `uuid` | Không | FK → users.id |
+| `purpose` | `text` | Không | — |
+| `auth_role` | `text` | Không | — |
+| `identity_version` | `bigint` | Không | — |
+| `attempts` | `integer` | Không | — |
+| `expires_at` | `timestamptz` | Không | — |
+| `used_at` | `timestamptz` | Có | — |
+| `revoked_at` | `timestamptz` | Có | — |
+| `token_hash` | `text` | Không | UK |
+| `actor_user_id` | `uuid` | Có | FK → users.id |
+| `operator_reference` | `text` | Có | — |
+| `ticket` | `text` | Không | — |
+| `reason` | `text` | Không | — |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Không | — |
+| `created_at` | `timestamptz` | Không | — |
+
+- Runtime migration 008: bootstrap/recovery; capability has 256 random bits, database stores SHA-256 only. Fifteen minute maximum lifetime, five failed password/attestation attempts shared across renewed challenges.
+- One unresolved request per user; reissue revokes the old request. Exactly one actor_user_id or operator_reference; self-approval is forbidden. Bootstrap requires an operator and admin target role.
+- Identity, hash, issuer and context cannot change; attempts cannot decrease, deadlines cannot extend, used/revoked state cannot be undone. Composite FK(id,user_id) binds child setup challenges.
+- Recovery revokes old credentials and all sessions before issuing the capability. Completion inserts a unique new credential, consumes authorization and changes mfa_state to active atomically; fresh login and MFA are still required.
+
+### mfa_support_challenges
+
+Fresh WebAuthn proof for one supported MFA reset operation
+
+| Cột | Kiểu | Nullable | Khóa |
+| --- | --- | --- | --- |
+| `id` | `uuid` | Không | PK |
+| `actor_user_id` | `uuid` | Không | FK → users.id |
+| `session_id` | `uuid` | Không | FK → sessions.id |
+| `target_user_id` | `uuid` | Không | FK → users.id |
+| `actor_version` | `bigint` | Không | — |
+| `target_version` | `bigint` | Không | — |
+| `payload_hash` | `text` | Không | — |
+| `challenge` | `text` | Không | UK |
+| `token_hash` | `text` | Không | UK |
+| `expected_origin` | `text` | Không | — |
+| `rp_id` | `text` | Không | — |
+| `attempts` | `integer` | Không | — |
 | `expires_at` | `timestamptz` | Không | — |
 | `consumed_at` | `timestamptz` | Có | — |
 | `created_at` | `timestamptz` | Không | — |
 
-- FK(session_id,user_id) cùng chủ; session active, action/resource/payload hash và hạn khớp trước consume.
-- Consume cùng transaction nghiệp vụ/audit, idempotent retry cùng thao tác không dùng grant cho request khác.
+- Runtime migration 008: five minute deadline, five attempts, one outstanding proof per actor. Immutable actor/session/target, payload digest, identity versions and RP/origin; no extension, attempt rollback or reactivation.
+- Composite FK(session_id,actor_user_id); actor cannot equal target. Actor must have a current MFA session and an active credential; staff cannot reset admin, and nobody can approve self.
+- Proof binds action mfa.reset, target, ticket and reason. Consume, credential counter update, target revocation, setup capability issuance, audit and configured email outbox commit in one transaction. This is not a reusable task 3.8 reauth grant.
 
 ## Tài liệu liên quan
 

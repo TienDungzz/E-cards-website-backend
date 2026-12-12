@@ -32,15 +32,7 @@ Khi thêm/sửa route, migration hoặc npm script: cập nhật API chuẩn và
 - Tên file docs dùng kebab-case; bảng/cột và JSON API dùng snake_case. Code provider/GA giữ tên riêng tại adapter, không lan sang contract nội bộ.
 - Path API bắt đầu /api/v1; /health và /ready là các endpoint hệ thống ngoài prefix. Tên path là hợp đồng, không đổi chỉ để khớp bảng DB.
 
-## Cấu trúc và nhánh làm việc
-
-[Backend README](backend/README.md) mô tả cấu trúc theo lớp hiện tại, theo [ADR 0005](decisions/0005-layered-backend-structure.md). Routes chỉ gắn schema/middleware/controller; controller gọi service và xử lý HTTP; service điều phối nghiệp vụ; repository giữ SQL; gateway tích hợp provider; middleware giữ hooks dùng chung.
-
-Code/tài liệu/dev tooling dùng chung phải có nhánh chore riêng từ main. Merge vào main trước rồi merge main vào nhánh phase đang làm. Chức năng từng phase giữ trong nhánh phase cho tới khi được nghiệm thu; không merge sớm chỉ để kéo refactor.
-
-Trước khi báo hoàn thành chỉnh sửa, bắt buộc chạy npm run check:config và npm run check. Thay đổi auth/database/email/queue cần thêm Docker integration suite với database riêng. Check lỗi thì sửa/chạy lại phần bị ảnh hưởng; chưa chạy được phải báo rõ. Quy định được lưu tại [AGENTS.md](../AGENTS.md).
-
-## Thuật ngữ sản phẩm
+## Thuật ngữ
 
 | Thuật ngữ | Nghĩa |
 | --- | --- |
@@ -57,4 +49,22 @@ Trước khi báo hoàn thành chỉnh sửa, bắt buộc chạy npm run check:
 
 ## Phân biệt trạng thái
 
-Main có HTTP/config/catalog, PostgreSQL/Redis Docker, migration/outbox/worker và kiểm thử service thật. Auth/JWT/MFA/email thuộc nhánh phase 3 riêng; thiết kế sản phẩm khác tiếp tục theo kế hoạch. Không coi refactor hoặc check docs thành công là bằng chứng tính năng auth/thanh toán đã được merge hay nghiệm thu trên main.
+Nhánh phase 3 có các luồng auth đến task 3.9, gồm WebAuthn enrollment/bootstrap/recovery, reauth/passkey/password change và owner session management/audit/notification. [Bản kê tự sinh](backend/runtime-inventory.md) phản ánh code checkout; [kế hoạch](product/implementation-plan.md) ghi tiến độ và giới hạn nghiệm thu. main vẫn giữ nền tảng khi phase chưa merge; SendGrid thật/UI/hardware/staging/production chưa nghiệm thu, card/media/billing/analytics còn theo thiết kế. Check docs không chứng minh an toàn thanh toán/JWT/database.
+
+## Cấu trúc code
+
+[Backend README](backend/README.md) là nguồn duy nhất cho cây thư mục hiện tại; [ADR 0005](decisions/0005-layered-backend-structure.md) ghi quyết định của chủ dự án. Routes, controllers, validation, services, repositories, gateways và middlewares là các thư mục riêng dưới src/. Trong mỗi lớp chia auth/catalog/email khi cần; không tạo lại cấu trúc src/modules/ song song.
+
+Routes chỉ gắn schema/middleware/controller, không chứa HTTP handler hoặc gọi service/repository trực tiếp. Controller xử lý request/response và gọi service; service xử lý nghiệp vụ; repository giữ SQL/transaction. Gateway gọi provider, middleware giữ các HTTP/security hooks. Config ở src/config, adapter kết nối/queue ở src/infrastructure, crypto/helper thuần ở src/utils. controllers/index.ts ghép dependency rồi truyền use case vào controller handler.
+
+Crypto/policy proof MFA được gọi qua callback thuần bên trong transaction có lock; repository không import ngược service, gateway I/O không chạy trong row-lock transaction. Lint kiểm tra các ranh giới đã nêu và structure checker kiểm tra đường dẫn bắt buộc. Thêm hoặc di chuyển file phải cập nhật imports, tests, checker config, Docker/entrypoint và tài liệu liên quan.
+
+## Nhánh làm việc
+
+Thay đổi cấu trúc, tài liệu và dev tooling dùng chung được làm trên nhánh chore riêng từ main; merge vào main trước rồi merge main vào nhánh phase đang làm. Chức năng từng phase giữ trong nhánh phase đến khi nghiệm thu. Khi tích hợp main vào phase, chỉ điều chỉnh phần kết nối với chức năng của phase và xử lý conflict cần thiết.
+
+## Check trước khi hoàn thành chỉnh sửa
+
+Trước khi báo hoàn thành thay đổi code, cấu hình hoặc tài liệu, bắt buộc chạy `npm run check:config` và `npm run check` tại thư mục gốc; PowerShell dùng `npm.cmd` nếu cần. Check lỗi thì sửa và chạy lại phần bị ảnh hưởng. Check chưa chạy được phải ghi rõ lý do, không báo đạt.
+
+Thay đổi ảnh hưởng auth, transaction database, email delivery hoặc queue/worker phải chạy thêm integration suite trong Docker với database test riêng theo [hướng dẫn](backend/docker.md). Sau khi check đạt, chỉ chạy lại khi có thay đổi tiếp hoặc vấn đề chưa giải quyết. Quy định cho agent được lưu ở [AGENTS.md](../AGENTS.md); báo cáo hoàn thành phải nêu kết quả kiểm tra.

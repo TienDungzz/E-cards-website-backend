@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Đã có runner SQL, rate limiter Redis, outbox dispatcher/consumer, worker entrypoint và Supervisor example. Chỉ có system.probe handler; các handler sản phẩm chưa triển khai. Unit tests dùng fake DB/Redis, không chứng minh SQL hoặc BullMQ recovery trên dịch vụ thật.
+Đã có runner SQL, rate limiter Redis, outbox dispatcher/consumer, worker entrypoint và Supervisor example. Handler system.probe kiểm tra hạ tầng; email.send dùng external gateway khi đã cấu hình provider, theo [auth giai đoạn 3](phase-3-authentication.md). Kiểm thử PostgreSQL/Redis/worker thật theo [giai đoạn 2](phase-2-verification.md), gateway SendGrid vẫn fake trong test.
 
 ## Chuẩn bị local
 
@@ -20,7 +20,8 @@ Runner giữ advisory lock và áp dụng toàn bộ file SQL pending trong mộ
 
 ## API và worker
 
-- Stack Docker dev có auto reload: npm run dev. API Node trực tiếp: npm run dev:api hoặc start:local, start:staging, start:production.
+- Toàn bộ stack Docker local: npm run dev (gồm API/worker/DB/Redis/migration), cấu hình theo [Docker local](docker.md).
+- API Node trực tiếp: npm run dev:api hoặc start:local, start:staging, start:production.
 - Worker: npm run worker:local, worker:staging hoặc worker:production.
 - /health là liveness. /ready cần cả SELECT 1 PostgreSQL và PING Redis, timeout hữu hạn; không kiểm tra provider thanh toán/Cloudinary.
 - Không ghi outbox completed chỉ vì queue.add thành công. Business transaction dùng enqueueOutbox với client đang transaction, không pool.query rời rạc.

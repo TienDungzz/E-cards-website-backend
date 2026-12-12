@@ -19,6 +19,7 @@
       "docs/backend/storage.md",
       "docs/conventions.md",
       "docs/backend/runtime-inventory.md",
+      "docs/backend/documentation-review.md",
       "docs/decisions/0001-backend-stack.md",
       "docs/getting-started.md",
       "docs/product/README.md",
@@ -65,11 +66,20 @@
       "docs/product/email-gateway.md",
       "docs/product/retention-backup-recovery.md",
       "docs/backend/phase-2-verification.md",
-      "AGENTS.md",
+      "docs/backend/phase-3-authentication.md",
+      "docs/backend/jwt-sessions.md",
+      "docs/backend/password-reset.md",
+      "docs/backend/authorization.md",
+      "docs/backend/webauthn-login.md",
+      "docs/backend/passkey-enrollment.md",
       "docs/decisions/0005-layered-backend-structure.md",
+      "AGENTS.md",
       "docs/backend/shared-refactor-verification.md",
       "docs/decisions/0006-typescript-runtime.md",
-      "docs/backend/typescript-migration.md"
+      "docs/backend/typescript-migration.md",
+      "docs/backend/mfa-bootstrap-recovery.md",
+      "docs/backend/reauthentication.md",
+      "docs/backend/session-management.md"
     ],
     "scan": [
       "README.md",
@@ -152,6 +162,13 @@
             "build.mjs"
           ],
           "required": true
+        },
+        {
+          "name": "mfa-operations-cli",
+          "paths": [
+            "mfa-setup.mjs"
+          ],
+          "required": true
         }
       ]
     },
@@ -171,7 +188,10 @@
           "name": "app-and-config",
           "paths": [
             "app.ts",
-            "config/index.ts"
+            "config/index.ts",
+            "config/auth.ts",
+            "config/email.ts",
+            "config/webauthn.ts"
           ],
           "required": true
         },
@@ -208,11 +228,81 @@
           "required": true
         },
         {
+          "name": "registration-and-email",
+          "paths": [
+            "routes/auth/registration.ts",
+            "validation/auth/registration.ts",
+            "services/auth/registration.ts",
+            "repositories/auth/registration.ts",
+            "utils/auth/passwords.ts",
+            "gateways/email.ts",
+            "services/email.ts",
+            "repositories/email.ts",
+            "utils/auth/tokens.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "jwt-session-auth",
+          "paths": [
+            "utils/auth/jwt.ts",
+            "config/auth.ts",
+            "repositories/auth/sessions.ts",
+            "routes/auth/sessions.ts",
+            "repositories/auth/refresh.ts",
+            "routes/auth/refresh.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "authorization",
+          "paths": [
+            "middlewares/authorization.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "passkey-enrollment",
+          "paths": [
+            "routes/auth/enrollment.ts",
+            "validation/auth/enrollment.ts",
+            "services/auth/mfa/enrollment-options.ts",
+            "services/auth/mfa/enrollment-verification.ts",
+            "services/auth/mfa/enrollment-policy.ts",
+            "repositories/auth/enrollment.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "webauthn-login",
+          "paths": [
+            "services/auth/mfa/login.ts",
+            "validation/auth/mfa.ts",
+            "config/webauthn.ts",
+            "routes/auth/mfa.ts",
+            "repositories/auth/mfa.ts",
+            "services/auth/mfa/proof.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "auth-composition-and-password-reset",
+          "paths": [
+            "routes/auth/index.ts",
+            "routes/auth/password-reset.ts",
+            "validation/auth/password-reset.ts",
+            "services/auth/password-reset.ts",
+            "repositories/auth/password-reset.ts"
+          ],
+          "required": true
+        },
+        {
           "name": "route-layer",
           "paths": [
             "routes/index.ts",
             "routes/health.ts",
-            "routes/catalog.ts"
+            "routes/catalog.ts",
+            "routes/auth/index.ts"
           ],
           "required": true
         },
@@ -221,39 +311,118 @@
           "paths": [
             "controllers/index.ts",
             "controllers/health.ts",
-            "controllers/catalog.ts"
+            "controllers/catalog.ts",
+            "controllers/auth/registration.ts",
+            "controllers/auth/sessions.ts",
+            "controllers/auth/refresh.ts",
+            "controllers/auth/password-reset.ts",
+            "controllers/auth/mfa.ts",
+            "controllers/auth/enrollment.ts"
           ],
           "required": true
         },
         {
           "name": "validation-layer",
           "paths": [
-            "validation/catalog.ts"
+            "validation/catalog.ts",
+            "validation/auth/registration.ts",
+            "validation/auth/sessions.ts",
+            "validation/auth/password-reset.ts",
+            "validation/auth/mfa.ts",
+            "validation/auth/enrollment.ts"
           ],
           "required": true
         },
         {
           "name": "service-layer",
           "paths": [
-            "services/catalog.ts"
+            "services/catalog.ts",
+            "services/email.ts",
+            "services/auth/registration.ts",
+            "services/auth/sessions.ts",
+            "services/auth/refresh.ts",
+            "services/auth/password-reset.ts",
+            "services/auth/mfa/login.ts"
           ],
           "required": true
         },
         {
           "name": "repository-layer",
           "paths": [
-            "repositories/catalog.ts"
+            "repositories/catalog.ts",
+            "repositories/email.ts",
+            "repositories/auth/registration.ts",
+            "repositories/auth/sessions.ts",
+            "repositories/auth/refresh.ts",
+            "repositories/auth/password-reset.ts",
+            "repositories/auth/mfa.ts",
+            "repositories/auth/enrollment.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "gateway-layer",
+          "paths": [
+            "gateways/email.ts"
           ],
           "required": true
         },
         {
           "name": "middleware-layer",
           "paths": [
+            "middlewares/auth-guards.ts",
+            "middlewares/auth-http.ts",
+            "middlewares/authorization.ts",
             "middlewares/error-handler.ts",
             "middlewares/rate-limit.ts",
             "middlewares/security-headers.ts"
           ],
           "required": true
+        },
+        {
+          "name": "mfa-setup-and-recovery",
+          "paths": [
+            "services/auth/mfa/setup.ts",
+            "services/auth/mfa/support.ts",
+            "repositories/auth/mfa-operations.ts"
+          ],
+          "required": true
+        },
+        {
+          "name": "sensitive-action-reauth",
+          "required": true,
+          "paths": [
+            "routes/auth/reauth.ts",
+            "routes/auth/credentials.ts",
+            "controllers/auth/reauth.ts",
+            "controllers/auth/credentials.ts",
+            "validation/auth/reauth.ts",
+            "services/auth/reauth.ts",
+            "services/auth/credentials.ts",
+            "services/auth/reauth-policy.ts",
+            "repositories/auth/reauth-state.ts",
+            "repositories/auth/reauth-grant.ts",
+            "repositories/auth/reauth-options.ts",
+            "repositories/auth/reauth-verification.ts",
+            "repositories/auth/credential-options.ts",
+            "repositories/auth/credential-verification.ts",
+            "repositories/auth/credentials.ts",
+            "repositories/auth/password-change.ts"
+          ]
+        },
+        {
+          "name": "owner-session-management",
+          "required": true,
+          "paths": [
+            "routes/auth/session-management.ts",
+            "controllers/auth/session-management.ts",
+            "validation/auth/session-management.ts",
+            "services/auth/session-management.ts",
+            "repositories/auth/session-management.ts",
+            "repositories/auth/session-revocation.ts",
+            "repositories/security-audit.ts",
+            "utils/auth/session-cursor.ts"
+          ]
         }
       ]
     },

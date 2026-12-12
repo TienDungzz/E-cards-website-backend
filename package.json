@@ -44,7 +44,9 @@
     "pretest": "npm run build",
     "pretest:integration": "npm run build",
     "pretest:integration:redis": "npm run build",
-    "predb:migrate": "npm run build"
+    "predb:migrate": "npm run build",
+    "premfa:setup": "npm run build",
+    "mfa:setup": "node scripts/mfa-setup.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
@@ -56,9 +58,11 @@
   },
   "type": "module",
   "dependencies": {
+    "@simplewebauthn/server": "14.1.0",
     "bullmq": "6.7.10",
     "fastify": "5.12.8",
     "ioredis": "6.1.1",
+    "jose": "6.2.19",
     "pg": "8.23.1"
   }
 }

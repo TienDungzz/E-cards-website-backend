@@ -3,6 +3,8 @@
 - Ngày: 2026-12-02.
 - Trạng thái: chọn cho foundation hiện tại; thay lựa chọn node-pg-migrate ở ADR 0001.
 
+Các mô tả handler và giới hạn kiểm chứng bên dưới ghi lại mốc foundation ngày 2026-12-02. PostgreSQL đã chuyển sang Docker theo [ADR 0003](0003-docker-postgresql.md); email/auth/worker đã mở rộng và có integration test local. Xem [kế hoạch hiện tại](../product/implementation-plan.md) và [ADR cấu trúc](0005-layered-backend-structure.md).
+
 ## Quyết định
 
 Dùng runner SQL nhỏ dựa trên pg đã có, không cài node-pg-migrate cùng dependency glob/minimatch đang có advisory ở lần khảo sát. Runner chỉ có up: một transaction, advisory lock, lịch sử SHA-256 và kiểm tra migration bị sửa/mất/out-of-order. Chưa có down tự động, multi-phase migration, chạy ngoài transaction hoặc quản trị schema nâng cao. Nếu cần các khả năng đó, phải đánh giá lại công cụ và thay ADR, không mở rộng runner tùy tiện.

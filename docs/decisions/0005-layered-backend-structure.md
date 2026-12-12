@@ -17,3 +17,7 @@ Controller handler nhận use case. controllers/index.ts ghép service/repositor
 Thay đổi cấu trúc, Docker dev, workflow và tài liệu dùng chung được làm trên nhánh chore dựa trên main, merge vào main rồi mới merge main vào nhánh phase đang thực hiện. Auth/JWT/MFA/email của giai đoạn 3 tiếp tục ở nhánh phase 3; chúng không được đưa vào main chỉ để áp dụng refactor.
 
 Migrations và contract catalog/health/worker nền tảng không thay đổi. Bằng chứng kiểm chứng độc lập tại [shared refactor verification](../backend/shared-refactor-verification.md).
+
+## Áp dụng trên phase 3
+
+Sau khi nền tảng chung được merge vào main, phase 3 nhận main qua merge riêng. Auth/session/MFA/email sử dụng cùng các lớp, giữ callback crypto/policy thuần trong transaction có lock; repository không import ngược service/provider. Chức năng và migration auth vẫn chỉ thuộc phase 3, tiến độ tại [implementation plan](../product/implementation-plan.md).

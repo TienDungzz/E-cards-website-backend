@@ -1,6 +1,6 @@
 # Sơ đồ database E-cards
 
-Ảnh mở trực tiếp, không cần Mermaid. Schema đang là thiết kế, chưa có migration.
+Ảnh mở trực tiếp, không cần Mermaid. Đây là mô hình sản phẩm đầy đủ dự kiến; runtime mới áp dụng các bảng có SQL trong migrations/. Catalog/auth/session/MFA/outbox có migration và kiểm thử local; phần commerce/card/media/analytics chưa triển khai. Theo dõi tại [kế hoạch](../implementation-plan.md).
 
 | Nhóm | PNG | Nguồn Mermaid |
 | --- | --- | --- |

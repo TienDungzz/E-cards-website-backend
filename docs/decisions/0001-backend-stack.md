@@ -4,6 +4,8 @@
 - Ngày: 2026-12-02.
 - Phạm vi: task 1.1 và phần nền tảng giai đoạn 2.
 
+Đây là quyết định tại mốc foundation. Migration được cập nhật ở [ADR 0002](0002-foundation-migrations.md), PostgreSQL Docker ở [ADR 0003](0003-docker-postgresql.md), cấu trúc code theo lớp ở [ADR 0005](0005-layered-backend-structure.md). Giới hạn kiểm chứng bên dưới thuộc thời điểm ghi ADR; tiến độ hiện tại ở [kế hoạch](../product/implementation-plan.md).
+
 ## Quyết định
 
 | Phần | Lựa chọn | Lý do |
@@ -11,7 +13,7 @@
 | Ngôn ngữ | Ban đầu JavaScript ESM; hiện chuyển TypeScript strict theo ADR 0006 | Dev dùng tsx, production build dist/ |
 | HTTP | Fastify 5, version pin trong lockfile | Schema validation/serialization, test inject và lifecycle hooks |
 | Database | node-postgres (pg), repository SQL có tham số | Composite FK, partial index, locking và transaction được kiểm soát trực tiếp |
-| Migration | node-pg-migrate, cài và chốt version sạch khi làm task 2.4 | Hỗ trợ SQL/PostgreSQL; không tự sinh 52 bảng từ schema tài liệu |
+| Migration | Lựa chọn ban đầu node-pg-migrate; đã được ADR 0002 thay bằng SQL runner | Hỗ trợ SQL/PostgreSQL; không tự sinh bảng từ schema tài liệu |
 | Test | node:test + Fastify inject | Test HTTP/config mà không mở cổng hoặc dùng credentials thật |
 | Auth/queue | Giữ thiết kế JWT/WebAuthn và Redis/BullMQ | Chưa triển khai ở bước foundation này |
 

@@ -3,6 +3,12 @@ import type { AppConfig, Database, QueryClient, SqlRow } from '../types.js';
 import fs from 'node:fs';
 import pg from 'pg';
 
+export function requiredRow<Row>(rows: readonly Row[]): Row {
+  const row = rows[0];
+  if (row === undefined) throw new Error('Expected database row is missing.');
+  return row;
+}
+
 export function databaseOptions(config: AppConfig): PoolConfig {
   if (!config.databaseUrl) throw new Error('DATABASE_URL is required.');
   const url = new URL(config.databaseUrl);

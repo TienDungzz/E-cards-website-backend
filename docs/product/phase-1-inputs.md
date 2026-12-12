@@ -1,6 +1,6 @@
 # Đầu vào và nghiệm thu giai đoạn 1
 
-Cập nhật 2026-12-03: cấu hình sản phẩm trong admin; MoMo test/PayPal, SendGrid qua gateway và Redis Docker đã chọn. Dev local; domain public và policy chưa có. Các đề xuất chưa duyệt không phải quyết định runtime.
+Cập nhật 2026-12-03: cấu hình sản phẩm trong admin; MoMo test/PayPal, SendGrid qua gateway và Redis Docker đã chọn. Dev local; domain public chưa xác định. Policy refund/retention/backup/MFA recovery cơ bản đã chốt theo các mục bên dưới; chi tiết triển khai và refund một phần còn mở. Các đề xuất chưa duyệt không phải quyết định runtime.
 
 ## Quy tắc đã xác nhận
 

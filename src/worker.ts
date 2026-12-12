@@ -1,6 +1,8 @@
 import { loadConfig } from './config/index.js';
 import { createDatabase } from './infrastructure/database.js';
-import { createQueue, createWorker, dispatchOutbox } from './infrastructure/queue.js';
+import { createQueue, createWorker, dispatchOutbox, foundationHandlers } from './infrastructure/queue.js';
+import { createEmailGateway } from './gateways/email.js';
+import { deliverEmail, expireEmailPayloads } from './services/email.js';
 
 let database: ReturnType<typeof createDatabase> | undefined;
 let producer: ReturnType<typeof createQueue> | undefined;
@@ -14,11 +16,17 @@ try {
   database = createDatabase(config);
   await database.check();
   producer = createQueue(config);
-  consumer = createWorker(config, database);
+  const gateway = createEmailGateway(config.email);
   const activeDatabase = database;
   const activeQueue = producer.queue;
+  const external = gateway ? { 'email.send': (id: string) => deliverEmail(activeDatabase, id, config.email, gateway) } : {};
+  const supported = { ...foundationHandlers, ...external };
+  consumer = createWorker(config, database, foundationHandlers, external);
   const tick = async () => {
-    try { await dispatchOutbox(activeDatabase, activeQueue); } catch {
+    try {
+      await expireEmailPayloads(activeDatabase);
+      await dispatchOutbox(activeDatabase, activeQueue, supported);
+    } catch {
       process.stderr.write('Outbox dispatch failed; retrying on next poll.\n');
     }
     if (!stopped) timer = setTimeout(() => { pending = tick(); }, 1000);

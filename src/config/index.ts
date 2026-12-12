@@ -1,5 +1,8 @@
 import type { AppConfig, EnvironmentValues, Environment, LogLevel, RedisSettings } from '../types.js';
 import { secretValue } from '../infrastructure/secrets.js';
+import { emailSettings } from './email.js';
+import { sessionSettings } from './auth.js';
+import { reauthSecret } from './reauth.js';
 
 function integer(value: string | undefined, fallback: number, name: string, max = 65535) {
   const result = value === undefined || value === '' ? fallback : Number(value);
@@ -59,6 +62,9 @@ export function loadConfig(env: EnvironmentValues = process.env, { requireRedis 
     databaseTransactionTimeoutMs: integer(env.DATABASE_TRANSACTION_TIMEOUT_MS, 10000, 'DATABASE_TRANSACTION_TIMEOUT_MS', 60000),
     databaseIdleTransactionTimeoutMs: integer(env.DATABASE_IDLE_TRANSACTION_TIMEOUT_MS, 5000, 'DATABASE_IDLE_TRANSACTION_TIMEOUT_MS', 30000),
     bodyLimit: integer(env.BODY_LIMIT_BYTES, 262144, 'BODY_LIMIT_BYTES', 1048576),
+    email: emailSettings(env, environment),
+    auth: sessionSettings(env, environment),
+    reauthBindingSecret: reauthSecret(env),
     ...redisSettings(env, environment, requireRedis)
   });
 }

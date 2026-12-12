@@ -12,35 +12,20 @@
 
 ## 2. Cấu trúc và trách nhiệm
 
-Mở rộng [cấu trúc backend](README.md) theo các thành phần thực sự dùng:
+Cây thư mục runtime hiện tại được quản lý tại [backend README](README.md), theo [ADR 0005](../decisions/0005-layered-backend-structure.md). Các trách nhiệm đang có được ánh xạ như sau:
 
-```text
-backend/
-├── src/
-│   ├── security/
-│   │   ├── authentication/        # Xác thực danh tính
-│   │   ├── authorization/         # Quyền theo tài nguyên/tenant
-│   │   └── rate-limit/            # Thực thi policy trên request/message
-│   ├── policies/                  # Route class, quota, admission, failure policy
-│   ├── infrastructure/
-│   │   ├── rate-limit/            # Adapter store/gateway
-│   │   ├── cache/                 # Cache client và phạm vi key
-│   │   ├── queue/                 # Producer, broker adapter, outbox nếu cần
-│   │   └── observability/         # Metrics, tracing, log đã che dữ liệu
-│   ├── resilience/
-│   │   ├── timeouts/              # Deadline và cancellation
-│   │   ├── retries/               # Retry budget, backoff, jitter
-│   │   ├── circuit-breaker/       # Chỉ khi failure mode cần tới
-│   │   └── concurrency/           # Bulkhead, semaphore, admission
-│   ├── workers/                   # Consumer có concurrency và lifecycle
-│   └── health/                    # Liveness/readiness
-├── tests/
-│   ├── security/                  # Negative authorization, quota và abuse cases
-│   └── load/                      # Profile/threshold và test resilience
-└── infra/
-    ├── gateway/                   # Hoặc mapping tới edge managed service
-    └── monitoring/                # Alert/dashboard/runbook được quản lý ở đây
-```
+| Trách nhiệm | Vị trí hiện tại |
+| --- | --- |
+| Auth/session/MFA | src/routes/auth, src/controllers/auth, src/services/auth, src/repositories/auth; hooks ở src/middlewares |
+| Rate limit và failure policy | src/middlewares/rate-limit.ts |
+| Pool/TLS/deadline | src/infrastructure/database.ts, redis.ts; src/config |
+| Queue/outbox/consumer | src/infrastructure/queue.ts, outbox.ts; src/worker.ts |
+| Provider email | src/gateways/email.ts; src/services/email.ts và src/repositories/email.ts |
+| Liveness/readiness và lỗi an toàn | src/routes/health.ts, src/controllers/health.ts, src/middlewares/error-handler.ts |
+| Kiểm chứng service/security | tests/integration và tests/*.test.mjs |
+| Docker/Supervisor | compose.yaml, compose.dev.yaml và deploy/ |
+
+Cache, circuit breaker, metrics/tracing, load tests và edge/gateway chỉ thêm khi có triển khai và profile cần tới. Không tạo sẵn cây folder rỗng hoặc mô tả chúng như thành phần đã chạy.
 
 Không tạo cả folder lẫn một lớp wrapper khi framework đã có guard, interceptor hoặc adapter tương đương. Mỗi trách nhiệm có một nơi sở hữu; cấu hình gateway do nhóm hạ tầng quản lý thì ghi nguồn và phiên bản trong hồ sơ. Checker chỉ xác nhận đường dẫn được khai báo có nội dung, không kiểm chứng hiệu lực của policy.
 

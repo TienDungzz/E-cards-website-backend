@@ -10,7 +10,7 @@ import { createQueue, createWorker, dispatchOutbox } from '../../dist/infrastruc
 import { createRedis } from '../../dist/infrastructure/redis.js';
 import { buildApp } from '../../dist/app.js';
 
-async function fixture(t) {
+export async function fixture(t) {
   const config = loadConfig({ ...process.env, APP_ENV: 'test', REDIS_URL: process.env.REDIS_TEST_URL,
     REDIS_CA_CERT_PATH: process.env.REDIS_TEST_CA_CERT_PATH });
   const url = new URL(config.databaseUrl);
@@ -34,11 +34,11 @@ async function fixture(t) {
 async function migrationChecks(database) {
   const files = readMigrations(new URL('../../migrations', import.meta.url));
   const counts = await Promise.all([migrate(database, files), migrate(database, files)]);
-  assert.equal(counts.reduce((a, b) => a + b), 1);
+  assert.equal(counts.reduce((a, b) => a + b), files.length);
   assert.equal(await migrate(database, files), 0);
   assert.equal((await database.query('SELECT count(*)::int AS n FROM public.occasions')).rows[0].n, 4);
-  const broken = { name: '002_broken.sql', checksum: 'test-broken', sql: 'CREATE TABLE public.rollback_marker (id int); SELECT missing_column;' };
-  await assert.rejects(migrate(database, [...files, broken]));
+  const broken = { name: '999_broken.sql', checksum: 'test-broken', sql: 'CREATE TABLE public.rollback_marker (id int); SELECT missing_column;' };
+  await assert.rejects(migrate(database, [...files, broken]), { code: '42703' });
   assert.equal((await database.query("SELECT to_regclass('public.rollback_marker') AS name")).rows[0].name, null);
   await assert.rejects(migrate(database, [{ ...files[0], checksum: 'changed' }]));
 }

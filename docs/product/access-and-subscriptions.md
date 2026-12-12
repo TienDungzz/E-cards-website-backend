@@ -1,6 +1,6 @@
 # Role và quyền sử dụng mẫu
 
-Các quy tắc sản phẩm đã xác nhận nằm ở [tổng quan](README.md). Thiết kế này chưa triển khai runtime; cơ chế đăng nhập chi tiết tại [JWT](authentication.md).
+Các quy tắc sản phẩm đã xác nhận nằm ở [tổng quan](README.md). Quyền thương mại free/Plus/purchased trong tài liệu này còn là thiết kế; role/auth guard và các luồng tài khoản đã có runtime, xem [JWT](authentication.md) và [bản kê code](../backend/runtime-inventory.md).
 
 ## Vai trò
 

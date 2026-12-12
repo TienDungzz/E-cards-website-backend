@@ -1,6 +1,6 @@
 # Tài liệu E-cards Website Backend
 
-Main có health/readiness, catalog PostgreSQL và Redis/outbox/worker nền tảng. Cấu trúc theo lớp, Docker dev và workflow dùng chung được kiểm chứng riêng; auth/JWT/MFA/email tiếp tục trên phase 3. Tài liệu phân biệt yêu cầu sản phẩm, thiết kế và bằng chứng triển khai.
+Runtime có API catalog/auth/session/MFA, bootstrap/recovery qua hỗ trợ, [reauth/passkey/password change](backend/reauthentication.md), migration và PostgreSQL/Redis/worker Docker; [quản lý phiên/audit/notification](backend/session-management.md) đã có, card/media/billing/analytics còn theo kế hoạch. [Cấu trúc backend hiện tại](backend/README.md) và [kế hoạch triển khai](product/implementation-plan.md) là nguồn theo dõi code/trạng thái. Tài liệu phân biệt yêu cầu sản phẩm, thiết kế đề xuất và bằng chứng triển khai.
 
 | Phần | Vai trò |
 | --- | --- |
@@ -11,6 +11,7 @@ Main có health/readiness, catalog PostgreSQL và Redis/outbox/worker nền tả
 | [Database](product/database.md) | Tự sinh từ [schema.json](product/schema.json) |
 | [API](product/api.md) | Danh sách endpoint chuẩn |
 | [Bản kê runtime](backend/runtime-inventory.md) | Tự sinh từ routes, SQL migration và npm scripts trên nhánh đang đọc |
+| [Rà soát docs 2026-12-10](backend/documentation-review.md) | Các sai lệch đã sửa và phạm vi bằng chứng |
 | [Sơ đồ ảnh](product/diagrams/README.md) | PNG và nguồn Mermaid được sinh đồng bộ |
 | [Backend](backend/README.md) | Phân chia trách nhiệm và tích hợp |
 | [TypeScript](backend/typescript-migration.md) | Dev/build, kiểm tra kiểu và tích hợp phase 3 |

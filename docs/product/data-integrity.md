@@ -1,6 +1,6 @@
 # Tính toàn vẹn dữ liệu
 
-Nguồn schema duy nhất là [schema.json](schema.json), sinh ra [database](database.md) và sơ đồ. Đây là thiết kế cần triển khai; chưa có SQL migration, constraint thực tế hoặc integration test PostgreSQL.
+Nguồn mô hình sản phẩm là [schema.json](schema.json), sinh ra [database](database.md) và sơ đồ. Runtime lấy SQL trong migrations/ làm nguồn schema thực tế. Catalog/auth/session/MFA/outbox đã có migration, constraint và integration PostgreSQL local; toàn bộ mô hình commerce/card/media/analytics chưa triển khai. Các quy tắc bên dưới cần được nghiệm thu theo từng module trong [kế hoạch](implementation-plan.md), không coi kiểm tra schema tài liệu là kiểm chứng SQL.
 
 ## Quy tắc nền
 
@@ -102,4 +102,6 @@ Role change khóa user, kiểm tra credential policy và reauth grant, consume g
 
 Recovery code dùng hash, tiêu thụ dưới khóa user/code. Reauth FK(session_id,user_id) cùng chủ; grant chỉ dùng cho action/resource/payload/version đúng, session active, còn hạn. Consume cùng transaction nghiệp vụ; replay khác request bị từ chối, idempotent replay cùng kết quả không consume lần hai.
 
-Test bắt buộc: challenge login bị dùng làm enroll/reauth; credential của user khác; UV/origin/RP sai; challenge/recovery code dùng đồng thời; xóa MFA cuối; nâng role với session customer cũ; recovery/reset bỏ qua MFA; refresh làm mới xác thực gần đây; sửa payload sau reauth; revoke sid trong lúc consume grant; notification retry không leak secret. Schema tự sinh có 4 bảng bảo vệ tương ứng, nhưng chưa có migration/test thực tế.
+Test bắt buộc: challenge login bị dùng làm enroll/reauth; credential của user khác; UV/origin/RP sai; challenge/recovery code dùng đồng thời; xóa MFA cuối; nâng role với session customer cũ; recovery/reset bỏ qua MFA; refresh làm mới xác thực gần đây; sửa payload sau reauth; revoke sid trong lúc consume grant; notification retry không leak secret. Runtime có migration/test MFA login, customer enrollment và [bootstrap/recovery](../backend/mfa-bootstrap-recovery.md); generic reauth, recovery codes và credential management còn theo kế hoạch. Schema tài liệu không thay kiểm chứng runtime.
+
+Migration 008–009 bổ sung mfa_state/mfa_version, capability setup, proof hỗ trợ và audit append-only. Reset/consume khóa user và session, kiểm tra snapshot/payload/deadline, cập nhật counter và thu hồi quyền cùng transaction audit/outbox. FK kép ràng buộc setup challenge đúng user, support sid đúng actor; hash/identity/deadline/attempt của request không được đảo ngược. Staff không reset admin, không tự duyệt; notification không chứa secret và không bị mất khi thay danh tính.

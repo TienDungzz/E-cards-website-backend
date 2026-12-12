@@ -1,6 +1,6 @@
 # Retention, backup và phục hồi MFA
 
-Chính sách giai đoạn 1 được chủ dự án xác nhận ngày 2026-12-03. Đây là yêu cầu thiết kế; chưa có scheduler backup, job xóa dữ liệu hoặc runtime reset MFA.
+Chính sách giai đoạn 1 được chủ dự án xác nhận ngày 2026-12-03. Scheduler backup và job xóa dữ liệu chưa triển khai. Runtime reset MFA theo [bootstrap/recovery task 3.7](../backend/mfa-bootstrap-recovery.md) đã có trên nhánh phase 3; phân biệt với nghiệm thu backup/retention production.
 
 ## Giữ dữ liệu theo gói
 
@@ -25,6 +25,8 @@ Thời hạn giữ tối thiểu không phải lệnh tự động xóa ngay đ�
 ## Hỗ trợ reset MFA
 
 Người mất MFA liên hệ staff. Staff xác minh danh tính theo quy trình hỗ trợ, ghi lý do và ticket; người thao tác reset trong admin phải có phiên MFA hợp lệ, reauth và quyền recovery. Không nhận target user từ client rồi tự mở khóa dựa trên email hoặc mật khẩu đơn thuần. Không cho tự duyệt reset MFA của chính mình; account admin cuối cùng mất MFA cần quy trình vận hành có kiểm soát, không tạo endpoint bỏ qua MFA công khai.
+
+Runtime 3.7 dùng assertion WebAuthn mới gắn riêng target/ticket/reason trong cùng transaction reset. Staff chỉ xử lý customer/staff; admin xử lý tài khoản khác gồm admin. Admin cuối cùng dùng CLI vận hành riêng có audit/capability; không nhận JWT từ CLI. Generic reauth grant dùng cho nhiều loại action thuộc task 3.8.
 
 Luồng cần triển khai:
 

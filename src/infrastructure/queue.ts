@@ -20,7 +20,7 @@ export function createQueue(config: AppConfig) {
   return { queue, close: async () => { try { await queue.close(); } finally { connection.disconnect(); } } };
 }
 
-export async function dispatchOutbox(database: Database, queue: QueuePort, handlers: OutboxHandlers = foundationHandlers) {
+export async function dispatchOutbox(database: Database, queue: QueuePort, handlers: Readonly<Record<string, unknown>> = foundationHandlers) {
   const jobs = await pendingJobs(database, Object.keys(handlers));
   for (const job of jobs) {
     const existing = await queue.getJob(job.id);
@@ -38,14 +38,21 @@ export async function dispatchOutbox(database: Database, queue: QueuePort, handl
   }
 }
 
-export function createWorker(config: AppConfig, database: Database, handlers: OutboxHandlers = foundationHandlers) {
+export function createWorker(config: AppConfig, database: Database, handlers: OutboxHandlers = foundationHandlers, externalHandlers: Readonly<Record<string, (id: string) => Promise<unknown>>> = {}) {
   const connection = createRedis(config, { worker: true });
   if (!connection) throw new Error('Redis is required for workers.');
   const worker = new Worker<unknown>('outbox', async job => {
     if (job.name !== 'outbox' || !isOutboxData(job.data)) {
       throw new UnrecoverableError('Invalid outbox job.');
     }
-    try { return await processOutbox(database, job.data.id, handlers); } catch (error) {
+    try {
+      if (Object.keys(externalHandlers).length) {
+        const { rows } = await database.query<{ type: string }>('SELECT type FROM public.outbox_jobs WHERE id=$1', [job.data.id]);
+        const handler = rows[0] ? externalHandlers[rows[0].type] : undefined;
+        if (handler) return await handler(job.data.id);
+      }
+      return await processOutbox(database, job.data.id, handlers);
+    } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'OUTBOX_FAILED') throw new UnrecoverableError('Outbox retry limit reached.');
       throw new Error('Outbox processing failed.');
     }
